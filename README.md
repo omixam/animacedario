@@ -2,7 +2,7 @@
 
 **Diccionario visual de animación en castellano.** Explora 96 movimientos, descubre cómo se llaman en inglés y prueba cómo pedirlos en un prompt.
 
-[Descargar el diccionario HTML](https://github.com/omixam/animacedario/raw/refs/heads/main/vocabulario-animacion/assets/diccionario.html) · [Descargar la skill con el diccionario](https://github.com/omixam/animacedario/raw/refs/heads/main/vocabulario-animacion.zip) · [Instalar la skill](#instalar-la-skill)
+[Explorar el diccionario](https://omixam.github.io/animacedario/) · [Conocer la skill](https://omixam.github.io/animacedario/skill/) · [Descargar el diccionario HTML](https://github.com/omixam/animacedario/raw/refs/heads/main/vocabulario-animacion/assets/diccionario.html) · [Descargar la skill con el diccionario](https://github.com/omixam/animacedario/raw/refs/heads/main/vocabulario-animacion.zip) · [Instalar la skill](#instalar-la-skill)
 
 ![Animacedario con las demostraciones de escalonamiento, sobrepaso, muelle, transformación de forma, texto escalonado y órbita](docs/animacedario.png)
 
@@ -16,7 +16,7 @@ Puedes explorar las diferencias en el diccionario o pedirle a tu agente que trad
 
 ## Explorar el diccionario
 
-1. Descarga el [archivo HTML](https://github.com/omixam/animacedario/raw/refs/heads/main/vocabulario-animacion/assets/diccionario.html) y ábrelo en tu navegador. Funciona sin conexión, sin servidor y sin instalar la skill.
+1. Abre [Animacedario](https://omixam.github.io/animacedario/) o descarga el [archivo HTML](https://github.com/omixam/animacedario/raw/refs/heads/main/vocabulario-animacion/assets/diccionario.html) y ábrelo en tu navegador. La descarga funciona sin conexión, sin servidor y sin instalar la skill.
 2. Busca una expresión como «en cascada», un nombre en inglés o una categoría. Hay ejemplos de tiempo y física, interfaz, tipografía, grafismo, cámara y montaje.
 3. Abre una ficha. Puedes pausar, recorrer el movimiento y cambiar su duración. Algunas fichas permiten ajustar propiedades como el desfase o la rigidez.
 4. Adapta el prompt y cópialo. La velocidad de previsualización solo afecta a la reproducción.
@@ -57,7 +57,7 @@ Por ejemplo, en Claude Code el archivo principal quedará en `~/.claude/skills/v
 
 Las [tablas de vocabulario](vocabulario-animacion/references/) alimentan tanto la [skill](vocabulario-animacion/SKILL.md) como el diccionario. Las escenas se dibujan con Canvas y JavaScript. El [generador](web/build.py) integra en el HTML los textos, los prompts, las escenas y la tipografía.
 
-Para regenerar el HTML y el ZIP, ejecuta desde la raíz del repositorio con Python 3.9 o posterior.
+Para regenerar la web pública en `docs/`, el HTML y el ZIP, ejecuta desde la raíz del repositorio con Python 3.9 o posterior.
 
 ```sh
 python3 web/build.py

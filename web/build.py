@@ -19,7 +19,7 @@ prompts=(base/'prompts.txt').read_text().splitlines()
 assert len(prompts)==len(order)
 for slug,prompt in zip(order,prompts):
     by_id[slug]['prompt']=prompt
-html=(base/'index.html').read_text().replace('/*DATA*/',json.dumps([by_id[k] for k in order],ensure_ascii=False)).replace('/*SCENES*/',(base/'draw.js').read_text()).replace('/*APP*/',(base/'app.js').read_text())
+html=(base/'index.html').read_text().replace('/*DATA*/',json.dumps([by_id[k] for k in order],ensure_ascii=False)).replace('/*SCENES*/',(base/'draw.js').read_text()).replace('/*COMMON*/',(base/'common.js').read_text()).replace('/*APP*/',(base/'app.js').read_text())
 fonts=base/'fonts'
 for weight in ['Regular','SemiBold']:
     source=(fonts/f'OpenMono-{weight}-latin.woff2').read_bytes()
@@ -36,3 +36,50 @@ with zipfile.ZipFile(base.parent/'vocabulario-animacion.zip','w') as z:
         entry.create_system = 3
         entry.external_attr = 0o100644 << 16
         z.writestr(entry, (skill/name).read_bytes(), compress_type=zipfile.ZIP_DEFLATED)
+
+# GitHub Pages serves docs/. The standalone edition keeps working from file://.
+site = base.parent / 'docs'
+(site / 'skill').mkdir(parents=True, exist_ok=True)
+(site / '.nojekyll').touch()
+(site / 'vocabulario-animacion.zip').write_bytes((base.parent / 'vocabulario-animacion.zip').read_bytes())
+(site / 'diccionario.html').write_text(html)
+head, body = html.split('<header>', 1)
+header, dictionary = body.split('</header>', 1)
+logo = header.split('<nav>')[1].split('<div class="tools')[0]
+tools = '<div class="tools' + header.split('<div class="tools')[1].split('</nav>')[0]
+repo = 'https://github.com/omixam/animacedario'
+favicon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">' + ''.join(
+    f'<rect x="15.7" width="4.6" height="14" rx="2.3" transform="rotate({a} 18 18)" fill="#393731"/>'
+    for a in range(0, 360, 30)) + '</svg>'
+(site / 'favicon.svg').write_text(favicon)
+for is_skill in (False, True):
+    prefix = '../' if is_skill else './'
+    active = ' aria-current="page"'
+    description = ('Instala la skill de Animacedario para identificar movimientos y escribir prompts con Codex, Cursor y Claude Code.'
+                   if is_skill else 'Explora 96 animaciones interactivas en castellano. Aprende sus nombres técnicos, ajusta el movimiento y copia el prompt.')
+    meta = f'<meta name="description" content="{description}"><link rel="icon" href="{prefix}favicon.svg">'
+    top = head.replace('<style>',meta+'<style>').replace('</style>',(base/'site.css').read_text()+'</style>')
+    if is_skill:
+        top = top.replace('Animacedario · Diccionario visual de animación','La skill de Animacedario · Instalación y descarga')
+    nav = f'''<header><nav aria-label="Principal">
+    <a class="brand" href="{prefix}">{logo}</a>
+    <div class="sections">
+      <a href="{prefix}"{'' if is_skill else active}>Diccionario</a>
+      <a href="{prefix}skill/"{active if is_skill else ''}>Skill</a>
+      <a href="{repo}">GitHub ↗</a>
+    </div>
+{'' if is_skill else tools}
+    </nav></header>'''
+    footer = f'''<footer class="site-footer">
+      <a href="https://github.com/omixam">Animacedario por Máximo Gavete</a>
+      <a href="{prefix}diccionario.html" download>Diccionario HTML ↓</a>
+      <a href="{prefix}vocabulario-animacion.zip" download>Skill ZIP ↓</a>
+      <a href="{repo}/issues">Sugerir un término ↗</a>
+    </footer>'''
+    if is_skill:
+        js = '\n'.join((base/name).read_text() for name in ['draw.js','common.js','skill.js'])
+        page = (base/'skill.html').read_text() + footer + '<script>\n' + js + '\n</script></html>'
+    else:
+        page = dictionary.replace('</main>', '</main>'+footer, 1)
+    target = site/'skill' if is_skill else site
+    (target/'index.html').write_text(top+nav+page)

@@ -1,9 +1,6 @@
 const $=s=>document.querySelector(s),grid=$('#grid'),modal=$('#modal'),q=$('#q'),demo=$('#demo'),seek=$('#seek'),duration=$('#duration'),amount=$('#amount'),speed=$('#speed')
 const icon=path=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="'+path+'"/></svg>'
 const heart=icon('M12 21 3.5 12 A5.6 5.6 0 0 1 12 4.7 A5.6 5.6 0 0 1 20.5 12Z'),pause=icon('M8 5V19M16 5V19'),play=icon('M6 4L20 12 6 20Z')
-$('#logo').innerHTML=Array.from({length:12},(_,j)=>
- '<rect x="15.7" y="0" width="4.6" height="14" rx="2.3" fill="currentColor" transform="rotate('+30*j+' 18 18)"/>'
-).join('')+'<circle cx="18" cy="18" r="0" fill="currentColor"/>'
 let saved=new Set()
 try{saved=new Set(JSON.parse(localStorage.vaSaved||'[]'))}catch{}
 let paused=matchMedia('(prefers-reduced-motion: reduce)').matches,only=false,category=0,current=0,running=false,elapsed=0,last=0,clock=0
@@ -73,22 +70,6 @@ async function copy(el,s){
 }
 $('#copy').onclick=ev=>copy(ev.currentTarget,$('#prompt').value)
 $('#link').onclick=ev=>copy(ev.currentTarget,location.href)
-// A short dissolve separates standalone demonstrations. Never mix frames
-// during scrubbing, continuous loops or the intentionally abrupt Loop example.
-const replay=new Set([1,2,3,4,5,6,7,8,11,12,13,14,15,16,17,18,19,20,21,22,24,25,26,27,28,34,35,36,37,47,48,52,54,61,64,66,67,68,73,74,75,78,79,83,84,93,94,95])
-const firstFrame=document.createElement('canvas')
-function preview(canvas,i,time,duration,k=1){
- const t=clamp(time/duration)
- draw(canvas,i,t,k)
- if(replay.has(i)&&time>duration+140){
-  draw(firstFrame,i,0,k,canvas.width)
-  const ctx=canvas.getContext('2d')
-  ctx.save();ctx.resetTransform()
-  ctx.globalAlpha=smooth(clamp((time-duration-140)/240))
-  ctx.drawImage(firstFrame,0,0);ctx.restore()
- }
- return t
-}
 function tick(now){
  requestAnimationFrame(tick)
  const dt=Math.min(64,now-last);last=now

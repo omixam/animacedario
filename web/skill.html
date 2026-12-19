@@ -1,0 +1,51 @@
+<main id="skill">
+  <section class="intro">
+    <div>
+      <h1>La skill de Animacedario</h1>
+      <p class="lead">Describe un movimiento con tus palabras. La skill ayuda a Codex, Cursor y Claude Code a identificar el efecto, distinguirlo de otros parecidos y convertirlo en un prompt que puedas probar.</p>
+      <div class="downloads">
+        <a href="../vocabulario-animacion.zip" download>Descargar skill ↓</a>
+        <a href="#instalar">Cómo instalarla</a>
+      </div>
+      <p class="hint">El ZIP incluye el diccionario con las 96 animaciones para consultar sin conexión.</p>
+    </div>
+    <div class="example">
+      <div class="example-top">Ejemplo de consulta <button id="toggle">Pausar</button></div>
+      <blockquote>«¿Cómo se llama cuando el panel se pasa un pelín de su sitio y vuelve una sola vez?»</blockquote>
+      <canvas id="motion" aria-label="Una bola sobrepasa la línea de destino y vuelve a ella."></canvas>
+      <a href="../#overshoot">Overshoot · Sobrepaso ↗</a>
+      <p>El panel cruza su posición final y vuelve a ella. Pide un sobrepaso pequeño, sin más oscilaciones.</p>
+    </div>
+  </section>
+  <section id="instalar" class="install" aria-label="Instalación">
+    <div>
+      <h2>Instalar desde la terminal</h2>
+      <p>Si tienes Node.js y npm, ejecuta este comando en la terminal y elige tu agente y el ámbito de instalación.</p>
+      <div class="command"><code id="command">npx skills add omixam/animacedario --skill vocabulario-animacion</code><button id="copy-command" aria-live="polite">Copiar</button></div>
+      <p class="hint">Elige la instalación global si quieres usarla en todos tus proyectos. Si solo la necesitas en uno, ejecuta el comando desde su carpeta y selecciona la instalación local.</p>
+    </div>
+    <div>
+      <h2>Instalar a mano</h2>
+      <p><a download href="../vocabulario-animacion.zip">Descarga el ZIP</a>, descomprímelo y copia la carpeta <code>vocabulario-animacion</code> completa en la ruta de tu agente. Crea la ruta si hace falta.</p>
+      <dl class="paths">
+        <div><dt>Codex</dt><dd><code>~/.agents/skills/</code></dd></div>
+        <div><dt>Cursor</dt><dd><code>~/.cursor/skills/</code></dd></div>
+        <div><dt>Claude Code</dt><dd><code>~/.claude/skills/</code></dd></div>
+      </dl>
+      <p class="hint">La tilde (~) representa tu carpeta de usuario. Para instalarla en un único proyecto, usa esas mismas rutas sin <code>~/</code> desde la raíz del proyecto.</p>
+    </div>
+  </section>
+  <section class="try">
+    <h2>Prueba la skill</h2>
+    <p>Abre una sesión nueva en tu agente. Escribe «Usa la skill vocabulario-animacion» y añade una de estas consultas. Despliega cada ejemplo para ver una posible respuesta.</p>
+    <details><summary>¿Cómo se llama cuando las palabras entran en cascada?</summary>
+      <p><a href="../#text-stagger">Text stagger</a>. Cada palabra empieza a moverse un poco después de la anterior, aunque la primera todavía esté en movimiento.</p>
+    </details>
+    <details><summary>¿Qué diferencia hay entre un zoom y un dolly?</summary>
+      <p>En un retrato, un <a href="../#zoom">zoom</a> amplía la cara y el fondo en la misma proporción. Con un <a href="../#dolly-in-out">dolly de acercamiento</a>, la cámara avanza y la cara gana tamaño respecto al fondo.</p>
+    </details>
+    <details><summary>Quiero que el botón se hunda al pulsarlo y vuelva sin rebote. Dame un prompt.</summary>
+      <p>Al pulsar el botón, reduce su escala al 97 % desde el centro. Al soltar o cancelar, vuelve al 100 % en 180 ms con frenada suave. Si vuelvo a pulsar a mitad del recorrido, retoma la escala actual.</p>
+    </details>
+  </section>
+</main>

@@ -2,3 +2,6 @@ vocabulario-animacion/assets/diccionario.html linguist-generated=true
 vocabulario-animacion.zip binary
 *.woff2 binary
 *.png binary
+docs/*.html linguist-generated=true
+docs/skill/index.html linguist-generated=true
+docs/vocabulario-animacion.zip binary

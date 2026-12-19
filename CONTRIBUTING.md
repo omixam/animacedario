@@ -17,3 +17,7 @@
 4. Comprueba el paquete con `python3 -m zipfile -t vocabulario-animacion.zip`. Incluye los archivos regenerados en la propuesta si han cambiado.
 
 Si cambias la interfaz, adjunta una captura de escritorio y otra de móvil. Indica qué problema resuelve el cambio y cómo comprobarlo.
+
+## Probar la web
+
+Después de generar los archivos, ejecuta `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` y abre [la portada local](http://127.0.0.1:8000/). Prueba el menú, los enlaces a fichas y las dos descargas en la sección Skill. GitHub Pages publica la carpeta `docs/` de `main`. Edita los originales de `web/`, vuelve a ejecutar el generador y guarda también los cambios en `docs/`.
