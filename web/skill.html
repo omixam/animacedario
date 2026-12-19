@@ -20,9 +20,17 @@
   <section id="instalar" class="install" aria-label="Instalación">
     <div>
       <h2>Instalar desde la terminal</h2>
-      <p>Si tienes Node.js y npm, ejecuta este comando en la terminal y elige tu agente y el ámbito de instalación.</p>
-      <div class="command"><code id="command">npx skills add omixam/animacedario --skill vocabulario-animacion</code><button id="copy-command" aria-live="polite">Copiar</button></div>
-      <p class="hint">Elige la instalación global si quieres usarla en todos tus proyectos. Si solo la necesitas en uno, ejecuta el comando desde su carpeta y selecciona la instalación local.</p>
+      <p>Elige tu agente y copia el comando en la terminal. Necesitas Node.js y npm.</p>
+      <fieldset class="agent-options">
+        <legend>Agente</legend>
+        <label><input type="radio" name="agent" value="codex" checked>Codex</label>
+        <label><input type="radio" name="agent" value="cursor">Cursor</label>
+        <label><input type="radio" name="agent" value="claude-code">Claude Code</label>
+      </fieldset>
+      <label class="scope"><input id="global" type="checkbox" checked>Instalar en todos mis proyectos</label>
+      <div class="command"><code id="command">npx --yes skills add omixam/animacedario --skill vocabulario-animacion --agent codex --global --yes</code><button id="copy-command" aria-live="polite">Copiar</button></div>
+      <p class="hint" id="destination" aria-live="polite"></p>
+      <p class="hint">El comando acepta las confirmaciones de npm y del instalador. Omite el menú «Additional agents» y puede sustituir una instalación anterior de la skill.</p>
     </div>
     <div>
       <h2>Instalar a mano</h2>

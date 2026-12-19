@@ -230,6 +230,16 @@ a{color:inherit;text-underline-offset:4px}
 #skill .example p{font-size:14px;margin:6px 0}
 .example a{font-size:17px;font-weight:600;letter-spacing:-.03em}
 .install{border-top:1px solid var(--edge);align-items:start}
+.agent-options{display:flex;flex-wrap:wrap;gap:7px;min-width:0;border:0;padding:0;margin:0}
+.agent-options legend,.agent-options input{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.agent-options label,.scope{display:flex;align-items:center;font-size:14px;font-weight:400;cursor:pointer;margin:0}
+.agent-options label{padding:8px 15px;border:1px solid var(--edge);border-radius:24px}
+.agent-options label:hover{border-color:var(--muted)}
+.agent-options label:has(:checked){background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.agent-options label:focus-within{outline:2px solid var(--muted);outline-offset:3px}
+.scope{gap:9px;margin:17px 0}
+.scope input{margin:0;width:16px;height:16px;cursor:pointer}
+.command code{min-width:0;user-select:all}
 .command{padding:14px;background:var(--surface);border-radius:10px;font-size:14px;justify-content:space-between}
 .command button{font-size:13px;background:var(--ink);color:var(--paper);border-radius:7px;padding:9px 12px}
 #skill .hint{font-size:14px;color:var(--muted);margin:14px 0 0}
@@ -255,6 +265,8 @@ a{color:inherit;text-underline-offset:4px}
  .intro,.install{padding:26px 0;gap:24px}
  .downloads{gap:8px}.downloads a{font-size:13px;padding:11px 12px}
  .example{padding:16px}
+ .agent-options label{padding:7px 10px;font-size:13px}
+ .scope{font-size:13px}
  .command{flex-wrap:wrap}
  .paths div{flex-wrap:wrap}
 }
@@ -289,9 +301,17 @@ a{color:inherit;text-underline-offset:4px}
   <section id="instalar" class="install" aria-label="Instalación">
     <div>
       <h2>Instalar desde la terminal</h2>
-      <p>Si tienes Node.js y npm, ejecuta este comando en la terminal y elige tu agente y el ámbito de instalación.</p>
-      <div class="command"><code id="command">npx skills add omixam/animacedario --skill vocabulario-animacion</code><button id="copy-command" aria-live="polite">Copiar</button></div>
-      <p class="hint">Elige la instalación global si quieres usarla en todos tus proyectos. Si solo la necesitas en uno, ejecuta el comando desde su carpeta y selecciona la instalación local.</p>
+      <p>Elige tu agente y copia el comando en la terminal. Necesitas Node.js y npm.</p>
+      <fieldset class="agent-options">
+        <legend>Agente</legend>
+        <label><input type="radio" name="agent" value="codex" checked>Codex</label>
+        <label><input type="radio" name="agent" value="cursor">Cursor</label>
+        <label><input type="radio" name="agent" value="claude-code">Claude Code</label>
+      </fieldset>
+      <label class="scope"><input id="global" type="checkbox" checked>Instalar en todos mis proyectos</label>
+      <div class="command"><code id="command">npx --yes skills add omixam/animacedario --skill vocabulario-animacion --agent codex --global --yes</code><button id="copy-command" aria-live="polite">Copiar</button></div>
+      <p class="hint" id="destination" aria-live="polite"></p>
+      <p class="hint">El comando acepta las confirmaciones de npm y del instalador. Omite el menú «Additional agents» y puede sustituir una instalación anterior de la skill.</p>
     </div>
     <div>
       <h2>Instalar a mano</h2>
@@ -526,12 +546,35 @@ renderExample()
 if (playing) requestAnimationFrame(step)
 
 const copyCommand = document.querySelector('#copy-command')
+const command = document.querySelector('#command')
+const globalScope = document.querySelector('#global')
+let copyTimer
+function updateCommand() {
+  const agent = document.querySelector('input[name="agent"]:checked').value
+  const global = globalScope.checked
+  const shared = agent !== 'claude-code'
+  const path = (global ? '~/' : '') + (shared ? '.agents' : '.claude') + '/skills/'
+  command.textContent = 'npx --yes skills add omixam/animacedario --skill vocabulario-animacion --agent ' +
+    agent + (global ? ' --global' : '') + ' --yes'
+  document.querySelector('#destination').textContent =
+    (global ? 'Ejecuta el comando desde cualquier carpeta. ' : 'Ejecútalo desde la raíz del proyecto. ') +
+    (shared ? 'Codex y Cursor comparten ' : 'Claude Code usa ') + path
+  clearTimeout(copyTimer)
+  copyCommand.textContent = 'Copiar'
+}
+document.querySelectorAll('input[name="agent"], #global').forEach(input => {
+  input.addEventListener('change', updateCommand)
+})
+window.addEventListener('pageshow', updateCommand)
+updateCommand()
 copyCommand.onclick = async () => {
-  const cmd = document.querySelector('#command').textContent
+  const cmd = command.textContent
   try {
     await navigator.clipboard.writeText(cmd)
+    if (cmd !== command.textContent) return
+    clearTimeout(copyTimer)
     copyCommand.textContent = 'Copiado ✓'
-    setTimeout(() => {copyCommand.textContent = 'Copiar'}, 1800)
+    copyTimer = setTimeout(() => {copyCommand.textContent = 'Copiar'}, 1800)
   } catch {
     window.prompt('Copia el comando', cmd)
   }

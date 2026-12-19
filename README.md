@@ -29,11 +29,29 @@ La skill se llama `vocabulario-animacion`. Interpreta descripciones en castellan
 
 ### Con el instalador de skills
 
-Si tienes Node.js y npm, ejecuta el comando y selecciona el agente y el ámbito de instalación.
+Con Node.js y npm, elige el comando de tu agente. También puedes [configurar y copiar el comando en la web](https://omixam.github.io/animacedario/skill/#instalar).
+
+**Codex**
 
 ```sh
-npx skills add omixam/animacedario --skill vocabulario-animacion
+npx --yes skills add omixam/animacedario --skill vocabulario-animacion --agent codex --global --yes
 ```
+
+**Cursor**
+
+```sh
+npx --yes skills add omixam/animacedario --skill vocabulario-animacion --agent cursor --global --yes
+```
+
+**Claude Code**
+
+```sh
+npx --yes skills add omixam/animacedario --skill vocabulario-animacion --agent claude-code --global --yes
+```
+
+Estos comandos instalan la skill para todos tus proyectos. Para limitarla a uno, elimina `--global` y ejecuta el comando desde la raíz del proyecto. Codex y Cursor comparten la carpeta `.agents/skills/` con este instalador.
+
+Las dos opciones `--yes` aceptan las confirmaciones de npm y del instalador de skills, respectivamente. El comando omite el menú «Additional agents» y puede reemplazar una instalación anterior.
 
 ### Instalación manual
 
