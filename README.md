@@ -45,8 +45,6 @@ La skill incluye el diccionario visual sin conexión. Para actualizar una instal
 
 Para elegir la skill expresamente, escribe `$animacedario` en Codex o `/animacedario` en Claude Code. También puedes pedir «Usa Animacedario» en tu consulta.
 
-Si ya tenías `vocabulario-animacion`, instala `animacedario` en el mismo ámbito. Comprueba que se carga en una sesión nueva antes de retirar la versión anterior. Los enlaces antiguos al ZIP descargan la versión actualizada.
-
 ### Con el instalador de skills
 
 Con Node.js y npm, elige el comando de tu agente. También puedes [configurar y copiar el comando en la web](https://omixam.github.io/animacedario/skill/#instalar).
