@@ -1,0 +1,4 @@
+interface:
+  display_name: "Animacedario"
+  short_description: "Del castellano cotidiano al término técnico y al prompt"
+  default_prompt: "Usa $vocabulario-animacion para explicarme cómo pedir que las letras entren en cascada y se pasen un pelín al llegar."
