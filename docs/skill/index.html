@@ -154,9 +154,11 @@ textarea{background:var(--paper);font-size:14px;resize:vertical;border:1px solid
 #empty button{color:var(--accent)}
 body:has(dialog[open]){overflow:hidden}
 
+@media(max-width:980px){
+ .tools span{display:none}
+ .tools button{padding:10px}
+}
 @media(max-width:930px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-.tools span{display:none}
-.tools button{padding:10px}
 .detail{grid-template-columns:1fr}
 .side,.copyarea{padding:20px}
 .side .art{max-width:420px;margin:auto}
@@ -335,6 +337,43 @@ details[open]>summary::before{transform:rotate(45deg)}
  .chip{min-height:38px}
 }
 
+/* Keep controls still when text or state changes. */
+@media(min-width:981px){
+ #pause{min-width:calc(10ch + 60px)}
+}
+@media(min-width:761px) and (max-width:900px){
+ #searchbox{width:45%}
+}
+@media(max-width:350px){
+ .title h1{font-size:7vw}
+}
+#grid:not(:has(article:not([hidden]))){display:none}
+#empty{max-width:48ch;margin:auto}
+#reset,#swap{text-decoration:underline;text-underline-offset:4px;min-height:40px}
+.prompt-head{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:42px;margin-top:12px}
+.prompt-head label{margin:0}
+#swap,#draft-note{font-size:13px;color:var(--muted)}
+#draft-note{margin:8px 0 0}
+@media(max-width:370px){#draft-note{min-height:3em}}
+#copy:disabled{opacity:.55;cursor:default}
+:where(a,textarea,summary,button,input):focus-visible{outline:2px solid #807c73;outline-offset:3px}
+#searchbox:has(:focus-visible){box-shadow:0 0 0 1px var(--accent)}
+@media (hover:hover) and (pointer:fine){
+ #swap:hover,#reset:hover,#link:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+}
+
+.side label{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.side output{white-space:nowrap}
+@media(pointer:coarse) and (min-width:931px){
+ .close-strip{background:linear-gradient(to right,#f4f2ee 52.38%,var(--paper) 52.38%)}
+ .copyarea{padding-top:0}
+}
+@media(prefers-reduced-motion:no-preference){
+ .save svg{transition:fill var(--feedback) ease-out,scale var(--exit) var(--ease-out)}
+ .save:active svg{scale:.87;transition-duration:80ms}
+ .save.saved:not(:active) svg{scale:1.08;transition:fill var(--feedback) ease-out,scale 240ms cubic-bezier(.2,1.6,.4,1)}
+}
+
 a{color:inherit;text-underline-offset:4px}
 .brand,.sections,.site-footer,.downloads,.command,.example-top{display:flex;align-items:center;gap:12px}
 .brand,.sections a,.downloads a{text-decoration:none}
@@ -354,7 +393,7 @@ a{color:inherit;text-underline-offset:4px}
 .downloads a:first-child{background:var(--ink);color:var(--paper)}
 .example{position:relative;background:var(--surface);border-radius:14px;padding:20px 24px}
 .example-top{justify-content:space-between;font-size:13px;color:var(--muted)}
-.example-top{flex-wrap:wrap;gap:8px}
+.example-top{gap:8px}
 .example-top button{padding:6px 10px;border:1px solid #cac7c0;border-radius:20px}
 .modes{display:flex;flex-wrap:wrap;gap:4px}
 .modes button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
@@ -446,8 +485,7 @@ header{view-transition-name:masthead}
 .variants{display:grid}
 .variants>span{grid-area:1/1;transition:opacity var(--feedback) ease-out}
 .variants>span[aria-hidden=true]{visibility:hidden;opacity:0}
-#toggle{min-width:calc(10ch + 22px)}
-@media(max-width:480px){#toggle{min-width:calc(10ch + 14px)}}
+
 @media(max-width:640px){.brand{min-height:40px}}
 @media(max-width:460px){.brand{min-height:34px}}
 #example-link{width:fit-content;max-width:100%}
@@ -455,8 +493,7 @@ header{view-transition-name:masthead}
  /* Extend the touch target without changing the underline geometry. */
  .sections a::before{content:"";position:absolute;inset:-13px -7px}
 }
-@media (max-width:350px){
- .modes{display:grid;grid-template-columns:repeat(2,1fr);width:100%;gap:6px}
+@media (max-width:360px){
  .downloads a{width:100%;justify-content:center}
 }
 @media (pointer:coarse){
@@ -464,6 +501,16 @@ header{view-transition-name:masthead}
  .modes button,#toggle,.agent-options label{min-height:38px}
  .scope{min-height:40px;margin:6px 0}
  .example-top,.modes{gap:6px}
+}
+
+/* Match the dictionary player without pushing pause onto another row. */
+#toggle{width:38px;height:38px;min-width:38px;padding:0;border-radius:50%}
+#toggle span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+@media(max-width:379px){
+ .modes{display:grid;grid-template-columns:repeat(2,1fr);flex:1;gap:6px}
+}
+@media(max-width:510px),(min-width:901px) and (max-width:990px){
+ .modes button{padding-inline:5px}
 }
 </style>
 <header><nav aria-label="Principal">
@@ -478,8 +525,8 @@ header{view-transition-name:masthead}
   <section class="intro">
     <div>
       <h1>La skill de Animacedario</h1>
-      <p class="lead">Describe cómo quieres que se mueva. Animacedario ayuda a tu agente a ponerle nombre al efecto, crearlo en tu proyecto, afinarlo o detectar qué falla.</p>
-      <p>Habla con Codex, Cursor o Claude Code como hablarías con un compañero. Tu agente puede activar la skill automáticamente, incluso si solo dices «un poco menos de rebote» mientras retocáis una animación.</p>
+      <p class="lead">Explica en castellano qué quieres que se mueva y cómo. Animacedario ayuda a Codex, Cursor y Claude Code a identificar el efecto, crearlo o afinarlo.</p>
+      <p>Prueba con «que las tarjetas entren una tras otra» o «¿por qué parpadea al final?». Tu agente puede activar la skill automáticamente.</p>
       <div class="downloads">
         <a href="../animacedario.zip" download>Descargar skill ↓</a>
         <a href="#instalar">Cómo instalarla</a>
@@ -494,7 +541,7 @@ header{view-transition-name:masthead}
           <button aria-pressed="false">Refinar</button>
           <button aria-pressed="false">Revisar</button>
         </div>
-        <button id="toggle">Pausar</button>
+        <button id="toggle"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5V19M16 5V19"/></svg><span>Pausar</span></button>
       </div>
       <blockquote id="request">«¿Cómo se llama cuando algo se pasa un pelín de su sitio y vuelve una sola vez?»</blockquote>
       <canvas id="motion" role="img" aria-label="Una bola sobrepasa la línea de destino y vuelve a ella."></canvas>
@@ -507,7 +554,7 @@ header{view-transition-name:masthead}
   <section id="instalar" class="install" aria-label="Instalación">
     <div>
       <h2>Instalar desde la terminal</h2>
-      <p>Elige tu agente y copia el comando en la terminal. Necesitas Node.js y npm.</p>
+      <p>Elige tu agente, copia el comando y ejecútalo en la terminal. Necesitas Node.js y npm.</p>
       <fieldset class="agent-options">
         <legend>Agente</legend>
         <label><input type="radio" name="agent" value="codex" checked>Codex</label>
@@ -517,7 +564,7 @@ header{view-transition-name:masthead}
       <label class="scope"><input id="global" type="checkbox" checked>Instalar en todos mis proyectos</label>
       <div class="command"><code id="command">npx --yes skills add omixam/animacedario --skill animacedario --agent codex --global --yes</code><button id="copy-command" aria-live="polite">Copiar</button></div>
       <p class="hint" id="destination" aria-live="polite"></p>
-      <p class="hint">El comando acepta las confirmaciones de npm y del instalador. Omite el menú «Additional agents» y puede sustituir una instalación anterior de la skill.</p>
+      <p class="hint">El comando omite el selector de agentes y acepta las confirmaciones automáticamente. Si ya tienes la skill, puede sobrescribir tu copia.</p>
     </div>
     <div>
       <h2>Instalar a mano</h2>
@@ -851,7 +898,7 @@ const showQuestion = exampleRow(request, 'question')
 const showAnswer = exampleRow(answer, 'description')
 const showTitle = exampleRow(link, 'title')
 let example = 0
-let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches
+let playing = !reducedUI.matches
 let position = 1100
 let previous = 0
 let frame
@@ -889,8 +936,15 @@ function compare() {
     ctx.restore()
   }
 }
+function updateToggle() {
+  const title = playing ? 'Pausar' : 'Reproducir'
+  toggle.querySelector('span').textContent = title
+  toggle.querySelector('path').setAttribute('d', playing ? 'M8 5V19M16 5V19' : 'M6 4L20 12 6 20Z')
+  toggle.setAttribute('aria-label', title)
+  toggle.title = title
+}
+updateToggle()
 function renderExample() {
-  toggle.textContent = playing ? 'Pausar' : 'Reproducir'
   if (example === 2) compare()
   else preview(motion, example === 3 ? 61 : example === 0 ? 16 : 0, position, 2000)
 }
@@ -902,7 +956,7 @@ function step(now) {
 }
 modes.forEach((button, index) => {
   button.onclick = () => {
-    const changed = index !== example
+    if (index === example) return
     example = index
     modes.forEach((item, j) => item.setAttribute('aria-pressed', String(index === j)))
     const item = examples[index]
@@ -911,7 +965,7 @@ modes.forEach((button, index) => {
     showTitle(index)
     link.href = item.href
     motion.setAttribute('aria-label', item.alt)
-    if (changed && motion.animate) {
+    if (motion.animate) {
       motion.getAnimations().forEach(animation => animation.cancel())
       motion.animate([{ opacity: .45 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' })
     }
@@ -921,10 +975,15 @@ modes.forEach((button, index) => {
 })
 toggle.onclick = () => {
   playing = !playing
+  updateToggle()
+  previous = performance.now()
   cancelAnimationFrame(frame)
   renderExample()
   if (playing) frame = requestAnimationFrame(step)
 }
+reducedUI.addEventListener('change', event => {
+  if (event.matches && playing) toggle.click()
+})
 window.addEventListener('resize', renderExample)
 document.fonts.ready.then(renderExample)
 if (playing) frame = requestAnimationFrame(step)

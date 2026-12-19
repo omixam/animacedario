@@ -65,6 +65,22 @@ async function test(){
    await page.keyboard.press('Escape')
    await page.waitForFunction(()=>getComputedStyle(document.querySelector('dialog')).display==='none')
    assert(await card.evaluate(el=>el===document.activeElement))
+   // The longest count must fit without moving the navigation.
+   await page.evaluate(()=>{
+    const cards=document.querySelectorAll('.card')
+    // Populate through the actual favorite controls.
+    for(const card of cards)card.nextElementSibling.click()
+   })
+   for(const w of [320,375,761,931,940,981,1280]){
+    await page.setViewportSize({width:w,height:820})
+    assert(await page.evaluate(()=>{
+     const fav=document.querySelector('#favs')
+     const title=document.querySelector('h1').getBoundingClientRect()
+     const count=document.querySelector('#count').getBoundingClientRect()
+     return fav.offsetHeight<=44 && fav.textContent.includes('200') &&
+      count.top<title.bottom && document.documentElement.scrollWidth<=innerWidth
+    }), 'Cabecera con 200 favoritos a '+w+' px')
+   }
    assert.deepEqual(errors,[])
    await page.close()
    console.log(width,reduce?'reducido':'normal','OK')

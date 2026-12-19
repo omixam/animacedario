@@ -6,7 +6,7 @@ clearSearch.innerHTML=$('.close').innerHTML=icon('M5 5L19 19M19 5L5 19')
 $('#again').innerHTML=icon('M4 5V11H10M4 11A8 8 0 1 1 5 16')
 let saved=new Set()
 try{saved=new Set(JSON.parse(localStorage.vaSaved||'[]'))}catch{}
-let paused=matchMedia('(prefers-reduced-motion: reduce)').matches,only=false,category=0,current=0,running=false,elapsed=0,last=0,clock=0
+let paused=reducedUI.matches,only=false,category=0,current=0,running=false,elapsed=0,last=0,clock=0
 const order=[...new Set([...featured,...data.keys()])]
 const groups=['Todos','Tiempo y física','Interfaz','Tipografía','Grafismo','Cámara y montaje','Tradicional','Generativa','3D']
 const categories={'Animación tradicional':6,'Física':1,'Componentes':2,'Tipografía':3,'Grafismo y SVG':4,'3D y cámara':8,'Generativa':7,'Montaje y sonido':5}
@@ -35,7 +35,15 @@ for(const i of order){
   openHash()
  }
  cards.set(i,el)
- el.lastChild.onclick=()=>{saved.has(d.slug)?saved.delete(d.slug):saved.add(d.slug);try{localStorage.vaSaved=JSON.stringify([...saved])}catch{}render()}
+ el.lastChild.onclick=()=>{
+  const moveFocus=only&&document.activeElement===el.lastChild
+  const nearby=moveFocus?[...grid.querySelectorAll('article:not([hidden]) .save')]:[]
+  const at=nearby.indexOf(el.lastChild)
+  saved.has(d.slug)?saved.delete(d.slug):saved.add(d.slug)
+  try{localStorage.vaSaved=JSON.stringify([...saved])}catch{}
+  render()
+  if(moveFocus)(nearby[at+1]||nearby[at-1]||$('#reset')).focus()
+ }
 }
 function render(){
  clearSearch.hidden=!q.value
@@ -54,18 +62,35 @@ function render(){
    el.lastChild.setAttribute('aria-pressed',on)
    if(!el.hidden)count++
   }
- $('#count').textContent=count
+ if($('#count').textContent!==String(count))$('#count').textContent=count
+ $('#count').setAttribute('aria-label',count===1?'1 término':count+' términos')
  $('#empty').hidden=!!count
- $('#empty p').textContent=only&&!saved.size?'Pulsa el corazón de una ficha para guardarla.':'Sin coincidencias. Prueba con menos palabras.'
+ $('#empty p').textContent=only&&!saved.size?'Aún no tienes favoritos. Pulsa el corazón de una ficha para guardarla aquí.':
+  only?'Ningún favorito coincide con estos filtros.':category?'No hay coincidencias en «'+groups[category]+'».':'No hay coincidencias. Prueba con menos palabras.'
+ $('#reset').textContent=only&&saved.size?'Ver todos mis favoritos':category&&q.value.trim()?'Buscar en todas las categorías':'Ver los 200 términos'
 }
 function controls(){
  let title=paused?'Reproducir':'Pausar'
  $('#pause').innerHTML=(paused?play:pause)+'<span>'+title+'</span>';$('#pause').setAttribute('aria-label',title)
  $('#play').innerHTML=running?pause:play;$('#play').setAttribute('aria-label',running?'Pausar':'Reproducir')
 }
+reducedUI.addEventListener('change',event=>{
+ if(!event.matches)return
+ paused=true
+ running=false
+ toggleSound(false)
+ controls()
+})
 $('#pause').onclick=()=>{paused=!paused;controls()}
 $('#favs').onclick=()=>{only=!only;render()}
-$('#reset').onclick=()=>{only=false;category=0;q.value='';render()}
+$('#reset').onclick=()=>{
+ const keepQuery=category&&!only&&q.value.trim()
+ only=only&&saved.size>0
+ category=0
+ if(!keepQuery)q.value=''
+ render()
+ q.focus()
+}
 q.oninput=render
 clearSearch.onclick=()=>{
  q.value=''
@@ -78,16 +103,52 @@ q.onkeydown=event=>{
   clearSearch.click()
  }
 }
-window.addEventListener('pageshow',render)
+function syncSaved(){
+ try{saved=new Set(JSON.parse(localStorage.vaSaved||'[]'))}catch{}
+ render()
+}
+window.addEventListener('pageshow',event=>event.persisted?syncSaved():render())
+window.addEventListener('storage',event=>{
+ if(event.key==='vaSaved'||event.key===null)syncSaved()
+})
 const settings={0:'Desfase entre inicios',16:'Sobrepaso',19:'Rigidez relativa',20:'Amortiguación relativa',21:'Masa relativa',11:'Exponente de la curva'}
+// Drafts stay in this document only. The generated version tracks the controls.
+const drafts=new Map(),editor=$('#prompt'),swap=$('#swap')
+let generated=''
+function syncEditor(){
+ const draft=drafts.get(current)
+ swap.hidden=!draft
+ const action=draft?.active?'Usar ajustes':'Ver mi texto'
+ if(swap.textContent!==action)swap.textContent=action
+ const note=draft?.active?'Los ajustes no modifican tu texto.':'El prompt se actualiza con los ajustes.'
+ if($('#draft-note').textContent!==note)$('#draft-note').textContent=note
+ $('#copy').disabled=!editor.value.trim()
+ resetCopy($('#copy'))
+}
+editor.oninput=()=>{
+ drafts.set(current,{text:editor.value,active:true,duration:duration.value,amount:amount.value})
+ syncEditor()
+}
+swap.onclick=()=>{
+ const draft=drafts.get(current)
+ draft.active=!draft.active
+ editor.value=draft.active?draft.text:generated
+ syncEditor()
+}
 function refresh(){
  $('#ms').textContent=duration.value+' ms'
+ duration.setAttribute('aria-valuetext',duration.value+' milisegundos')
  let d=data[current],k=+amount.value/100
  let val=({0:Math.round(.095*k*duration.value)+' ms',16:Math.round(29*k)+' %',11:(1.5+k).toFixed(2)})[current]||amount.value+' %'
  $('#value').textContent=val
+ amount.setAttribute('aria-valuetext',val)
  const note=[61,62,63].includes(current)?'':' '+([45,46,51,52,53,54,55,56,57,58,59].includes(current)?'Duración de la demostración':'Duración total')+': '+duration.value+' ms.'
- $('#prompt').value=d.prompt+note+(settings[current]?' '+settings[current]+': '+val+'.':'')+'\nReferencia: '+d.en+' ('+d.es+').'
- $('#copy').textContent='Copiar prompt'
+ generated=d.prompt+note+(settings[current]?' '+settings[current]+': '+val+'.':'')+'\nReferencia: '+d.en+' ('+d.es+').'
+ const draft=drafts.get(current)
+ if(draft)Object.assign(draft,{duration:duration.value,amount:amount.value})
+ const text=draft?.active?draft.text:generated
+ if(editor.value!==text)editor.value=text
+ syncEditor()
 }
 function defaultDuration(i,thumbnail=false){
  if(i===147)return 1000
@@ -105,11 +166,14 @@ function openHash(){
  toggleSound(false)
  soundButton.hidden=!(i===189||i===190||i>=194)||!window.AudioContext
  current=i;const d=data[i]
+ resetCopy($('#link'))
  $('#term').textContent=d.en;$('#spanish').textContent=d.es;$('#desc').textContent=d.desc;$('#phrases').textContent='«'+d.cues.split(', ').slice(0,3).join('», «')+'».'
  $('#expressions').open=false
  $('#all-phrases').textContent='«'+d.cues.split(', ').slice(3).join('», «')+'».'
  $('#expressions').ontoggle=()=>{$('#more').textContent=$('#expressions').open?'Ver menos expresiones':'Ver 7 expresiones más'}
  duration.value=defaultDuration(i);speed.value=1;$('#rate').textContent='1×';amount.min=25;amount.max=180;amount.step=5;amount.value=100
+ const draft=drafts.get(current)
+ if(draft){duration.value=draft.duration;amount.value=draft.amount}
  $('#extra').hidden=!settings[i];$('#param').textContent=settings[i]||''
  elapsed=paused ? .4*duration.value : 0;running=!paused;controls();refresh();modal.showModal();modal.scrollTop=0;$('.detail').scrollTop=0
 }
@@ -143,13 +207,24 @@ $('#play').onclick=()=>{running=!running;if(running&&elapsed>=+duration.value)el
 seek.oninput=()=>{running=false;elapsed=seek.value*duration.value/1000;controls();stopSound()}
 speed.oninput=()=>{$('#rate').textContent=speed.value+'×';startSound()}
 duration.oninput=amount.oninput=()=>{elapsed=seek.value*duration.value/1000;refresh();startSound()}
+function resetCopy(el){
+ clearTimeout(el.timer)
+ el.dataset.caption ||= el.textContent
+ if(el.textContent!==el.dataset.caption)el.textContent=el.dataset.caption
+ el.request=null
+}
 async function copy(el,s){
- const old=el.dataset.caption||el.textContent;el.dataset.caption=old
- try{await navigator.clipboard.writeText(s);el.textContent='Copiado ✓';setTimeout(()=>el.textContent=old,1500)}
- catch{window.prompt('Copia este texto',s)}
+ resetCopy(el)
+ const request=el.request=Symbol()
+ try{
+  await navigator.clipboard.writeText(s)
+  if(request!==el.request)return
+  el.textContent='Copiado ✓'
+  el.timer=setTimeout(()=>resetCopy(el),1500)
+ }catch{if(request===el.request)window.prompt('Copia este texto',s)}
 }
 $('#copy').onclick=ev=>copy(ev.currentTarget,$('#prompt').value)
-$('#link').onclick=ev=>copy(ev.currentTarget,location.href)
+$('#link').onclick=ev=>copy(ev.currentTarget,'https://omixam.github.io/animacedario/#'+data[current].slug)
 // Paint the first viewport before the browser captures a page transition.
 function primeGallery(){
  for(const card of cards.values()){

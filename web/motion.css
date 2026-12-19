@@ -129,3 +129,40 @@ details[open]>summary::before{transform:rotate(45deg)}
  .side input[type=range]{min-height:30px}
  .chip{min-height:38px}
 }
+
+/* Keep controls still when text or state changes. */
+@media(min-width:981px){
+ #pause{min-width:calc(10ch + 60px)}
+}
+@media(min-width:761px) and (max-width:900px){
+ #searchbox{width:45%}
+}
+@media(max-width:350px){
+ .title h1{font-size:7vw}
+}
+#grid:not(:has(article:not([hidden]))){display:none}
+#empty{max-width:48ch;margin:auto}
+#reset,#swap{text-decoration:underline;text-underline-offset:4px;min-height:40px}
+.prompt-head{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:42px;margin-top:12px}
+.prompt-head label{margin:0}
+#swap,#draft-note{font-size:13px;color:var(--muted)}
+#draft-note{margin:8px 0 0}
+@media(max-width:370px){#draft-note{min-height:3em}}
+#copy:disabled{opacity:.55;cursor:default}
+:where(a,textarea,summary,button,input):focus-visible{outline:2px solid #807c73;outline-offset:3px}
+#searchbox:has(:focus-visible){box-shadow:0 0 0 1px var(--accent)}
+@media (hover:hover) and (pointer:fine){
+ #swap:hover,#reset:hover,#link:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+}
+
+.side label{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.side output{white-space:nowrap}
+@media(pointer:coarse) and (min-width:931px){
+ .close-strip{background:linear-gradient(to right,#f4f2ee 52.38%,var(--paper) 52.38%)}
+ .copyarea{padding-top:0}
+}
+@media(prefers-reduced-motion:no-preference){
+ .save svg{transition:fill var(--feedback) ease-out,scale var(--exit) var(--ease-out)}
+ .save:active svg{scale:.87;transition-duration:80ms}
+ .save.saved:not(:active) svg{scale:1.08;transition:fill var(--feedback) ease-out,scale 240ms cubic-bezier(.2,1.6,.4,1)}
+}

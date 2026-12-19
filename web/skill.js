@@ -36,7 +36,7 @@ const showQuestion = exampleRow(request, 'question')
 const showAnswer = exampleRow(answer, 'description')
 const showTitle = exampleRow(link, 'title')
 let example = 0
-let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches
+let playing = !reducedUI.matches
 let position = 1100
 let previous = 0
 let frame
@@ -74,8 +74,15 @@ function compare() {
     ctx.restore()
   }
 }
+function updateToggle() {
+  const title = playing ? 'Pausar' : 'Reproducir'
+  toggle.querySelector('span').textContent = title
+  toggle.querySelector('path').setAttribute('d', playing ? 'M8 5V19M16 5V19' : 'M6 4L20 12 6 20Z')
+  toggle.setAttribute('aria-label', title)
+  toggle.title = title
+}
+updateToggle()
 function renderExample() {
-  toggle.textContent = playing ? 'Pausar' : 'Reproducir'
   if (example === 2) compare()
   else preview(motion, example === 3 ? 61 : example === 0 ? 16 : 0, position, 2000)
 }
@@ -87,7 +94,7 @@ function step(now) {
 }
 modes.forEach((button, index) => {
   button.onclick = () => {
-    const changed = index !== example
+    if (index === example) return
     example = index
     modes.forEach((item, j) => item.setAttribute('aria-pressed', String(index === j)))
     const item = examples[index]
@@ -96,7 +103,7 @@ modes.forEach((button, index) => {
     showTitle(index)
     link.href = item.href
     motion.setAttribute('aria-label', item.alt)
-    if (changed && motion.animate) {
+    if (motion.animate) {
       motion.getAnimations().forEach(animation => animation.cancel())
       motion.animate([{ opacity: .45 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' })
     }
@@ -106,10 +113,15 @@ modes.forEach((button, index) => {
 })
 toggle.onclick = () => {
   playing = !playing
+  updateToggle()
+  previous = performance.now()
   cancelAnimationFrame(frame)
   renderExample()
   if (playing) frame = requestAnimationFrame(step)
 }
+reducedUI.addEventListener('change', event => {
+  if (event.matches && playing) toggle.click()
+})
 window.addEventListener('resize', renderExample)
 document.fonts.ready.then(renderExample)
 if (playing) frame = requestAnimationFrame(step)
