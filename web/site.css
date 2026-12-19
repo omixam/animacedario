@@ -78,7 +78,7 @@ a{color:inherit;text-underline-offset:4px}
 .sections a:not([aria-current])::after,.current-line{bottom:-5px}
 .current-line{
  position:absolute;left:0;right:0;height:1px;background:currentColor;
- pointer-events:none;view-transition-name:current-line;
+ pointer-events:none;transform-origin:left;view-transition-name:current-line;
 }
 @media (hover:hover) and (pointer:fine){
  .sections a:hover,.site-footer a:hover{color:var(--ink)}
@@ -113,6 +113,3 @@ header{view-transition-name:masthead}
 @media(max-width:640px){.brand{min-height:40px}}
 @media(max-width:460px){.brand{min-height:34px}}
 #example-link{width:fit-content;max-width:100%}
-@supports not (view-transition-name:root){
- main{animation:page-in var(--enter) var(--ease-out) both}
-}

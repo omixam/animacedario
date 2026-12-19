@@ -78,3 +78,11 @@ button:not(.chip),#searchbox,.agent-options label,.downloads a,.site-footer a{
  }
  details::details-content,details[open]::details-content{transition:none}
 }
+
+/* Keep the top layer in place until the fade finishes on older engines. */
+dialog[open].closing,dialog[open].closing::backdrop{
+ opacity:0;transition:opacity var(--exit) ease-out,transform var(--exit) ease-out;
+}
+dialog[open].closing{
+ transform:translateY(var(--lift)) scale(var(--rest-scale));pointer-events:none;
+}

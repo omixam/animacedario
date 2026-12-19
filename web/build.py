@@ -32,7 +32,7 @@ def payload(rows):
     return json.dumps(rows,ensure_ascii=False).replace('<',r'\u003c')
 
 html=(base/'index.html').read_text().replace('/*DATA*/',payload([by_id[k] for k in order])).replace('/*SCENES*/',scenes).replace('/*AUDIO*/',(base/'audio.js').read_text()).replace('/*COMMON*/',(base/'common.js').read_text()).replace('/*APP*/',(base/'app.js').read_text())
-html=html.replace('/*MOTION*/',(base/'motion.css').read_text())
+html=html.replace('/*MOTION*/',(base/'motion.css').read_text()).replace('/*UI*/',(base/'motion.js').read_text())
 fonts=base/'fonts'
 for weight in ['Regular','SemiBold']:
     source=(fonts/f'OpenMono-{weight}-latin.woff2').read_bytes()
@@ -92,7 +92,7 @@ for is_skill in (False, True):
       <a href="{repo}/issues">Sugerir un término ↗</a>
     </footer>'''
     if is_skill:
-        js = '\n'.join((base/name).read_text() for name in ['draw.js','common.js','skill.js'])
+        js = '\n'.join((base/name).read_text() for name in ['draw.js','common.js','motion.js','skill.js'])
         page = (base/'skill.html').read_text() + footer + '<script>\n' + js + '\n</script></html>'
     else:
         page = dictionary.replace('</main>', '</main>'+footer, 1)

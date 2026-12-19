@@ -80,7 +80,8 @@ function openHash(){
  const slug=hash.replace(/^glosario(?:\/|$)/,'')
  if(hash!==slug)history.replaceState(null,'',location.href.split('#')[0]+(slug?'#'+slug:''))
  const i=data.findIndex(x=>x.slug===slug)
- if(i<0){modal.close();return}
+ if(i<0){closeCard();return}
+ modal.classList.remove('closing')
  toggleSound(false)
  soundButton.hidden=!(i===189||i===190||i>=194)||!window.AudioContext
  current=i;const d=data[i]
@@ -97,8 +98,23 @@ modal.onclose=()=>{
  toggleSound(false)
  if(location.hash==='#'+data[current].slug)history.replaceState(null,'',location.href.split('#')[0])
 }
-$('.close').onclick=()=>modal.close()
-modal.onclick=ev=>{if(ev.target===modal)modal.close()}
+// Without top-layer retention a native close can remove the dialog mid-fade.
+const holdClose = !CSS.supports('overlay:auto') && !!modal.getAnimations
+function closeCard(){
+ if(!modal.open || modal.classList.contains('closing'))return
+ if(!holdClose){modal.close();return}
+ toggleSound(false)
+ modal.classList.add('closing')
+ const fades=modal.getAnimations().filter(a=>a.transitionProperty==='opacity')
+ Promise.allSettled(fades.map(a=>a.finished)).then(()=>{
+  if(!modal.classList.contains('closing'))return
+  modal.close()
+  modal.classList.remove('closing')
+ })
+}
+modal.oncancel=ev=>{if(holdClose){ev.preventDefault();closeCard()}}
+$('.close').onclick=closeCard
+modal.onclick=ev=>{if(ev.target===modal)closeCard()}
 $('#again').onclick=()=>{elapsed=0;running=true;controls();startSound()}
 $('#play').onclick=()=>{running=!running;if(running&&elapsed>=+duration.value)elapsed=0;controls();startSound()}
 seek.oninput=()=>{running=false;elapsed=seek.value*duration.value/1000;controls();stopSound()}

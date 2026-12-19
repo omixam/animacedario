@@ -284,6 +284,14 @@ button:not(.chip),#searchbox,.agent-options label,.downloads a,.site-footer a{
  details::details-content,details[open]::details-content{transition:none}
 }
 
+/* Keep the top layer in place until the fade finishes on older engines. */
+dialog[open].closing,dialog[open].closing::backdrop{
+ opacity:0;transition:opacity var(--exit) ease-out,transform var(--exit) ease-out;
+}
+dialog[open].closing{
+ transform:translateY(var(--lift)) scale(var(--rest-scale));pointer-events:none;
+}
+
 </style>
 <header><nav><svg width="36" height="36" viewBox="0 0 36 36" id="logo" aria-hidden="true"></svg>Animacedario<div class="tools push"><button id="pause"></button><button id="favs" title="Favoritos" aria-label="Favoritos"></button></div></nav></header>
 <main><div class="title"><h1>Diccionario visual</h1><span id="count" aria-live="polite"></span><div id="searchbox" class="push"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L21 21"/></svg><input id="q" type="search" aria-label="Buscar en el diccionario" placeholder="Busca un término o una expresión"></div></div>
@@ -1355,6 +1363,84 @@ function preview(canvas,i,time,duration,k=1){
  return t
 }
 
+// Some engines support named transitions within a document only.
+// Keep native links, history, scroll restoration and the browser's page cache.
+const reducedUI = matchMedia('(prefers-reduced-motion: reduce)')
+const uiStyle = getComputedStyle(document.documentElement)
+const uiDuration = name => parseFloat(uiStyle.getPropertyValue(name))
+const uiEase = uiStyle.getPropertyValue('--ease-out').trim()
+
+function setupNavigation() {
+ const marker = document.querySelector('.current-line')
+ if (!marker || !marker.animate) return
+ const previous = document.querySelector('.sections a:not([aria-current]):not(:last-child)')
+ const main = document.querySelector('main')
+ const reducedFrames = [{opacity:0},{opacity:1}]
+
+ function enter(restored) {
+  const from = document.referrer && new URL(document.referrer)
+  const type = performance.getEntriesByType('navigation')[0]?.type
+  if (!restored && type !== 'back_forward' &&
+      (type === 'reload' || !from || from.origin !== location.origin ||
+       from.pathname !== new URL(previous.href).pathname)) return
+  const timing = {duration:uiDuration('--enter'),easing:uiEase}
+  const reduced = reducedUI.matches
+  const lift = uiStyle.getPropertyValue('--lift').trim()
+  main.animate(reduced ? reducedFrames : [
+   {opacity:0,transform:'translateY('+lift+')'}, {opacity:1,transform:'none'}
+  ], {...timing,id:'page-in'})
+  const start = previous.getBoundingClientRect()
+  const end = marker.getBoundingClientRect()
+  if (!end.width) return
+  const dx = start.left - end.left
+  marker.animate(reduced ? reducedFrames : [
+   {transform:'translateX('+dx+'px) scaleX('+start.width/end.width+')'},
+   {transform:'none'}
+  ], {...timing,id:'current-line'})
+ }
+
+ if ('onpagereveal' in window) {
+  addEventListener('pagereveal', event => {
+   if (!event.viewTransition) enter(false)
+  })
+ } else {
+  enter(false)
+  addEventListener('pageshow', event => { if (event.persisted) enter(true) })
+ }
+}
+setupNavigation()
+
+// Keep native summary semantics and let rapid presses reverse the current motion.
+if (Element.prototype.animate && !(CSS.supports('interpolate-size:allow-keywords') &&
+ CSS.supports('selector(details::details-content)'))) {
+ for (const panel of document.querySelectorAll('details')) {
+  const summary = panel.querySelector('summary')
+  let animation
+  summary.addEventListener('click', event => {
+   if (event.defaultPrevented || reducedUI.matches) return
+   event.preventDefault()
+   if (animation) {
+    animation.reverse()
+    return
+   }
+   const opening = !panel.open
+   const start = panel.offsetHeight
+   panel.open = opening
+   const end = panel.offsetHeight
+   panel.open = true
+   panel.style.overflow = 'clip'
+   animation = panel.animate([{height:start+'px'},{height:end+'px'}], {
+    duration:uiDuration(opening ? '--enter' : '--exit'),easing:uiEase
+   })
+   animation.onfinish = () => {
+    panel.open = animation.playbackRate > 0 ? opening : !opening
+    panel.style.overflow = ''
+    animation = null
+   }
+  })
+ }
+}
+
 const $=s=>document.querySelector(s),grid=$('#grid'),modal=$('#modal'),q=$('#q'),demo=$('#demo'),seek=$('#seek'),duration=$('#duration'),amount=$('#amount'),speed=$('#speed')
 const icon=path=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="'+path+'"/></svg>'
 const heart=icon('M12 21 3.5 12 A5.6 5.6 0 0 1 12 4.7 A5.6 5.6 0 0 1 20.5 12Z'),pause=icon('M8 5V19M16 5V19'),play=icon('M6 4L20 12 6 20Z')
@@ -1437,7 +1523,8 @@ function openHash(){
  const slug=hash.replace(/^glosario(?:\/|$)/,'')
  if(hash!==slug)history.replaceState(null,'',location.href.split('#')[0]+(slug?'#'+slug:''))
  const i=data.findIndex(x=>x.slug===slug)
- if(i<0){modal.close();return}
+ if(i<0){closeCard();return}
+ modal.classList.remove('closing')
  toggleSound(false)
  soundButton.hidden=!(i===189||i===190||i>=194)||!window.AudioContext
  current=i;const d=data[i]
@@ -1454,8 +1541,23 @@ modal.onclose=()=>{
  toggleSound(false)
  if(location.hash==='#'+data[current].slug)history.replaceState(null,'',location.href.split('#')[0])
 }
-$('.close').onclick=()=>modal.close()
-modal.onclick=ev=>{if(ev.target===modal)modal.close()}
+// Without top-layer retention a native close can remove the dialog mid-fade.
+const holdClose = !CSS.supports('overlay:auto') && !!modal.getAnimations
+function closeCard(){
+ if(!modal.open || modal.classList.contains('closing'))return
+ if(!holdClose){modal.close();return}
+ toggleSound(false)
+ modal.classList.add('closing')
+ const fades=modal.getAnimations().filter(a=>a.transitionProperty==='opacity')
+ Promise.allSettled(fades.map(a=>a.finished)).then(()=>{
+  if(!modal.classList.contains('closing'))return
+  modal.close()
+  modal.classList.remove('closing')
+ })
+}
+modal.oncancel=ev=>{if(holdClose){ev.preventDefault();closeCard()}}
+$('.close').onclick=closeCard
+modal.onclick=ev=>{if(ev.target===modal)closeCard()}
 $('#again').onclick=()=>{elapsed=0;running=true;controls();startSound()}
 $('#play').onclick=()=>{running=!running;if(running&&elapsed>=+duration.value)elapsed=0;controls();startSound()}
 seek.oninput=()=>{running=false;elapsed=seek.value*duration.value/1000;controls();stopSound()}
