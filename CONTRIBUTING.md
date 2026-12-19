@@ -6,7 +6,7 @@
 
 - Las expresiones, los nombres y los rasgos observables se reparten en las 11 tablas de [referencias](animacedario/references/) enumeradas en `fields` en [el generador](web/build.py). Cada concepto tiene diez expresiones distintas separadas por coma y espacio. Conserva las tres columnas de cada fila y el separador ` · ` entre el término inglés y el castellano.
 - La [guía de dirección](animacedario/references/direccion.md) ayuda a interpretar sensaciones. Sus ejemplos se usan en la skill.
-- Cada línea de [scenes.txt](web/scenes.txt) corresponde a la misma línea de [prompts.txt](web/prompts.txt). El índice de la escena empieza en cero en [draw.js](web/draw.js) y [app.js](web/app.js). Conserva el orden para que las escenas mantengan su identidad.
+- Cada línea de [scenes.txt](web/scenes.txt) corresponde a la misma línea de [prompts.txt](web/prompts.txt). El índice de la escena empieza en cero en [draw.js](web/draw.js). Las escenas 96 a 199 se dibujan en [lessons.js](web/lessons.js). Para los filtros consulta [app.js](web/app.js), para la costura del bucle [common.js](web/common.js) y para el audio optativo [audio.js](web/audio.js). Conserva el orden para que las escenas mantengan su identidad.
 - Si añades una escena, incorpora su identificador y su prompt al final de las listas. Revisa el dibujo, la categoría, el reinicio del bucle y los recuentos en el generador, la interfaz y el README.
 
 ## Verificar los cambios
@@ -23,3 +23,7 @@ Si cambias la interfaz, adjunta una captura de escritorio y otra de móvil. Indi
 ## Probar la web
 
 Después de generar los archivos, ejecuta `python3 -m http.server 8000 --bind 127.0.0.1 --directory docs` y abre [la portada local](http://127.0.0.1:8000/). Prueba el menú, los enlaces a fichas y las dos descargas en la sección Skill. GitHub Pages publica la carpeta `docs/` de `main`. Edita los originales de `web/`, vuelve a ejecutar el generador y guarda también los cambios en `docs/`.
+
+## Prueba de reproducción
+
+Con Chrome y `playwright-core` disponibles para Node, ejecuta `node evals/escenas.cjs` desde la raíz. La prueba abre el HTML descargable sin conexión. Compara 49 instantes por escena, verifica el rebobinado, localiza fotogramas vacíos o cortes grandes en las escenas nuevas y prueba el sonido opcional. Los cambios bruscos de plano en Hard cut, J-cut y L-cut son deliberados. Revisa también a velocidad normal la legibilidad del gesto.

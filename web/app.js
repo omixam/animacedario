@@ -5,28 +5,20 @@ let saved=new Set()
 try{saved=new Set(JSON.parse(localStorage.vaSaved||'[]'))}catch{}
 let paused=matchMedia('(prefers-reduced-motion: reduce)').matches,only=false,category=0,current=0,running=false,elapsed=0,last=0,clock=0
 const order=[...new Set([...featured,...data.keys()])]
-const groups=['Todos','Tiempo y física','Interfaz','Tipografía','Grafismo','Cámara y montaje']
-const group=i=>i<33?1:i<64?2:i>=86?5:i<=76&&![67,68,69].includes(i)?3:4
+const groups=['Todos','Tiempo y física','Interfaz','Tipografía','Grafismo','Cámara y montaje','Tradicional','Generativa','3D']
+const categories={'Animación tradicional':6,'Física':1,'Componentes':2,'Tipografía':3,'Grafismo y SVG':4,'3D y cámara':8,'Generativa':7,'Montaje y sonido':5}
+const group=i=>i>=96?categories[data[i].field]:i<33?1:i<64?2:i>=86?5:i<=76&&![67,68,69].includes(i)?3:4
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ')
-const catalog=[...data,...extended]
-const index=catalog.map(d=>norm([d.en,d.es,d.cues,d.desc,d.field].join(' ')))
-const visible=new Set(),observer=new IntersectionObserver(es=>es.forEach(x=>x.isIntersecting&&x.target.isConnected?visible.add(x.target):visible.delete(x.target)))
-const entries=$('#entries'),discipline=$('#discipline'),browse=$('#browse')
-let glossary=false
-for(const field of new Set(catalog.map(d=>d.field))) discipline.add(new Option(field,field))
-discipline.onchange=render
-const rows=new Map()
-function buildGlossary(){
- if(rows.size)return
- for(const d of [...catalog].sort((a,b)=>a.en.localeCompare(b.en,'es'))){
-  const row=document.createElement('details')
-  row.innerHTML='<summary><strong>'+d.en+'</strong> <span>· '+d.es+'</span> '+(d.prompt?'<small>Con animación</small>':'')+'</summary>'+
-    '<p>'+d.desc+'</p><p class="cues">«'+d.cues.split(', ').join('», «')+'»</p>'+
-    '<p>'+(d.prompt?'<a href="#'+d.slug+'">Ver animación</a> · ':'')+'<a href="#glosario/'+d.slug+'">Enlace al término</a></p>'
-  entries.append(row)
-  rows.set(d.slug,row)
+const index=data.map(d=>norm([d.en,d.es,d.cues,d.desc,d.field].join(' ')))
+// Preserve each card and its focus. Release offscreen backing stores on long scrolls.
+const visible=new Set()
+const observer=new IntersectionObserver(entries=>{
+ for(const entry of entries){
+  const canvas=entry.target
+  if(entry.isIntersecting&&canvas.isConnected)visible.add(canvas)
+  else if(visible.delete(canvas)){canvas.width=1;canvas.height=1;canvas.stamp=null}
  }
-}
+},{rootMargin:'160px 0px'})
 const cards=new Map()
  $('#filters').innerHTML=groups.map((n,j)=>'<button class="chip '+(category===j?'on':'')+'" aria-pressed="'+(category===j)+'">'+n+'</button>').join('')
  $('#filters').querySelectorAll('button').forEach((el,j)=>el.onclick=()=>{category=j;render()})
@@ -45,46 +37,18 @@ function render(){
  })
  const fav=$('#favs');fav.innerHTML=heart+'<span>Favoritos'+(saved.size?' ('+saved.size+')':'')+'</span>';fav.className=only?'on':'';fav.setAttribute('aria-pressed',only)
  const words=norm(q.value).split(/ +/).filter(w=>w&&!['que','se','un','una','de','la','el','los','como','quiero','las','en','y','al','con'].includes(w))
- const hits=catalog.map((d,i)=>words.every(w=>index[i].includes(w)))
+ const hits=data.map((d,i)=>words.every(w=>index[i].includes(w)))
  let count=0
- if(glossary){
-  buildGlossary()
-  catalog.forEach((d,i)=>{
-   const show=hits[i]&&(!discipline.value||discipline.value===d.field)
-   rows.get(d.slug).hidden=!show
-   if(show)count++
-  })
- }else{
-  browse.textContent='Glosario · '+hits.filter(Boolean).length
-  for(const [i,el] of cards){
+ for(const [i,el] of cards){
    const on=saved.has(data[i].slug)
    el.hidden=!hits[i]||(category&&group(i)!==category)||only&&!on
    el.lastChild.classList.toggle('saved',on)
    el.lastChild.setAttribute('aria-pressed',on)
    if(!el.hidden)count++
   }
- }
  $('#count').textContent=count
  $('#empty').hidden=!!count
- $('#empty p').textContent=!glossary&&only&&!saved.size?'Pulsa el corazón de una ficha para guardarla.':!glossary&&hits.slice(data.length).some(Boolean)&&!hits.slice(0,data.length).some(Boolean)?'Hay coincidencias en el glosario sin demostración animada.':'Sin coincidencias. Prueba con menos palabras.'
-}
-function showGlossary(active,slug){
- glossary=active
- grid.hidden=$('#filters').hidden=$('#pause').hidden=$('#favs').hidden=active
- entries.hidden=discipline.hidden=!active
- $('h1').textContent=active?'Glosario':'Diccionario visual'
- browse.href=active?'#':'#glosario'
- browse.textContent='← Diccionario visual'
- $('#reset').textContent=active?'Ver los 200 términos':'Ver los 96 términos'
- if(active){buildGlossary();discipline.value=''}
- const target=active&&rows.get(slug)
- if(target)q.value=''
- render()
- if(target){
-  target.open=true
-  target.querySelector('summary').focus({preventScroll:true})
-  target.scrollIntoView({block:'center'})
- }else window.scrollTo(0,0)
+ $('#empty p').textContent=only&&!saved.size?'Pulsa el corazón de una ficha para guardarla.':'Sin coincidencias. Prueba con menos palabras.'
 }
 function controls(){
  let title=paused?'Reproducir':'Pausar'
@@ -93,7 +57,7 @@ function controls(){
 }
 $('#pause').onclick=()=>{paused=!paused;controls()}
 $('#favs').onclick=()=>{only=!only;render()}
-$('#reset').onclick=()=>{only=false;category=0;discipline.value='';q.value='';render()}
+$('#reset').onclick=()=>{only=false;category=0;q.value='';render()}
 q.oninput=render
 const settings={0:'Desfase entre inicios',16:'Sobrepaso',19:'Rigidez relativa',20:'Amortiguación relativa',21:'Masa relativa',11:'Exponente de la curva'}
 function refresh(){
@@ -105,30 +69,42 @@ function refresh(){
  $('#prompt').value=d.prompt+note+(settings[current]?' '+settings[current]+': '+val+'.':'')+'\nReferencia: '+d.en+' ('+d.es+').'
  $('#copy').textContent='Copiar prompt'
 }
+function defaultDuration(i,thumbnail=false){
+ if(i===147)return 1000
+ if(i===146)return 4000
+ if(i===103||i===104)return 2000
+ return thumbnail?2200:i>=96?2000:1600
+}
 function openHash(){
- const i=data.findIndex(x=>x.slug===location.hash.slice(1))
- if(i<0){
-  modal.close()
-  const [section,slug]=location.hash.slice(1).split('/')
-  showGlossary(section==='glosario',slug)
-  return
- }
+ const hash=location.hash.slice(1)
+ const slug=hash.replace(/^glosario(?:\/|$)/,'')
+ if(hash!==slug)history.replaceState(null,'',location.href.split('#')[0]+(slug?'#'+slug:''))
+ const i=data.findIndex(x=>x.slug===slug)
+ if(i<0){modal.close();return}
+ toggleSound(false)
+ soundButton.hidden=!(i===189||i===190||i>=194)||!window.AudioContext
  current=i;const d=data[i]
  $('#term').textContent=d.en;$('#spanish').textContent=d.es;$('#desc').textContent=d.desc;$('#phrases').textContent='«'+d.cues.split(', ').slice(0,3).join('», «')+'».'
- $('#more').href='#glosario/'+d.slug
- duration.value=1600;speed.value=1;$('#rate').textContent='1×';amount.min=25;amount.max=180;amount.step=5;amount.value=100
+ $('#expressions').open=false
+ $('#all-phrases').textContent='«'+d.cues.split(', ').join('», «')+'».'
+ $('#expressions').ontoggle=()=>{$('#phrases').hidden=$('#expressions').open}
+ $('#phrases').hidden=false
+ duration.value=defaultDuration(i);speed.value=1;$('#rate').textContent='1×';amount.min=25;amount.max=180;amount.step=5;amount.value=100
  $('#extra').hidden=!settings[i];$('#param').textContent=settings[i]||''
- elapsed=paused?640:0;running=!paused;controls();refresh();modal.showModal();modal.scrollTop=0
+ elapsed=paused ? .4*duration.value : 0;running=!paused;controls();refresh();modal.showModal();modal.scrollTop=0
 }
 window.onhashchange=openHash
-modal.onclose=()=>{if(location.hash==='#'+data[current].slug)history.replaceState(null,'',location.href.split('#')[0]+(glossary?'#glosario/'+data[current].slug:''))}
+modal.onclose=()=>{
+ toggleSound(false)
+ if(location.hash==='#'+data[current].slug)history.replaceState(null,'',location.href.split('#')[0])
+}
 $('.close').onclick=()=>modal.close()
 modal.onclick=ev=>{if(ev.target===modal)modal.close()}
-$('#again').onclick=()=>{elapsed=0;running=true;controls()}
-$('#play').onclick=()=>{running=!running;if(running&&elapsed>=+duration.value)elapsed=0;controls()}
-seek.oninput=()=>{running=false;elapsed=seek.value*duration.value/1000;controls()}
-speed.oninput=()=>$('#rate').textContent=speed.value+'×'
-duration.oninput=amount.oninput=()=>{elapsed=seek.value*duration.value/1000;refresh()}
+$('#again').onclick=()=>{elapsed=0;running=true;controls();startSound()}
+$('#play').onclick=()=>{running=!running;if(running&&elapsed>=+duration.value)elapsed=0;controls();startSound()}
+seek.oninput=()=>{running=false;elapsed=seek.value*duration.value/1000;controls();stopSound()}
+speed.oninput=()=>{$('#rate').textContent=speed.value+'×';startSound()}
+duration.oninput=amount.oninput=()=>{elapsed=seek.value*duration.value/1000;refresh();startSound()}
 async function copy(el,s){
  const old=el.dataset.caption||el.textContent;el.dataset.caption=old
  try{await navigator.clipboard.writeText(s);el.textContent='Copiado ✓';setTimeout(()=>el.textContent=old,1500)}
@@ -141,16 +117,16 @@ function tick(now){
  const dt=Math.min(64,now-last);last=now
  if(modal.open){
  const length=+duration.value
- if(running)elapsed=(elapsed+dt*speed.value)%(length+(replay.has(current)?380:0))
+ if(running&&source)elapsed=((audio.currentTime-audioStart)*1000*speed.value)%length
+ else if(running)elapsed=(elapsed+dt*speed.value)%(length+(replay.has(current)?380:0))
  seek.value=preview(demo,current,elapsed,length,amount.value/100)*1000
  }else{
- if(glossary)return
  if(!paused)clock+=dt
  for(const el of visible){
- const time=(clock+800+el.i*137)%(replay.has(el.i)?2580:2200)
+ const length=defaultDuration(el.i,true)
+ const time=paused&&clock===0?length*.4:(clock+800+el.i*137)%(length+(replay.has(el.i)?380:0))
  if(!el.clientWidth)continue
- if(el.stamp!==clock||el.size!==el.clientWidth){preview(el,el.i,time,2200);el.stamp=clock;el.size=el.clientWidth}
+ if(el.stamp!==clock||el.size!==el.clientWidth){preview(el,el.i,time,length);el.stamp=clock;el.size=el.clientWidth}
  }
  }
 }
-controls();render();openHash();requestAnimationFrame(tick)

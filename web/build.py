@@ -21,9 +21,9 @@ for name, field in fields.items():
 index=base/'scenes.txt'
 order=index.read_text().splitlines()
 by_id={item['slug']:item for item in items}
-assert len(items)==len(by_id) and len(set(order))==len(order) and set(order)<=by_id.keys()
+assert len(items)==len(by_id) and len(set(order))==len(order) and set(order)==by_id.keys()
 assert all(len(item['cues'].split(', ')) >= 10 for item in items)
-extended = [item for item in items if item['slug'] not in order]
+scenes = '\n'.join((base/name).read_text() for name in ['draw.js','lessons.js'])
 prompts=(base/'prompts.txt').read_text().splitlines()
 assert len(prompts)==len(order)
 for slug,prompt in zip(order,prompts):
@@ -31,7 +31,7 @@ for slug,prompt in zip(order,prompts):
 def payload(rows):
     return json.dumps(rows,ensure_ascii=False).replace('<',r'\u003c')
 
-html=(base/'index.html').read_text().replace('/*DATA*/',payload([by_id[k] for k in order])).replace('/*EXTENDED*/',payload(extended)).replace('/*SCENES*/',(base/'draw.js').read_text()).replace('/*COMMON*/',(base/'common.js').read_text()).replace('/*APP*/',(base/'app.js').read_text())
+html=(base/'index.html').read_text().replace('/*DATA*/',payload([by_id[k] for k in order])).replace('/*SCENES*/',scenes).replace('/*AUDIO*/',(base/'audio.js').read_text()).replace('/*COMMON*/',(base/'common.js').read_text()).replace('/*APP*/',(base/'app.js').read_text())
 fonts=base/'fonts'
 for weight in ['Regular','SemiBold']:
     source=(fonts/f'OpenMono-{weight}-latin.woff2').read_bytes()
@@ -69,7 +69,7 @@ for is_skill in (False, True):
     prefix = '../' if is_skill else './'
     active = ' aria-current="page"'
     description = ('Aprende, crea, refina y revisa animaciones con tus palabras. Instala Animacedario en Codex, Cursor o Claude Code.'
-                   if is_skill else 'Explora 200 términos y 96 animaciones interactivas en castellano. Aprende sus nombres técnicos, ajusta el movimiento y copia el prompt.')
+                   if is_skill else 'Explora 200 animaciones interactivas en castellano. Aprende sus nombres técnicos, ajusta el movimiento y copia el prompt.')
     meta = f'<meta name="description" content="{description}"><link rel="icon" href="{prefix}favicon.svg">'
     top = head.replace('<style>',meta+'<style>').replace('</style>',(base/'site.css').read_text()+'</style>')
     if is_skill:

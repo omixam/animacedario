@@ -12,16 +12,14 @@ html = (skill/'assets/diccionario.html').read_text()
 assert html == (docs/'diccionario.html').read_text()
 pages = [html, (docs/'index.html').read_text()]
 for page in pages:
-    assert not any(token in page for token in ('/*DATA*/', '/*EXTENDED*/', '/*APP*/'))
-    for name in ('data', 'extended'):
-        assert page.split(f'const {name}=',1)[1].splitlines()[0] == html.split(f'const {name}=',1)[1].splitlines()[0]
+    assert not any(token in page for token in ('/*DATA*/', '/*AUDIO*/', '/*SCENES*/', '/*COMMON*/', '/*APP*/'))
+    assert page.split('const data=',1)[1].splitlines()[0] == html.split('const data=',1)[1].splitlines()[0]
 
 def rows(name):
     return json.JSONDecoder().raw_decode(html.split(f'const {name}=',1)[1])[0]
 
-gallery, extra = rows('data'), rows('extended')
-catalog = gallery + extra
-assert len(gallery) == 96 and len(extra) == 104
+catalog = gallery = rows('data')
+assert len(gallery) == len({row['prompt'] for row in gallery}) == 200
 assert [r['slug'] for r in gallery] == (root/'web/scenes.txt').read_text().splitlines()
 assert [r['prompt'] for r in gallery] == (root/'web/prompts.txt').read_text().splitlines()
 assert len({r['field'] for r in catalog}) == 11

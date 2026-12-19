@@ -203,22 +203,11 @@ nav>svg{width:29px}
  #logo rect,#logo circle{transition:none}
 }
 [hidden]{display:none!important}
-.browse{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
-#browse,#more,#entries a{color:inherit;text-underline-offset:4px;font-size:14px}
-#browse{text-decoration:none}
-#discipline{background:var(--paper);font:inherit;color:inherit;padding:9px 14px;border:1px solid var(--edge);border-radius:8px;max-width:100%}
-#entries{margin:28px 0 64px}
-#entries details{border-top:1px solid var(--edge);line-height:1.55;overflow-wrap:anywhere}
-#entries summary{cursor:pointer;padding:18px 0}
-#entries summary strong{display:inline;margin:0;font-size:16px}
-#entries summary span{color:var(--muted)}
-#entries small{display:inline-block;background:var(--surface);padding:3px 8px;border-radius:12px}
-#entries p{max-width:78ch;margin:0 0 18px 20px}
-#entries .cues{color:var(--muted);font-size:14px}
-#more{display:inline-block;margin-bottom:16px}
-@media (hover:hover) and (pointer:fine){#browse:hover,#entries summary:hover{color:var(--accent);border-color:currentColor}}
-#browse:active{transform:scale(.97)}
-@media(prefers-reduced-motion:reduce){#browse:active{transform:none}}
+#more,#sound{font-size:14px;text-decoration:underline;text-underline-offset:4px}
+#sound{margin-top:12px}
+#more{margin-bottom:6px;cursor:pointer}
+#expressions{line-height:1.55}
+.card strong{overflow-wrap:anywhere}
 a{color:inherit;text-underline-offset:4px}
 .brand,.sections,.site-footer,.downloads,.command,.example-top{display:flex;align-items:center;gap:12px}
 .brand,.sections a,.downloads a{text-decoration:none}
@@ -316,7 +305,7 @@ a{color:inherit;text-underline-offset:4px}
         <a href="../animacedario.zip" download>Descargar skill ↓</a>
         <a href="#instalar">Cómo instalarla</a>
       </div>
-      <p class="hint">El ZIP incluye el <a href="../#glosario">glosario de 200 conceptos</a>, con 2.000 expresiones en castellano y 96 animaciones interactivas. Puedes consultarlo sin conexión.</p>
+      <p class="hint">El ZIP incluye el <a href="../">diccionario visual</a> con 200 animaciones interactivas y 2.000 expresiones en castellano. Puedes consultarlo sin conexión.</p>
     </div>
     <div class="example">
       <div class="example-top">
@@ -378,7 +367,7 @@ a{color:inherit;text-underline-offset:4px}
       <p>El agente compara el último fotograma con el primero y comprueba cuándo reaparece la línea. Si solo tiene una captura, puede señalar qué conviene inspeccionar. Necesita ver la secuencia para confirmar el parpadeo.</p>
     </details>
     <details><summary>¿Cómo interpreta «que pese más y entre al ritmo de la música»?</summary>
-      <p>Primero separa el movimiento del objeto y el momento del corte. Puede alargar el arranque y acortar el rebote para darle peso, manteniendo el impacto <a href="../#glosario/beat-sync">al compás</a>. Si ya habías fijado la duración, la conserva.</p>
+      <p>Primero separa el movimiento del objeto y el momento del corte. Puede alargar el arranque y acortar el rebote para darle peso, manteniendo el impacto <a href="../#beat-sync">al compás</a>. Si ya habías fijado la duración, la conserva.</p>
       <p>La skill reúne guías de dirección, composición, corrección, análisis y revisión. El agente consulta las que necesita y adapta la solución a las herramientas del proyecto, como CSS, GSAP, Motion o HyperFrames.</p>
     </details>
   </section>
@@ -430,7 +419,8 @@ function draw(canvas,i,t,k=1,pixelWidth){
  ctx.save();rect(0,0,350,200,0,bg)
  const a=t*tau,b=sin(a),p=smooth(t),v=(1-cos(a))/2,m=clamp(t*1.6),e=1-pow(1-m,3),X=65+220*p
  const track=()=>line([[55,100],[295,100]],c+'70',1.5,[3,5])
- if(i===0){
+ if(i>=96){lesson(i,t,{ctx,w,c,bg,ink,rect,ball,line,points,label,clip,move,cursor,flower})}
+ else if(i===0){
  for(let j=0;j<5;j++){let l=clamp((t-j*.095*k)/(1-.38*k)),z=(1-cos(l*tau))/2;rect(81+j*40,116-84*z,28,52,15,c);ball(95+j*40,130-84*z,4,bg)}
  }else if(i===16){
  const dest=226, f=u=>u<.55?1-(1-u/.55)**3+ .29*k*sin(u/.55*Math.PI/2)**3:1+.29*k*(1-smooth((u-.55)/.45))
@@ -548,7 +538,10 @@ document.querySelector('#logo').innerHTML=Array.from({length:12},(_,j)=>
 ).join('')+'<circle cx="18" cy="18" r="0" fill="currentColor"/>'
 // A short dissolve separates standalone demonstrations. Never mix frames
 // during scrubbing, continuous loops or the intentionally abrupt Loop example.
-const replay=new Set([1,2,3,4,5,6,7,8,11,12,13,14,15,16,17,18,19,20,21,22,24,25,26,27,28,34,35,36,37,47,48,52,54,61,64,66,67,68,73,74,75,78,79,83,84,93,94,95])
+const replay=new Set([1,2,3,4,5,6,7,8,11,12,13,14,15,16,17,18,19,20,21,22,24,25,26,27,28,34,35,36,37,47,48,52,54,61,64,66,67,68,73,74,75,78,79,83,84,93,94,95,
+ 96,97,98,99,101,102,107,109,110,111,112,113,114,115,118,119,120,
+ 122,123,124,126,128,130,131,133,134,135,142,143,144,145,146,151,152,
+ 165,176,179,182,187,188,191,192,193])
 const firstFrame=document.createElement('canvas')
 function preview(canvas,i,time,duration,k=1){
  const t=clamp(time/duration)

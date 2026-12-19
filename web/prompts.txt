@@ -94,3 +94,107 @@ Pasa el enfoque del fondo al primer plano sin cambiar el encuadre.
 Gira la cámara bruscamente en horizontal concentrando el barrido en el centro del intervalo.
 Corta directamente entre dos planos alineando una forma circular en la misma posición y tamaño.
 Aumenta gradualmente la velocidad de reproducción tras una primera mitad lenta.
+Dirige la mirada al ave central. Elévala, aumenta su tamaño y reduce el contraste de las aves laterales.
+Anima un salto dibujando primero la salida, la llegada y la cima del arco. Completa después los intervalos entre esas poses.
+Dibuja el vuelo de izquierda a derecha, construyendo cada pose desde la anterior y dejando visibles los dibujos previos.
+Haz que el ave avance con una leve ondulación y añade un aleteo corto sin alterar su trayectoria.
+Compara dos gestos de sorpresa. Amplifica la elevación del cuerpo y la apertura del ojo en el segundo.
+Une dos poses a la misma altura con una pose de paso elevada que incline el cuerpo durante el salto.
+En el cruce más rápido estira el dibujo en la dirección del viaje durante un instante y recupera su silueta al llegar.
+Divide una vuelta en 24 poses. Expón cada una durante dos de los 48 fotogramas de salida.
+Divide una vuelta en 48 fotogramas. Cambia la pose en cada uno sin repetir posiciones consecutivas.
+Crea una marcha de perfil con dos apoyos alternos por ciclo. Coordina brazos y piernas opuestos y mantén cada pie fijo respecto al suelo durante su apoyo.
+Mantén al ave en su sitio. Añade una respiración pequeña y un único parpadeo sin desplazar su base.
+Muestra posiciones a intervalos de tiempo iguales. Aumenta la separación entre marcas para comunicar aceleración.
+Alterna cinco versiones dibujadas a mano de la misma cara. Varía levemente el contorno sin desplazar la pose.
+Suelta una esfera desde el reposo. Aumenta la distancia recorrida con el cuadrado del tiempo y detenla al tocar el suelo.
+Desliza dos bloques con la misma velocidad inicial. Duplica la fricción en el suelo rugoso y detén allí el bloque en la mitad de distancia.
+Haz que la esfera pierda velocidad de forma exponencial al avanzar por el medio. Muestra su posición a intervalos regulares.
+Haz que dos esferas iguales se encuentren de frente e intercambien velocidades al tocarse, sin solaparse.
+Deja caer tres pelotas desde la misma altura con coeficientes de restitución de 0,25, 0,58 y 1. Escala la velocidad de cada rebote con su coeficiente.
+Haz chocar una masa de 3m con otra de m en reposo. En el choque elástico la primera conserva la mitad de su velocidad y la segunda sale a una vez y media la inicial.
+Aplica una fuerza perpendicular al extremo de una barra con eje central fijo y acelera progresivamente su giro.
+Acerca dos masas al eje y vuelve a separarlas. Ajusta la velocidad angular en proporción inversa al cuadrado del radio.
+Suspende una bola de un punto fijo y hazla oscilar en arco. Acelera al bajar y detente en cada extremo.
+Libera una bola bajo el agua, deja que emerja y amortigua su oscilación hasta que quede medio sumergida.
+Atrae ocho partículas hacia un núcleo. Curva las trayectorias y acelera al acercarse.
+Expulsa las partículas en todas direcciones desde un núcleo fijo y reduce la aceleración con la distancia.
+Haz que el extremo de un brazo de dos segmentos siga una elipse. Resuelve la posición del codo conservando ambas longitudes.
+Arrastra la primera fila hasta el final. Desplaza las otras dos al cruzar sus centros y encaja la fila al soltar.
+Tira de la lista hasta superar el umbral. Al soltar muestra la recarga, actualiza el contenido y devuelve la lista a su posición.
+Anticipa la foto, el título y el cuerpo con bloques neutros. Sustitúyelos por contenido real sin mover la tarjeta.
+Desplaza un segmento por la barra en bucle sin asociarlo a un porcentaje.
+Vincula la longitud del relleno y el porcentaje a la misma fracción de trabajo completado.
+Avanza el foco de teclado por tres botones. Mueve el contorno sin activar los botones ni variar su tamaño.
+Muestra el guardado al pulsar antes de recibir respuesta. Simula un error y recupera el estado inicial con un aviso.
+Pasa de una fila a una cuadrícula. Mide los rectángulos antes y después, invierte el cambio visual y anima cada transformación hasta la identidad.
+Pasa de una lista al detalle de su primera tarjeta. Conserva la imagen compartida y funde el resto de ambas vistas.
+Desliza la primera página hacia la izquierda siguiendo el gesto. Completa la navegación y actualiza el indicador de página.
+Amplía y reduce la imagen en proporción a la separación de dos dedos manteniendo fijo el centro de la pinza.
+Arrastra un archivo sobre una carpeta. Espera un instante antes de abrirla y conserva el archivo bajo el cursor.
+Desplaza la vista verticalmente. Al terminar el gesto completa el recorrido hasta alinear la sección más próxima.
+Haz que la palabra SUBE ascienda como una unidad y se detenga con suavidad en la parte superior.
+Acerca la V a la primera A de AVA. Mantén intacta la distancia del segundo par.
+Separa las líneas en torno a la central y vuelve a juntarlas sin alterar el tamaño de las letras.
+Baja el 2 de H2O hasta su posición de subíndice sin mover las letras vecinas.
+Recorre el eje de anchura de los glifos de estrecho a ancho y vuelve. Conserva la altura y el grosor de los trazos.
+Varía la inclinación de los trazos manteniendo constantes la altura y el ancho de avance.
+Coloca las letras de ANIMACEDARIO sobre una onda móvil y gira cada una según la tangente local.
+Acerca la f y la i y fusiónalas en un único glifo con travesaño compartido.
+Actualiza cinco cifras en columnas de ancho constante. Evita que el resto se desplace al cambiar un dígito.
+Cambia de 1959 a 2000 girando la mitad superior de cada tablilla sobre la bisagra central y desplegando la inferior.
+Rellena la palabra de izquierda a derecha al ritmo de la pronunciación sin alterar la posición de las letras.
+Desplaza verticalmente los nombres y los cargos a velocidad uniforme, conservando el espacio entre bloques.
+Alterna la visibilidad del cursor tras la última letra sin desplazar el texto.
+Recorre la circunferencia con un arco visible cuyo inicio y final avanzan a velocidades diferentes.
+Anima el desfase de los guiones sobre una circunferencia fija sin cambiar su longitud ni su separación.
+Aumenta y reduce el grosor de una línea ondulada manteniendo fijo el eje del trazo.
+Haz que el cuadrado siga la ruta ondulada conservando su orientación durante el recorrido.
+Mueve la flecha sobre la onda y orienta su punta con la tangente en cada posición.
+Desplaza un degradado en escala de grises y usa su luminancia para controlar la visibilidad de las franjas inferiores.
+Mueve un disco opaco sobre fondo transparente y revela las franjas inferiores solo dentro de su cobertura.
+Desplaza el centro luminoso del degradado de lado a lado en una ventana fija.
+Repite once veces el contorno rectangular. Acumula desplazamiento, giro y reducción en cada copia.
+Distribuye doce barras a intervalos angulares iguales. Varía el radio común mientras gira el conjunto.
+Deforma el contorno con ondas irregulares de distintas frecuencias y conserva el centro de la forma.
+Traza un ocho cerrado y recórrelo sin pausa. Iguala posición y velocidad al enlazar el final con el principio.
+Amplía y reduce la zona de transición de una máscara vertical sin desplazar su centro.
+Extiende un cuadrado en profundidad y vuelve al plano original sin variar la cámara.
+Achaflana gradualmente las aristas de un cubo y deja que las nuevas caras recojan la luz.
+Acerca un cubo a la cámara mientras alejas el otro. Proyecta ambos con la misma distancia focal.
+Mueve los dos cubos en profundidad en sentidos opuestos y conserva su tamaño proyectado con una cámara ortográfica.
+Gira un cubo sucesivamente en tres ejes. Conserva la orientación acumulada al pasar al eje siguiente.
+Desplaza la zona de nitidez por tres planos de profundidad y desenfoca los elementos que se alejen del plano focal.
+Gira la cámara alrededor del eje óptico manteniendo fijo el centro del encuadre.
+Eleva y baja la cámara sin inclinarla. Conserva la orientación de la escena.
+Combina ascenso, desplazamiento lateral y giro hacia abajo para revelar la distribución de los volúmenes desde arriba.
+Completa una vuelta alrededor del volumen central manteniéndolo en cuadro y mostrando el paralaje de los laterales.
+Aumenta la rugosidad de la esfera para ensanchar el reflejo y reducir su intensidad sin mover la fuente de luz.
+Desplaza una luz tras la esfera. Ilumina el borde correspondiente y mantén el interior en sombra.
+Eleva la esfera sobre el suelo. Aleja y suaviza la sombra proyectada siguiendo una dirección de luz fija.
+Emite partículas desde una base común con velocidades distintas y describe arcos bajo gravedad.
+Desplaza la boquilla horizontalmente. Cada partícula debe conservar el punto de origen que tenía al nacer.
+Aumenta el número de partículas emitidas por segundo manteniendo constantes la velocidad y la vida individual.
+Asigna una duración a cada partícula. Retírala al terminar su tiempo de vida con una breve pérdida de opacidad.
+Ejecuta dos emisores independientes con la misma semilla y el mismo reloj. Reproduce los patrones en paralelo.
+Genera una muestra independiente para cada posición e instante, sin suavizar la señal entre valores consecutivos.
+Recorre un campo de ruido de gradientes interpolados suavemente para crear una onda orgánica continua.
+Guía los puntos por un campo de vectores tangentes alrededor de un centro. Muestra la dirección local con flechas.
+Anima una bandada combinando separación a corta distancia, alineación y atracción hacia los vecinos.
+Desplaza una onda sinusoidal a velocidad de fase constante y marca la oscilación de su punto central.
+Varía la distancia de crestas y valles al eje sin cambiar el número de ciclos.
+Modifica el número de ciclos del mismo tramo sin cambiar la altura de las crestas.
+Dibuja dos ondas de igual frecuencia y amplitud separadas por un cuarto de ciclo.
+Sustituye el primer plano por el segundo en un solo fotograma, sin fundido.
+Elimina un intervalo del vuelo y empalma ambos tramos con el mismo encuadre para que se perciba el salto.
+Introduce el sonido del segundo plano antes de cambiar la imagen. Señala ambos cortes en la línea de tiempo.
+Mantén el sonido del primer plano después del cambio de imagen y señala el desfase entre ambos cortes.
+Detén el vuelo en un fotograma intermedio mientras avanza el reloj y continúa desde la pose congelada.
+Condensa el recorrido del sol en muestras tomadas a intervalos regulares y conserva el encuadre.
+Ralentiza el tramo central del vuelo mostrando más detalle temporal y recupera la velocidad inicial al final.
+Sincroniza cuatro golpes regulares con cuatro acentos de escala y giro. Mantén el pulso estable.
+Modula el tamaño y los pétalos de la figura con la envolvente de amplitud del sonido.
+Dibuja la amplitud de la señal en el tiempo, con el silencio en el eje horizontal central.
+Representa las magnitudes de las bandas de frecuencia simultáneas con barras ordenadas de graves a agudos.
+Sincroniza la apertura y el redondeo de la boca con las vocales A, I y U.
+Reduce la música cuando entre la voz y recupera su nivel gradualmente al terminar la intervención.

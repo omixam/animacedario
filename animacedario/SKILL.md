@@ -28,11 +28,11 @@ Combina acciones si se piden juntas. «Solo explícame», «sin código» y «si
 
 Abre únicamente el módulo pertinente o busca una frase dentro de las tablas. Cada fila reúne expresiones coloquiales, término y rasgo diferenciador. Para ver ejemplos usa [el diccionario local](assets/diccionario.html) desde la carpeta de la skill. Si el cliente no expone archivos, usa [la web](https://omixam.github.io/animacedario/). No cargues el HTML para resolver consultas textuales.
 
-| Campo | Conceptos con animación | Ampliación técnica |
+| Campo | Fundamentos | Técnicas específicas |
 |---|---|---|
 | Ritmo, cuerpo y trayectoria | [Tiempo y curvas](references/tiempo.md) | [Animación tradicional](references/tradicional.md) y [física](references/fisica.md) |
 | Gestos, navegación y fluidez | [Interfaz](references/interfaz.md) | [Componentes](references/componentes.md) |
 | Tipografía y grafismo | [Texto y efectos](references/grafismo.md) | [Letra](references/letra.md), [SVG](references/vector.md) y [generativa](references/generativa.md) |
 | Planos, espacio y ritmo audiovisual | [Cámara y transiciones](references/grafismo.md) | [3D](references/espacio.md) y [montaje y sonido](references/montaje.md) |
 
-Para las 96 demostraciones añade el término inglés en minúsculas como fragmento, cambiando cada grupo ajeno a a-z y 0-9 por un guion y quitando guiones en los extremos, por ejemplo `#overshoot`. Para los 200 conceptos usa el prefijo `#glosario/`, por ejemplo `#glosario/beat-sync`. Las fichas de ampliación son textuales.
+Las 200 fichas incluyen animación, diez expresiones y un prompt editable. Para enlazar una ficha añade el término inglés en minúsculas como fragmento, cambiando cada grupo ajeno a a-z y 0-9 por un guion y quitando guiones en los extremos, por ejemplo `#overshoot` o `#beat-sync`. Las fichas con audio permiten activarlo dentro de la demostración.

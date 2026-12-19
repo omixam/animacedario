@@ -39,7 +39,8 @@ function draw(canvas,i,t,k=1,pixelWidth){
  ctx.save();rect(0,0,350,200,0,bg)
  const a=t*tau,b=sin(a),p=smooth(t),v=(1-cos(a))/2,m=clamp(t*1.6),e=1-pow(1-m,3),X=65+220*p
  const track=()=>line([[55,100],[295,100]],c+'70',1.5,[3,5])
- if(i===0){
+ if(i>=96){lesson(i,t,{ctx,w,c,bg,ink,rect,ball,line,points,label,clip,move,cursor,flower})}
+ else if(i===0){
  for(let j=0;j<5;j++){let l=clamp((t-j*.095*k)/(1-.38*k)),z=(1-cos(l*tau))/2;rect(81+j*40,116-84*z,28,52,15,c);ball(95+j*40,130-84*z,4,bg)}
  }else if(i===16){
  const dest=226, f=u=>u<.55?1-(1-u/.55)**3+ .29*k*sin(u/.55*Math.PI/2)**3:1+.29*k*(1-smooth((u-.55)/.45))

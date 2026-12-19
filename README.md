@@ -1,6 +1,6 @@
 # Animacedario
 
-**Aprende, crea, refina y revisa animaciones en castellano.** Explora 96 ejemplos en el diccionario visual o describe a tu agente cómo quieres que se mueva algo. La skill le ayuda a traducir tus palabras a cambios concretos en tu proyecto.
+**Aprende, crea, refina y revisa animaciones en castellano.** Explora 200 animaciones en el diccionario visual o describe a tu agente cómo quieres que se mueva algo. La skill le ayuda a traducir tus palabras a cambios concretos en tu proyecto.
 
 [Explorar el diccionario](https://omixam.github.io/animacedario/) · [Conocer la skill](https://omixam.github.io/animacedario/skill/) · [Descargar el diccionario HTML](https://github.com/omixam/animacedario/raw/refs/heads/main/animacedario/assets/diccionario.html) · [Descargar la skill con el diccionario](https://github.com/omixam/animacedario/raw/refs/heads/main/animacedario.zip) · [Instalar la skill](#instalar-la-skill)
 
@@ -38,12 +38,14 @@ El agente comprueba qué ocurre entre el último fotograma y el primero. Si solo
 
 ## Explorar el diccionario
 
-El [glosario](https://omixam.github.io/animacedario/#glosario) reúne **200 conceptos y 2.000 expresiones** de España y América Latina en 11 disciplinas. Hay 96 fichas con animación interactiva y 104 entradas de consulta. Por ejemplo, busca «clavado al bombo» para descubrir [Beat sync · Sincronía musical](https://omixam.github.io/animacedario/#glosario/beat-sync).
+El [diccionario visual](https://omixam.github.io/animacedario/) reúne **200 conceptos y 2.000 expresiones** de España y América Latina en 11 disciplinas. Cada ficha incluye una animación interactiva, diez expresiones y un prompt editable. Por ejemplo, busca «clavado al bombo» para descubrir [Beat sync · Sincronía musical](https://omixam.github.io/animacedario/#beat-sync).
 
 1. Abre [Animacedario](https://omixam.github.io/animacedario/) o descarga el [archivo HTML](https://github.com/omixam/animacedario/raw/refs/heads/main/animacedario/assets/diccionario.html) y ábrelo en tu navegador. La descarga funciona sin conexión, sin servidor y sin instalar la skill.
 2. Busca una expresión como «en cascada», un nombre en inglés o una categoría. Hay ejemplos de tiempo y física, interfaz, tipografía, grafismo, cámara y montaje.
 3. Abre una ficha. Puedes pausar, recorrer el movimiento y cambiar su duración. Algunas fichas permiten ajustar propiedades como el desfase o la rigidez.
 4. Adapta el prompt y cópialo. La velocidad de previsualización solo afecta a la reproducción.
+
+Las fichas de [sincronía musical](https://omixam.github.io/animacedario/#beat-sync), [montaje en J](https://omixam.github.io/animacedario/#j-cut), [sincronización labial](https://omixam.github.io/animacedario/#lip-sync) y otras técnicas audiovisuales incluyen sonido sintetizado opcional. Pulsa «Activar sonido» dentro de la ficha para escucharlo. La galería siempre es silenciosa.
 
 Los corazones guardan favoritos en el navegador cuando está disponible el almacenamiento local. Si abres el HTML desde tu equipo, los enlaces a fichas apuntan a esa copia local. Para identificar una ficha en otra copia, conserva el fragmento final, por ejemplo `#overshoot`.
 
