@@ -5,44 +5,44 @@
 
 | Cómo lo dirías | Término | Qué observar |
 |---|---|---|
-| Que aparezca poco a poco, que se desvanezca | Fade in / out · aparición o desaparición gradual | Cambia la opacidad sin necesidad de mover el elemento. |
-| Que entre de lado, que se vaya por abajo | Slide in / out · entrada o salida deslizante | Se desplaza desde o hacia fuera del área visible. |
-| Que vaya creciendo, que se haga pequeñito | Scale · escala | Cambia el tamaño visual respecto a un punto de origen. |
-| Que aparezca de un golpe, que haga pop | Pop-in · aparición rápida con escala | Gana tamaño rápidamente al aparecer. Precisa aparte si hay sobrepaso. |
-| Que nazca del botón, que salga de donde he pulsado | Origin-aware animation · animación desde el activador | La apertura parece partir del punto que la disparó. |
-| Como una bisagra, que pivote por una esquina | Transform origin · punto de transformación | Punto que permanece fijo al girar o escalar. |
-| Que se dé la vuelta, como una carta | Card flip · volteo | Gira en profundidad y puede mostrar el reverso. |
-| Que se incline al seguir el ratón, que se ladee | 3D tilt · inclinación | Cambia ligeramente la orientación sin llegar a voltearse. |
-| Que se recoloquen, que cierren el hueco | Layout animation · cambio de disposición animado | Los elementos pasan de su geometría anterior a la nueva. |
-| Que la miniatura se convierta en la portada, que viaje la misma foto | Shared element transition · transición de elemento compartido | Se percibe el mismo objeto entre dos vistas. |
-| Que se despliegue empujando el resto, como un acordeón | Expand / collapse · expansión y contracción | Varía el espacio ocupado y desplaza el contenido vecino. |
-| Que al volver entre por el otro lado, que indique si avanzo | Direction-aware transition · transición según dirección | El sentido del movimiento depende de la navegación. |
+| Que aparezca poco a poco, que se desvanezca, que se esfume, que gane opacidad, que aparezca de a poco, hasta quedar transparente, que se apague, que se diluya, que surja de la nada, fundido de entrada | Fade in / out · aparición o desaparición gradual | Cambia la opacidad sin necesidad de mover el elemento. |
+| Que entre de lado, que se vaya por abajo, que entre por la izquierda, desliza desde fuera, que salga por arriba, que llegue desde el borde, que entre barriendo, desplázalo hasta ocultarlo, que se corra a un lado, como un cajón | Slide in / out · entrada o salida deslizante | Se desplaza desde o hacia fuera del área visible. |
+| Que vaya creciendo, que se haga pequeñito, hazlo más grande, que se agrande, que encoja, que se achique, que reduzca su tamaño, que crezca desde el centro, amplía la pieza, que se haga chiquito | Scale · escala | Cambia el tamaño visual respecto a un punto de origen. |
+| Que aparezca de un golpe, que haga pop, que brote, que salte a escena, que aparezca de golpe, un golpe de escala, que irrumpa, un pequeño pop, que crezca en un instante, que salte a la vista | Pop-in · aparición rápida con escala | Gana tamaño rápidamente al aparecer. Precisa aparte si hay sobrepaso. |
+| Que nazca del botón, que salga de donde he pulsado, desde el icono, que salga del enlace, anclado al disparador, que vuelva al botón, desde el punto de clic, que se abra desde el toque, que salga de la pastilla, en el origen del gesto | Origin-aware animation · animación desde el activador | La apertura parece partir del punto que la disparó. |
+| Como una bisagra, que pivote por una esquina, que gire desde arriba, ancla el borde, centro de giro, que crezca desde una esquina, como una puerta, fija un extremo, eje descentrado, que abra desde la base | Transform origin · punto de transformación | Punto que permanece fijo al girar o escalar. |
+| Que se dé la vuelta, como una carta, muestra el reverso, como un naipe, voltea la pieza, que enseñe la otra cara, del derecho al revés, como girar una moneda, dale la vuelta, giro de tarjeta | Card flip · volteo | Gira en profundidad y puede mostrar el reverso. |
+| Que se incline al seguir el ratón, que se ladee, que responda a la mirada, que mire al cursor, en perspectiva al pasar, inclínalo un poco, levanta una esquina, que venza hacia el dedo, inclina la tarjeta, que siga al puntero | 3D tilt · inclinación | Cambia ligeramente la orientación sin llegar a voltearse. |
+| Que se recoloquen, que cierren el hueco, que se hagan sitio, reordena sin saltos, que las otras se aparten, que ocupen su espacio, reparte de nuevo, que se corran las filas, rellena la vacante, recoloca al borrar | Layout animation · cambio de disposición animado | Los elementos pasan de su geometría anterior a la nueva. |
+| Que la miniatura se convierta en la portada, que viaje la misma foto, que la foto siga ahí, une la lista con el detalle, que crezca la misma tarjeta, que el logo viaje entre vistas, que conserve su identidad, del mosaico a pantalla completa, misma imagen en ambas, que aterrice en otra pantalla | Shared element transition · transición de elemento compartido | Se percibe el mismo objeto entre dos vistas. |
+| Que se despliegue empujando el resto, como un acordeón, abre y pliega, que gane altura, que se expanda hacia abajo, desplegar la respuesta, que se contraiga, que empuje el texto, como un fuelle, recoge la sección | Expand / collapse · expansión y contracción | Varía el espacio ocupado y desplaza el contenido vecino. |
+| Que al volver entre por el otro lado, que indique si avanzo, que respete la dirección, entrada según el sentido, volver hacia atrás, siguiente desde la derecha, que invierta al retroceder, que acompañe la navegación, que se note de dónde vengo, ida y regreso opuestos | Direction-aware transition · transición según dirección | El sentido del movimiento depende de la navegación. |
 
 ## Respuesta a la interacción
 
 | Cómo lo dirías | Término | Qué observar |
 |---|---|---|
-| Al pasar por encima, al poner el cursor | Hover feedback · respuesta al puntero | Reacciona al entrar o salir el puntero sin pulsar. |
-| Que se hunda al apretar, que encoja al tocar | Press feedback · respuesta a la pulsación | El cambio acompaña al contacto y se revierte al soltar o cancelar. |
-| Que haya que mantener apretado, que se llene al dejar el dedo | Hold to confirm · pulsación mantenida | Exige mantener la presión un tiempo para completar la acción. |
-| Ondas al tocar, como una gota | Ripple · onda expansiva | Un frente se expande desde el contacto. |
-| Que diga que no, que tiemble al fallar | Shake · sacudida | Alterna la posición rápidamente, a menudo en horizontal. |
-| Que se menee, que cabecee de lado a lado | Wiggle · balanceo corto | Oscila ligeramente, a menudo en rotación. |
-| Que vaya pegado al dedo, que lo pueda arrastrar | Drag · arrastre | La posición sigue el gesto mientras dura el contacto. |
-| Que se quite de un manotazo, deslizar para descartar | Swipe to dismiss · descarte por deslizamiento | Un gesto con dirección y recorrido o velocidad suficientes retira el elemento. |
-| Que oponga resistencia y vuelva, como una goma al tirar del borde | Rubber-banding · resistencia elástica | Más allá del límite el contenido avanza menos que el dedo y vuelve al soltar. |
-| Que encaje, que se imante al sitio más cercano | Snapping · ajuste a un destino | Termina en una de varias posiciones definidas. |
-| Que pueda darle la vuelta a medio camino, sin esperar a que acabe | Interruptible animation · animación interrumpible | Una nueva orden retoma el estado actual sin salto. |
+| Al pasar por encima, al poner el cursor, al pasar el ratón, cuando planea el puntero, sin hacer clic, al salir el cursor, cuando lo señale, por encima con el mouse, solo con acercarme, mientras esté encima | Hover feedback · respuesta al puntero | Reacciona al entrar o salir el puntero sin pulsar. |
+| Que se hunda al apretar, que encoja al tocar, al hacer clic, que ceda bajo el dedo, al pulsarlo, que se note el toque, que parezca presionado, al soltar que vuelva, un toque de escala, botón táctil | Press feedback · respuesta a la pulsación | El cambio acompaña al contacto y se revierte al soltar o cancelar. |
+| Que haya que mantener apretado, que se llene al dejar el dedo, dejar pulsado, presión prolongada, aguanta para borrar, confirma al completar, mantener para aceptar, al sostener el toque, que no baste un clic, deja presionado | Hold to confirm · pulsación mantenida | Exige mantener la presión un tiempo para completar la acción. |
+| Ondas al tocar, como una gota, como ondas en agua, círculo que se expande, onda al pulsar, como una piedra en un lago, anillo desde el dedo, que irradie, onda de contacto, como una onda expansiva | Ripple · onda expansiva | Un frente se expande desde el contacto. |
+| Que diga que no, que tiemble al fallar, un temblor de error, que se sacuda, un meneo lateral, que niegue, que vibre al equivocarme, tiembla de lado, un no rápido, que tirite | Shake · sacudida | Alterna la posición rápidamente, a menudo en horizontal. |
+| Que se menee, que cabecee de lado a lado, un meneíto, que se bambolee, que gire a ambos lados, que se tambalee, como un diente flojo, que se agite un poco, que se balancee al girar, como una campanilla | Wiggle · balanceo corto | Oscila ligeramente, a menudo en rotación. |
+| Que vaya pegado al dedo, que lo pueda arrastrar, que siga mi dedo, agarrar y mover, llevarlo con el mouse, que lo pueda jalar, tira de la ficha, mover a mano, al arrastrarlo, que siga la mano | Drag · arrastre | La posición sigue el gesto mientras dura el contacto. |
+| Que se quite de un manotazo, deslizar para descartar, desliza para borrar, descarta la tarjeta, quítalo de un barrido, empuja hacia fuera, que se vaya al deslizar, lanza a un lado, despide la alerta, como quitar notificaciones | Swipe to dismiss · descarte por deslizamiento | Un gesto con dirección y recorrido o velocidad suficientes retira el elemento. |
+| Que oponga resistencia y vuelva, como una goma al tirar del borde, tirar del borde, que se resista, como el scroll de iOS, que ceda menos al tirar, que vuelva al límite, estira al final de la página, que regrese al soltar el borde, tirón de goma | Rubber-banding · resistencia elástica | Más allá del límite el contenido avanza menos que el dedo y vuelve al soltar. |
+| Que encaje, que se imante al sitio más cercano, que se pegue a la guía, como un imán, que caiga en la casilla, ajusta al borde, que haga clic en su sitio, que se alinee solo, por posiciones fijas, que no quede a medias | Snapping · ajuste a un destino | Termina en una de varias posiciones definidas. |
+| Que pueda darle la vuelta a medio camino, sin esperar a que acabe, interrumpir al tocar, invertir en marcha, que admita otro clic, desde donde esté, cancelar sin salto, si vuelvo a pulsar, retoma a mitad, sin bloquear el gesto | Interruptible animation · animación interrumpible | Una nueva orden retoma el estado actual sin salto. |
 
 ## Desplazamiento y fluidez
 
 | Cómo lo dirías | Término | Qué observar |
 |---|---|---|
-| Que aparezca al llegar, que se active al entrar en pantalla | Scroll-triggered animation · activación por desplazamiento | Cruzar un umbral lanza una animación con su propio reloj. |
-| Que avance según bajo, que se deshaga al subir | Scroll scrubbing · avance ligado al desplazamiento | La posición de lectura determina el progreso. |
-| Que el fondo vaya más lento, capas a distintas velocidades | Parallax · paralaje | El desplazamiento relativo de planos sugiere profundidad. |
-| Que se quede fijo mientras paso, que se ancle un rato | Pinning · fijación temporal | Una zona permanece en pantalla durante parte del desplazamiento. |
-| Como un brillo que barre la carga, un destello que recorre la maqueta | Shimmer · barrido de luz | Una banda luminosa cruza una superficie, a menudo un marcador de carga. |
-| Va a tirones, se traba sin querer | Jank · falta de fluidez | El avance se percibe irregular. No presupongas la causa. |
-| Parpadea al poner el ratón, entra y sale solo | Hover flicker · parpadeo al pasar el puntero | Comprueba si al moverse deja el cursor fuera de la zona activa y vuelve a entrar. |
-| Que maree menos, quitar desplazamientos grandes | Reduced motion · movimiento reducido | Preserva la información mediante cambios discretos o transiciones suaves según la preferencia del usuario. |
+| Que aparezca al llegar, que se active al entrar en pantalla, al hacer scroll hasta ahí, al asomar la sección, cuando sea visible, cuando llegue a esa altura, que se dispare al bajar, al cruzar el umbral, al entrar en el visor, con el primer vistazo | Scroll-triggered animation · activación por desplazamiento | Cruzar un umbral lanza una animación con su propio reloj. |
+| Que avance según bajo, que se deshaga al subir, a medida que deslizo, si paro se para, controlado por la rueda, sincronizado al scroll, vincula a la lectura, rebobina al subir, según cuánto haya bajado, que siga el desplazamiento | Scroll scrubbing · avance ligado al desplazamiento | La posición de lectura determina el progreso. |
+| Que el fondo vaya más lento, capas a distintas velocidades, que se note profundidad, planos que se separan, como desde un tren, primer plano más rápido, efecto de paralaje, que el fondo se retrase, varias capas al bajar, distancias distintas por plano | Parallax · paralaje | El desplazamiento relativo de planos sugiere profundidad. |
+| Que se quede fijo mientras paso, que se ancle un rato, que se quede pegado, fija el titular, que no se vaya al bajar, mantén la sección, bloquea un tramo, que quede anclado, que aguante mientras leo, hasta el final del bloque | Pinning · fijación temporal | Una zona permanece en pantalla durante parte del desplazamiento. |
+| Como un brillo que barre la carga, un destello que recorre la maqueta, reflejo que pasa, un barrido luminoso, brillo de carga, destello repetido, franja clara móvil, como un reflejo de cristal, que brille mientras espera, luz sobre el esqueleto | Shimmer · barrido de luz | Una banda luminosa cruza una superficie, a menudo un marcador de carga. |
+| Va a tirones, se traba sin querer, va a trompicones, da saltos raros, se atasca, se congela un instante, pierde fluidez, va a brincos, se entrecorta, va trabado | Jank · falta de fluidez | El avance se percibe irregular. No presupongas la causa. |
+| Parpadea al poner el ratón, entra y sale solo, parpadeo al pasar, se enciende y apaga solo, pierde el hover, al borde se vuelve loco, tiembla bajo el cursor, el botón huye del ratón, se activa en bucle, se abre y cierra sin querer | Hover flicker · parpadeo al pasar el puntero | Comprueba si al moverse deja el cursor fuera de la zona activa y vuelve a entrar. |
+| Que maree menos, quitar desplazamientos grandes, quita el vaivén, modo sin movimiento, menos movimiento, evita el zoom, respeta mi preferencia, sin marear, alternativa sin desplazamiento, elimina la animación decorativa | Reduced motion · movimiento reducido | Preserva la información mediante cambios discretos o transiciones suaves según la preferencia del usuario. |

@@ -8,23 +8,83 @@ const order=[...new Set([...featured,...data.keys()])]
 const groups=['Todos','Tiempo y física','Interfaz','Tipografía','Grafismo','Cámara y montaje']
 const group=i=>i<33?1:i<64?2:i>=86?5:i<=76&&![67,68,69].includes(i)?3:4
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/g,' ')
-const index=data.map(d=>norm([d.en,d.es,d.cues,d.desc].join(' ')))
+const catalog=[...data,...extended]
+const index=catalog.map(d=>norm([d.en,d.es,d.cues,d.desc,d.field].join(' ')))
 const visible=new Set(),observer=new IntersectionObserver(es=>es.forEach(x=>x.isIntersecting&&x.target.isConnected?visible.add(x.target):visible.delete(x.target)))
-function render(){
- observer.disconnect();visible.clear();grid.replaceChildren()
+const entries=$('#entries'),discipline=$('#discipline'),browse=$('#browse')
+let glossary=false
+for(const field of new Set(catalog.map(d=>d.field))) discipline.add(new Option(field,field))
+discipline.onchange=render
+const rows=new Map()
+function buildGlossary(){
+ if(rows.size)return
+ for(const d of [...catalog].sort((a,b)=>a.en.localeCompare(b.en,'es'))){
+  const row=document.createElement('details')
+  row.innerHTML='<summary><strong>'+d.en+'</strong> <span>· '+d.es+'</span> '+(d.prompt?'<small>Con animación</small>':'')+'</summary>'+
+    '<p>'+d.desc+'</p><p class="cues">«'+d.cues.split(', ').join('», «')+'»</p>'+
+    '<p>'+(d.prompt?'<a href="#'+d.slug+'">Ver animación</a> · ':'')+'<a href="#glosario/'+d.slug+'">Enlace al término</a></p>'
+  entries.append(row)
+  rows.set(d.slug,row)
+ }
+}
+const cards=new Map()
  $('#filters').innerHTML=groups.map((n,j)=>'<button class="chip '+(category===j?'on':'')+'" aria-pressed="'+(category===j)+'">'+n+'</button>').join('')
  $('#filters').querySelectorAll('button').forEach((el,j)=>el.onclick=()=>{category=j;render()})
- const fav=$('#favs');fav.innerHTML=heart+'<span>Favoritos'+(saved.size?' ('+saved.size+')':'')+'</span>';fav.className=only?'on':'';fav.setAttribute('aria-pressed',only)
- const words=norm(q.value).split(/ +/).filter(w=>w&&!['que','se','un','una','de','la','el','los','como','quiero','las','en','y','al','con'].includes(w))
- const matches=order.filter(i=>(!category||group(i)===category)&&(!only||saved.has(data[i].slug))&&words.every(w=>index[i].includes(w)))
- $('#count').textContent=matches.length;$('#empty').hidden=!!matches.length;$('#empty p').textContent=only&&!saved.size?'Pulsa el corazón de una ficha para guardarla.':'Sin coincidencias. Prueba con menos palabras.'
- for(const i of matches){
+for(const i of order){
  const d=data[i],el=document.createElement('article'),on=saved.has(d.slug)
  el.innerHTML='<button class="card"><canvas class="art" aria-hidden="true"></canvas><strong>'+d.en+'</strong><small>'+d.es[0].toUpperCase()+d.es.slice(1)+'</small></button><button aria-pressed="'+on+'" aria-label="Favorito · '+d.en+'" class="save '+(on?'saved':'')+'">'+heart+'</button>'
  grid.append(el);const canvas=el.querySelector('canvas');canvas.i=i;observer.observe(canvas)
  el.firstChild.onclick=()=>{location.hash=d.slug}
- el.lastChild.onclick=()=>{on?saved.delete(d.slug):saved.add(d.slug);try{localStorage.vaSaved=JSON.stringify([...saved])}catch{}render()}
+ cards.set(i,el)
+ el.lastChild.onclick=()=>{saved.has(d.slug)?saved.delete(d.slug):saved.add(d.slug);try{localStorage.vaSaved=JSON.stringify([...saved])}catch{}render()}
+}
+function render(){
+ $('#filters').querySelectorAll('button').forEach((el,j)=>{
+  el.classList.toggle('on',category===j)
+  el.setAttribute('aria-pressed',category===j)
+ })
+ const fav=$('#favs');fav.innerHTML=heart+'<span>Favoritos'+(saved.size?' ('+saved.size+')':'')+'</span>';fav.className=only?'on':'';fav.setAttribute('aria-pressed',only)
+ const words=norm(q.value).split(/ +/).filter(w=>w&&!['que','se','un','una','de','la','el','los','como','quiero','las','en','y','al','con'].includes(w))
+ const hits=catalog.map((d,i)=>words.every(w=>index[i].includes(w)))
+ let count=0
+ if(glossary){
+  buildGlossary()
+  catalog.forEach((d,i)=>{
+   const show=hits[i]&&(!discipline.value||discipline.value===d.field)
+   rows.get(d.slug).hidden=!show
+   if(show)count++
+  })
+ }else{
+  browse.textContent='Glosario · '+hits.filter(Boolean).length
+  for(const [i,el] of cards){
+   const on=saved.has(data[i].slug)
+   el.hidden=!hits[i]||(category&&group(i)!==category)||only&&!on
+   el.lastChild.classList.toggle('saved',on)
+   el.lastChild.setAttribute('aria-pressed',on)
+   if(!el.hidden)count++
+  }
  }
+ $('#count').textContent=count
+ $('#empty').hidden=!!count
+ $('#empty p').textContent=!glossary&&only&&!saved.size?'Pulsa el corazón de una ficha para guardarla.':!glossary&&hits.slice(data.length).some(Boolean)&&!hits.slice(0,data.length).some(Boolean)?'Hay coincidencias en el glosario sin demostración animada.':'Sin coincidencias. Prueba con menos palabras.'
+}
+function showGlossary(active,slug){
+ glossary=active
+ grid.hidden=$('#filters').hidden=$('#pause').hidden=$('#favs').hidden=active
+ entries.hidden=discipline.hidden=!active
+ $('h1').textContent=active?'Glosario':'Diccionario visual'
+ browse.href=active?'#':'#glosario'
+ browse.textContent='← Diccionario visual'
+ $('#reset').textContent=active?'Ver los 200 términos':'Ver los 96 términos'
+ if(active){buildGlossary();discipline.value=''}
+ const target=active&&rows.get(slug)
+ if(target)q.value=''
+ render()
+ if(target){
+  target.open=true
+  target.querySelector('summary').focus({preventScroll:true})
+  target.scrollIntoView({block:'center'})
+ }else window.scrollTo(0,0)
 }
 function controls(){
  let title=paused?'Reproducir':'Pausar'
@@ -33,7 +93,7 @@ function controls(){
 }
 $('#pause').onclick=()=>{paused=!paused;controls()}
 $('#favs').onclick=()=>{only=!only;render()}
-$('#reset').onclick=()=>{only=false;category=0;q.value='';render()}
+$('#reset').onclick=()=>{only=false;category=0;discipline.value='';q.value='';render()}
 q.oninput=render
 const settings={0:'Desfase entre inicios',16:'Sobrepaso',19:'Rigidez relativa',20:'Amortiguación relativa',21:'Masa relativa',11:'Exponente de la curva'}
 function refresh(){
@@ -47,15 +107,21 @@ function refresh(){
 }
 function openHash(){
  const i=data.findIndex(x=>x.slug===location.hash.slice(1))
- if(i<0){modal.close();return}
+ if(i<0){
+  modal.close()
+  const [section,slug]=location.hash.slice(1).split('/')
+  showGlossary(section==='glosario',slug)
+  return
+ }
  current=i;const d=data[i]
- $('#term').textContent=d.en;$('#spanish').textContent=d.es;$('#desc').textContent=d.desc;$('#phrases').textContent='«'+d.cues.split(', ').join('», «')+'».'
+ $('#term').textContent=d.en;$('#spanish').textContent=d.es;$('#desc').textContent=d.desc;$('#phrases').textContent='«'+d.cues.split(', ').slice(0,3).join('», «')+'».'
+ $('#more').href='#glosario/'+d.slug
  duration.value=1600;speed.value=1;$('#rate').textContent='1×';amount.min=25;amount.max=180;amount.step=5;amount.value=100
  $('#extra').hidden=!settings[i];$('#param').textContent=settings[i]||''
  elapsed=paused?640:0;running=!paused;controls();refresh();modal.showModal();modal.scrollTop=0
 }
 window.onhashchange=openHash
-modal.onclose=()=>{if(location.hash)history.replaceState(null,'',location.href.split('#')[0])}
+modal.onclose=()=>{if(location.hash==='#'+data[current].slug)history.replaceState(null,'',location.href.split('#')[0]+(glossary?'#glosario/'+data[current].slug:''))}
 $('.close').onclick=()=>modal.close()
 modal.onclick=ev=>{if(ev.target===modal)modal.close()}
 $('#again').onclick=()=>{elapsed=0;running=true;controls()}
@@ -78,11 +144,13 @@ function tick(now){
  if(running)elapsed=(elapsed+dt*speed.value)%(length+(replay.has(current)?380:0))
  seek.value=preview(demo,current,elapsed,length,amount.value/100)*1000
  }else{
+ if(glossary)return
  if(!paused)clock+=dt
  for(const el of visible){
  const time=(clock+800+el.i*137)%(replay.has(el.i)?2580:2200)
+ if(!el.clientWidth)continue
  if(el.stamp!==clock||el.size!==el.clientWidth){preview(el,el.i,time,2200);el.stamp=clock;el.size=el.clientWidth}
  }
  }
 }
-render();controls();openHash();requestAnimationFrame(tick)
+controls();render();openHash();requestAnimationFrame(tick)

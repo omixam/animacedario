@@ -2,13 +2,13 @@
   <section class="intro">
     <div>
       <h1>La skill de Animacedario</h1>
-      <p class="lead">Describe cómo quieres que se mueva. Animacedario ayuda a tu agente a ponerle nombre al efecto, crearlo en tu proyecto o afinar lo que ya tienes.</p>
+      <p class="lead">Describe cómo quieres que se mueva. Animacedario ayuda a tu agente a ponerle nombre al efecto, crearlo en tu proyecto, afinarlo o detectar qué falla.</p>
       <p>Habla con Codex, Cursor o Claude Code como hablarías con un compañero. Tu agente puede activar la skill automáticamente, incluso si solo dices «un poco menos de rebote» mientras retocáis una animación.</p>
       <div class="downloads">
         <a href="../animacedario.zip" download>Descargar skill ↓</a>
         <a href="#instalar">Cómo instalarla</a>
       </div>
-      <p class="hint">El ZIP incluye el diccionario con las 96 animaciones para consultar sin conexión.</p>
+      <p class="hint">El ZIP incluye el <a href="../#glosario">glosario de 200 conceptos</a>, con 2.000 expresiones en castellano y 96 animaciones interactivas. Puedes consultarlo sin conexión.</p>
     </div>
     <div class="example">
       <div class="example-top">
@@ -16,6 +16,7 @@
           <button aria-pressed="true">Aprender</button>
           <button aria-pressed="false">Crear</button>
           <button aria-pressed="false">Refinar</button>
+          <button aria-pressed="false">Revisar</button>
         </div>
         <button id="toggle">Pausar</button>
       </div>
@@ -64,6 +65,13 @@
     </details>
     <details><summary>Refinar · «La entrada está bien. Suaviza solo el cierre del menú»</summary>
       <p>El agente revisará la salida para distinguir una frenada brusca de un salto al ocultar el menú. La apertura debe conservar el mismo ritmo y recorrido.</p>
+    </details>
+    <details><summary>Revisar · «El trazo parpadea al repetir. Averigua por qué sin tocar nada»</summary>
+      <p>El agente compara el último fotograma con el primero y comprueba cuándo reaparece la línea. Si solo tiene una captura, puede señalar qué conviene inspeccionar. Necesita ver la secuencia para confirmar el parpadeo.</p>
+    </details>
+    <details><summary>¿Cómo interpreta «que pese más y entre al ritmo de la música»?</summary>
+      <p>Primero separa el movimiento del objeto y el momento del corte. Puede alargar el arranque y acortar el rebote para darle peso, manteniendo el impacto <a href="../#glosario/beat-sync">al compás</a>. Si ya habías fijado la duración, la conserva.</p>
+      <p>La skill reúne guías de dirección, composición, corrección, análisis y revisión. El agente consulta las que necesita y adapta la solución a las herramientas del proyecto, como CSS, GSAP, Motion o HyperFrames.</p>
     </details>
   </section>
 </main>

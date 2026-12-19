@@ -4,23 +4,34 @@ base=Path(__file__).resolve().parent
 skill=base.parent/'animacedario'
 assert (skill/'SKILL.md').read_text().splitlines()[1] == f'name: {skill.name}'
 items=[]
-for name in ['tiempo','interfaz','grafismo']:
+fields = {
+    'tiempo':'Tiempo y curvas', 'interfaz':'Interfaz', 'grafismo':'Texto y grafismo',
+    'tradicional':'Animación tradicional', 'fisica':'Física', 'componentes':'Componentes',
+    'letra':'Tipografía', 'vector':'Grafismo y SVG', 'espacio':'3D y cámara',
+    'generativa':'Generativa', 'montaje':'Montaje y sonido'
+}
+for name, field in fields.items():
     for line in (skill/'references'/f'{name}.md').read_text().splitlines():
         if line.startswith('| ') and 'Cómo lo dirías' not in line:
             cues,term,desc=map(str.strip,line.strip('|').split('|'))
             en,es=term.split(' · ')
             slug=re.sub('[^a-z0-9]+','-',en.lower()).strip('-')
-            items.append(dict(en=en,es=es,cues=cues,desc=desc,slug=slug))
+            items.append(dict(en=en,es=es,cues=cues,desc=desc,slug=slug,field=field))
 # Keep canvas scene IDs stable when editing or reordering the tables.
 index=base/'scenes.txt'
 order=index.read_text().splitlines()
 by_id={item['slug']:item for item in items}
-assert len(items)==len(by_id)==len(order)==96 and set(order)==set(by_id), 'Revisar escenas y fichas'
+assert len(items)==len(by_id) and len(set(order))==len(order) and set(order)<=by_id.keys()
+assert all(len(item['cues'].split(', ')) >= 10 for item in items)
+extended = [item for item in items if item['slug'] not in order]
 prompts=(base/'prompts.txt').read_text().splitlines()
 assert len(prompts)==len(order)
 for slug,prompt in zip(order,prompts):
     by_id[slug]['prompt']=prompt
-html=(base/'index.html').read_text().replace('/*DATA*/',json.dumps([by_id[k] for k in order],ensure_ascii=False)).replace('/*SCENES*/',(base/'draw.js').read_text()).replace('/*COMMON*/',(base/'common.js').read_text()).replace('/*APP*/',(base/'app.js').read_text())
+def payload(rows):
+    return json.dumps(rows,ensure_ascii=False).replace('<',r'\u003c')
+
+html=(base/'index.html').read_text().replace('/*DATA*/',payload([by_id[k] for k in order])).replace('/*EXTENDED*/',payload(extended)).replace('/*SCENES*/',(base/'draw.js').read_text()).replace('/*COMMON*/',(base/'common.js').read_text()).replace('/*APP*/',(base/'app.js').read_text())
 fonts=base/'fonts'
 for weight in ['Regular','SemiBold']:
     source=(fonts/f'OpenMono-{weight}-latin.woff2').read_bytes()
@@ -28,9 +39,9 @@ for weight in ['Regular','SemiBold']:
 html=html.replace('/*FONT_LICENSE*/','/* OpenMono — https://openmono.com/\n'+(fonts/'OFL.txt').read_text()+' */')
 (skill/'assets'/'diccionario.html').write_text(html)
 # Only ship the public files, with stable timestamps across builds.
+guides = ['direccion','criterio','analisis','composicion','tecnologias','correcciones','revision']
 files = ['SKILL.md', 'agents/openai.yaml', 'assets/diccionario.html',
-         'references/direccion.md', 'references/grafismo.md',
-         'references/interfaz.md', 'references/tiempo.md']
+         *(f'references/{name}.md' for name in [*fields, *guides])]
 with zipfile.ZipFile(base.parent/'animacedario.zip','w') as z:
     for name in files:
         entry = zipfile.ZipInfo(f'{skill.name}/{name}')
@@ -57,8 +68,8 @@ favicon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">' + ''.jo
 for is_skill in (False, True):
     prefix = '../' if is_skill else './'
     active = ' aria-current="page"'
-    description = ('Aprende, crea y refina animaciones con tus palabras. Instala Animacedario en Codex, Cursor o Claude Code.'
-                   if is_skill else 'Explora 96 animaciones interactivas en castellano. Aprende sus nombres técnicos, ajusta el movimiento y copia el prompt.')
+    description = ('Aprende, crea, refina y revisa animaciones con tus palabras. Instala Animacedario en Codex, Cursor o Claude Code.'
+                   if is_skill else 'Explora 200 términos y 96 animaciones interactivas en castellano. Aprende sus nombres técnicos, ajusta el movimiento y copia el prompt.')
     meta = f'<meta name="description" content="{description}"><link rel="icon" href="{prefix}favicon.svg">'
     top = head.replace('<style>',meta+'<style>').replace('</style>',(base/'site.css').read_text()+'</style>')
     if is_skill:

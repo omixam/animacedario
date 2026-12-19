@@ -1,6 +1,6 @@
 # Animacedario
 
-**Aprende, crea y refina animaciones en castellano.** Explora 96 ejemplos en el diccionario visual o describe a tu agente cómo quieres que se mueva algo. La skill le ayuda a traducir tus palabras a cambios concretos en tu proyecto.
+**Aprende, crea, refina y revisa animaciones en castellano.** Explora 96 ejemplos en el diccionario visual o describe a tu agente cómo quieres que se mueva algo. La skill le ayuda a traducir tus palabras a cambios concretos en tu proyecto.
 
 [Explorar el diccionario](https://omixam.github.io/animacedario/) · [Conocer la skill](https://omixam.github.io/animacedario/skill/) · [Descargar el diccionario HTML](https://github.com/omixam/animacedario/raw/refs/heads/main/animacedario/assets/diccionario.html) · [Descargar la skill con el diccionario](https://github.com/omixam/animacedario/raw/refs/heads/main/animacedario.zip) · [Instalar la skill](#instalar-la-skill)
 
@@ -28,9 +28,17 @@ Con acceso de edición, el agente localiza el componente e implementa la entrada
 
 El agente parte de la animación actual y ajusta solo el recorrido. Si las tarjetas subían 24 px, ahora subirán 12 px. El orden, el desfase y la duración total se mantienen.
 
-[Prueba los tres ejemplos interactivos](https://omixam.github.io/animacedario/skill/) o consulta la [guía de dirección por sensaciones](animacedario/references/direccion.md).
+### Revisar
+
+> El trazo parpadea cuando vuelve a empezar. ¿Qué falla? Solo revísalo.
+
+El agente comprueba qué ocurre entre el último fotograma y el primero. Si solo tiene una captura, explica qué puede observar y qué necesita para confirmar la causa. Si pides un diagnóstico, deja los archivos intactos.
+
+[Prueba los cuatro ejemplos interactivos](https://omixam.github.io/animacedario/skill/) o consulta la [guía de dirección por sensaciones](animacedario/references/direccion.md).
 
 ## Explorar el diccionario
+
+El [glosario](https://omixam.github.io/animacedario/#glosario) reúne **200 conceptos y 2.000 expresiones** de España y América Latina en 11 disciplinas. Hay 96 fichas con animación interactiva y 104 entradas de consulta. Por ejemplo, busca «clavado al bombo» para descubrir [Beat sync · Sincronía musical](https://omixam.github.io/animacedario/#glosario/beat-sync).
 
 1. Abre [Animacedario](https://omixam.github.io/animacedario/) o descarga el [archivo HTML](https://github.com/omixam/animacedario/raw/refs/heads/main/animacedario/assets/diccionario.html) y ábrelo en tu navegador. La descarga funciona sin conexión, sin servidor y sin instalar la skill.
 2. Busca una expresión como «en cascada», un nombre en inglés o una categoría. Hay ejemplos de tiempo y física, interfaz, tipografía, grafismo, cámara y montaje.
@@ -84,6 +92,20 @@ Descarga y descomprime el [ZIP de la skill](https://github.com/omixam/animacedar
 Por ejemplo, en Claude Code el archivo principal quedará en `~/.claude/skills/animacedario/SKILL.md`. Abre una sesión nueva y prueba una consulta.
 
 > Al retirar el cursor del asterisco, que las púas se estiren un pelín de más y vuelvan a su tamaño. Al entrar, déjalo como está.
+
+## Cómo interpreta tus indicaciones
+
+[SKILL.md](animacedario/SKILL.md) guía al agente para que consulte solo las tablas y guías que necesita. Por ejemplo, si dices «que pese más, pero que siga llegando al golpe de batería», puede cambiar la aceleración y reducir el rebote sin mover el instante del impacto.
+
+| Si necesitas… | Guías |
+| --- | --- |
+| Traducir una sensación y decidir qué conviene animar | [Dirección](animacedario/references/direccion.md) y [criterio y antipatrones](animacedario/references/criterio.md) |
+| Coordinar capas, desfases, cámara y sonido | [Composición](animacedario/references/composicion.md) |
+| Afinar un detalle sin perder ajustes anteriores | [Correcciones en contexto](animacedario/references/correcciones.md) |
+| Interpretar una captura o un vídeo y diagnosticar fallos | [Análisis visual](animacedario/references/analisis.md) y [revisión](animacedario/references/revision.md) |
+| Adaptar la solución a CSS, GSAP, Motion, HyperFrames u otras herramientas del proyecto | [Tecnologías](animacedario/references/tecnologias.md) |
+
+Para comparar el comportamiento en Codex, Cursor y Claude Code hay [30 casos de evaluación](evals/README.md) con criterios de activación, modo y calidad de respuesta.
 
 ## Cómo se construye
 

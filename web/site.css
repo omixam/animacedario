@@ -22,7 +22,7 @@ a{color:inherit;text-underline-offset:4px}
 .example-top{justify-content:space-between;font-size:13px;color:var(--muted)}
 .example-top{flex-wrap:wrap;gap:8px}
 .example-top button{padding:6px 10px;border:1px solid #cac7c0;border-radius:20px}
-.modes{display:flex;gap:4px}
+.modes{display:flex;flex-wrap:wrap;gap:4px}
 .modes button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .example-top button:hover{border-color:var(--ink)}
 #toggle{margin-left:auto}

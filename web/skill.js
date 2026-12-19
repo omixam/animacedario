@@ -14,7 +14,11 @@ const examples = [
   { question: '«Se pasa demasiado. Que apenas cruce la línea y tarde lo mismo en volver».',
     description: 'El sobrepaso se reduce del 29 % al 7 % del recorrido. La salida, el destino y la duración se mantienen.',
     title: 'Ver sobrepaso ↗', href: '../#overshoot',
-    alt: 'Arriba, el movimiento original. Abajo, un sobrepaso cuatro veces menor en el mismo tiempo.' }
+    alt: 'Arriba, el movimiento original. Abajo, un sobrepaso cuatro veces menor en el mismo tiempo.' },
+  { question: '«¿Por qué parece que va a tirones? Solo revísalo».',
+    description: 'El punto se detiene dos veces y salta hacia delante. Para saber si falla la reproducción, compara los tiempos de cada fotograma con la trayectoria programada. Aquí las pausas están dibujadas a propósito.',
+    title: 'Jank · Falta de fluidez ↗', href: '../#jank',
+    alt: 'El punto se queda detenido dos veces y recupera de golpe el recorrido perdido.' }
 ]
 let example = 0
 let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -58,7 +62,7 @@ function compare() {
 function renderExample() {
   toggle.textContent = playing ? 'Pausar' : 'Reproducir'
   if (example === 2) compare()
-  else preview(motion, example === 0 ? 16 : 0, position, 2000)
+  else preview(motion, example === 3 ? 61 : example === 0 ? 16 : 0, position, 2000)
 }
 function step(now) {
   position = (position + Math.min(now - previous, 60)) % (example === 1 ? 2000 : 2380)

@@ -16,6 +16,26 @@ Trata los adjetivos como hipótesis. Mantén lo que ya funciona y cambia primero
 | Delicado, apenas perceptible | Reduce amplitud y contraste entre estados | Conserva una respuesta inmediata al pulsar. |
 | Líquido, viscoso | Deja que el borde siga al centro con retraso | Usa deformación local para ondas y transformación de contorno para siluetas. |
 | Más natural, menos robótico | Busca primero un arranque o una parada brusca | Si el problema es que todo se mueve en bloque, escalona solo las partes secundarias. |
+| Magnético, atraído | Curva el recorrido hacia el destino | Si hay un umbral de captura marca dónde empieza y evita saltos. |
+| Viscoso, pastoso | Retrasa las partes que arrastra el frente | Evita alterar el seguimiento directo del dedo. |
+| Seco, tajante | Cierra con una parada limpia y breve | Distingue un golpe buscado de un salto entre estados. |
+| Aterciopelado, sedoso | Enlaza cambios de velocidad sin esquinas | Vigila las uniones a cámara lenta y después a velocidad normal. |
+| Torpe, desmañado | Descoordina ligeramente apoyo y reacción | Preserva el ritmo de lectura si es una pieza didáctica. |
+| Preciso, quirúrgico | Fija el destino y elimina la oscilación residual | Prueba escalas y densidades distintas antes de redondear píxeles. |
+| Contenido, discreto | Reduce la excursión y reserva un acento | Mantén perceptible la confirmación. |
+| Perezoso, remolón | Retrasa el arranque de una parte secundaria | Si es una queja de usabilidad, busca la demora que sobra. |
+| Explosivo, enérgico | Concentra el cambio de velocidad tras un instante de preparación | Separa las partículas sin sumar destellos. |
+| Minimalista, limpio | Elige una única propiedad dominante | Omite el desplazamiento si basta la opacidad. |
+| Respirado, con aire | Deja reposo entre grupos | No añadas un retraso a todos los elementos. |
+| Desenfadado, simpático | Alterna los acentos y rompe una simetría | Evita que la variación cambie el ritmo de tareas repetidas. |
+| Frágil, quebradizo | Introduce una vibración pequeña antes de la rotura | Sincroniza las piezas que se desprenden con la fractura. |
+| Monumental, solemne | Usa un cambio de perspectiva contenido y pausas amplias | Conserva puntos fijos que den escala. |
+| Tenso, expectante | Acumula tensión con una preparación gradual | Reserva la máxima velocidad para la liberación. |
+| Flotante, ingrávido | Invierte la dirección sin un contacto visible | Distingue una deriva libre de una trayectoria de caída. |
+| Rítmico, musical | Haz coincidir un hito visible con cada acento elegido | Evita que cada sonido compita por la atención. |
+| Artesanal, imperfecto | Varía levemente la línea o el espaciado | Mantén el patrón repetible al exportar. |
+
+**La intención cambia con el contexto.** «Elegante» en una operación frecuente puede ser un cambio de estado corto, sin desplazamiento ni demora. Para el título de un ensayo visual puede ser un revelado sostenido con pausas de lectura. «Está demasiado seco» pide revisar el final, mientras que «quiero un golpe seco» lo convierte en objetivo.
 
 ## Prompts que se pueden probar
 

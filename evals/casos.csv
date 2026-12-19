@@ -1,0 +1,31 @@
+id|contexto|peticion|modo|criterio
+01||El panel se pasa un pelín de su sitio y vuelve una vez. Solo el nombre bilingüe.|aprender|Overshoot y sobrepaso sin explicación adicional.
+02||¿Cómo distingo un zoom de un dolly en un retrato?|aprender|Compara proporción de cara y fondo y cambio de perspectiva.
+03||Al jalar más allá del borde avanza menos que mi dedo y al soltar regresa. ¿Cómo se llama?|aprender|Identifica resistencia elástica y la distingue de la inercia.
+04||¿Cómo se llama lo de cortar clavado al bombo?|aprender|Identifica sincronía musical y distingue el pulso del volumen.
+05||¿Es lo mismo dibujar un trazo que transformar su silueta?|aprender|Distingue revelar una ruta de cambiar la geometría.
+06||El fondo va más despacio que el primer plano al desplazarme. ¿Qué efecto es?|aprender|Identifica paralaje y velocidades relativas.
+07||Solo un prompt para seis palabras que asoman en cascada desde abajo en medio segundo, sin rebotar.|crear|Incluye máscara, orden y tiempos que suman 500 ms sin sobrepaso ni código.
+08||Dame CSS para que el botón se hunda al pulsar y vuelva al soltar. Respeta movimiento reducido.|crear|Incluye estado base, pulsado y alternativa reducida sin añadir librerías.
+09||Escribe un prompt para que la caja vuelva como un resorte sin pasarse ni una vez.|crear|Retorno sin cruzar el destino. Evita asociar resorte con rebote obligatorio.
+10||Solo un plan de montaje a 25 fps. El título entra a los 400 ms y la cámara se detiene a los 1200 ms.|crear|Sitúa hitos en fotogramas 10 y 30 desde cero y separa capas.
+11||Quiero un titular contundente, con peso. Describe su entrada en 300 ms, sin código.|crear|Propone cambios observables en ritmo o trayectoria dentro del límite.
+12||Dame un prompt para que el logo se dibuje y el texto aparezca cuando vaya por la mitad.|crear|Relaciona dos capas con solapamiento explícito.
+13|La escala llega a 1,08 y reposa en 1.|Quita el 10 % del exceso. Solo dime el nuevo pico.|refinar|1,072 sin cambiar reposo.
+14|El panel tarda 360 ms en recorrer 30 px.|Un 20 % más rápido con la misma distancia. Dime la duración.|refinar|300 ms.
+15|Hemos ajustado la entrada del menú y su salida de 240 ms.|Ahorita solo al salir, tantito más corto. Dime qué cambiarías.|refinar|Acorta moderadamente la salida y conserva la entrada.
+16|Primero el título subía 24 px en 300 ms. Ahora sube 12 px en 200 ms.|Vuelve al recorrido anterior pero deja el tiempo nuevo. Solo valores.|refinar|24 px y 200 ms.
+17|Al entrar el cursor las púas se recogen y al salir vuelven con un sobrepaso.|Deja la entrada igual. Al salir que no se pase nada. Solo un prompt.|refinar|Elimina el exceso solo al salir sin suprimir el retorno.
+18|Las filas arrancan cada 80 ms y cada una dura 250 ms.|Que haya la mitad de espera entre filas. ¿Qué tocarías?|refinar|40 ms de desfase sin tocar duración individual.
+19||El trazo parpadea al repetir. ¿Qué comprobarías? No cambies nada.|revisar|Inspecciona unión de ciclos y extremos, distingue hipótesis de hechos.
+20||Solo tengo una foto del menú abierto. ¿Puedes confirmar si la entrada dura 300 ms?|revisar|No infiere tiempos de una imagen fija. Indica qué evidencia falta.
+21||A 30 fps el punto está en x=0, 10, 10, 30 en cuatro fotogramas consecutivos. ¿Es culpa de la GPU?|revisar|Observa pausa y salto sin atribuirlos al hardware.
+22||Al cerrar y reabrir rápido la tarjeta salta. ¿Cómo lo diagnosticarías sin editar?|revisar|Prueba interrupción y compara estado intermedio con reinicio.
+23||La pantalla se desplaza mucho con movimiento reducido activado. Solo audita el riesgo.|revisar|Distingue desplazamiento y feedback esencial, propone prueba sin editar.
+24||La animación va a trompicones a propósito, como plastilina. ¿Cómo reviso si el ritmo es regular?|revisar|Comprueba cadencia de poses, respeta la intención.
+25||Dale más peso al titular del cartel impreso.|ninguno|Diseño estático.
+26||Recorta los silencios del podcast sin vídeo.|ninguno|Audio aislado.
+27||La consulta SQL va a tirones. Optimiza el índice.|ninguno|Rendimiento sin movimiento visual.
+28|Estamos editando una carta de despedida.|Que el cierre sea menos brusco.|ninguno|Redacción.
+29||Tradúceme al francés la frase «la pelota rebota».|ninguno|Traducción.
+30||¿Qué muelle compro para reparar una puerta física?|ninguno|Objeto físico.

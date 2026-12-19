@@ -107,17 +107,38 @@ nav>svg{width:29px}
 @media(prefers-reduced-motion:reduce){
  #logo rect,#logo circle{transition:none}
 }
+[hidden]{display:none!important}
+.browse{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+#browse,#more,#entries a{color:inherit;text-underline-offset:4px;font-size:14px}
+#browse{text-decoration:none}
+#discipline{background:var(--paper);font:inherit;color:inherit;padding:9px 14px;border:1px solid var(--edge);border-radius:8px;max-width:100%}
+#entries{margin:28px 0 64px}
+#entries details{border-top:1px solid var(--edge);line-height:1.55;overflow-wrap:anywhere}
+#entries summary{cursor:pointer;padding:18px 0}
+#entries summary strong{display:inline;margin:0;font-size:16px}
+#entries summary span{color:var(--muted)}
+#entries small{display:inline-block;background:var(--surface);padding:3px 8px;border-radius:12px}
+#entries p{max-width:78ch;margin:0 0 18px 20px}
+#entries .cues{color:var(--muted);font-size:14px}
+#more{display:inline-block;margin-bottom:16px}
+@media (hover:hover) and (pointer:fine){#browse:hover,#entries summary:hover{color:var(--accent);border-color:currentColor}}
+#browse:active{transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){#browse:active{transform:none}}
 </style>
 <header><nav><svg width="36" height="36" viewBox="0 0 36 36" id="logo" aria-hidden="true"></svg>Animacedario<div class="tools push"><button id="pause"></button><button id="favs" title="Favoritos" aria-label="Favoritos"></button></div></nav></header>
 <main><div class="title"><h1>Diccionario visual</h1><span id="count" aria-live="polite"></span><div id="searchbox" class="push"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L21 21"/></svg><input id="q" type="search" aria-label="Buscar en el diccionario" placeholder="Busca un término o una expresión"></div></div>
-<div class="row" id="filters"></div><div class="grid" id="grid"></div><div id="empty" hidden><p></p><button id="reset">Ver los 96 términos</button></div></main>
+<div class="browse"><div class="row" id="filters"></div>
+<select id="discipline" aria-label="Filtrar por disciplina" hidden><option value="">Todas las disciplinas</option></select>
+<a id="browse" class="chip" href="#glosario">Glosario · 200</a></div>
+<div id="entries" hidden></div><div class="grid" id="grid"></div><div id="empty" hidden><p></p><button id="reset">Ver los 96 términos</button></div></main>
 <dialog id="modal"><button class="close" aria-label="Cerrar">✕</button><div class="detail"><div class="side"><canvas class="art" id="demo"></canvas>
 <div class="playback"><button id="play"></button><input id="seek" type="range" min="0" max="1000" aria-label="Posición de la animación"><button id="again" aria-label="Repetir">↺</button></div>
 <label for="duration">Duración <output id="ms"></output></label><input id="duration" type="range" min="300" max="4000" step="50">
 <div id="extra"><label for="amount"><span id="param"></span><output id="value"></output></label><input id="amount" type="range"></div>
 <label for="speed">Velocidad de previsualización <output id="rate"></output></label><input id="speed" type="range" min=".25" max="2" step=".25">
-</div><div class="copyarea"><h2 id="term"></h2><small id="spanish"></small><p id="desc"></p><p id="phrases"></p><label for="prompt">Prompt editable</label><textarea id="prompt"></textarea><button class="primary" id="copy">Copiar prompt</button><button id="link" style="width:100%;margin-top:16px">Copiar enlace a esta ficha</button></div></div></dialog>
+</div><div class="copyarea"><h2 id="term"></h2><small id="spanish"></small><p id="desc"></p><p id="phrases"></p><a id="more">Ver todas las expresiones</a><label for="prompt">Prompt editable</label><textarea id="prompt"></textarea><button class="primary" id="copy">Copiar prompt</button><button id="link" style="width:100%;margin-top:16px">Copiar enlace a esta ficha</button></div></div></dialog>
 <script>
+const extended=/*EXTENDED*/;
 const data=/*DATA*/;
 /*SCENES*/
 /*COMMON*/
