@@ -1,4 +1,6 @@
 interface:
   display_name: "Animacedario"
-  short_description: "Del castellano cotidiano al término técnico y al prompt"
-  default_prompt: "Usa $animacedario para explicarme cómo pedir que las letras entren en cascada y se pasen un pelín al llegar."
+  short_description: "Aprende, crea y refina animaciones con tus palabras"
+  default_prompt: "Usa $animacedario para que las tarjetas entren en cascada y se detengan sin rebote."
+policy:
+  allow_implicit_invocation: true

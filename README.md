@@ -1,18 +1,34 @@
 # Animacedario
 
-**Diccionario visual de animación en castellano.** Explora 96 movimientos, descubre cómo se llaman en inglés y prueba cómo pedirlos en un prompt.
+**Aprende, crea y refina animaciones en castellano.** Explora 96 ejemplos en el diccionario visual o describe a tu agente cómo quieres que se mueva algo. La skill le ayuda a traducir tus palabras a cambios concretos en tu proyecto.
 
 [Explorar el diccionario](https://omixam.github.io/animacedario/) · [Conocer la skill](https://omixam.github.io/animacedario/skill/) · [Descargar el diccionario HTML](https://github.com/omixam/animacedario/raw/refs/heads/main/animacedario/assets/diccionario.html) · [Descargar la skill con el diccionario](https://github.com/omixam/animacedario/raw/refs/heads/main/animacedario.zip) · [Instalar la skill](#instalar-la-skill)
 
 ![Animacedario con las demostraciones de escalonamiento, sobrepaso, muelle, transformación de forma, texto escalonado y órbita](docs/animacedario.png)
 
-## ¿Cómo se llama ese movimiento?
+## Usa tus propias palabras
 
-> Quiero que el panel se pase un pelín de su sitio y vuelva una sola vez.
+Con la skill instalada, abre una sesión en tu proyecto y describe el movimiento. El agente puede seleccionar Animacedario automáticamente a partir de tu petición y de la conversación, incluso cuando no escribes la palabra «animación». La selección depende del agente y de su configuración.
 
-Eso es **overshoot** o **sobrepaso**. Si el panel choca con un límite y se aleja de él, busca **bounce**. Si te interesa cómo cambia el movimiento al ajustar la rigidez o la amortiguación, prueba **spring**.
+### Aprender
 
-Puedes explorar las diferencias en el diccionario o pedirle a tu agente que traduzca una idea a instrucciones de animación.
+> ¿Cómo se llama cuando el panel se pasa un poquito y vuelve a su sitio?
+
+**[Overshoot · Sobrepaso](https://omixam.github.io/animacedario/#overshoot)**. El panel cruza su destino y vuelve a él. Si lo que ves es una pelota que toca el suelo y vuelve a subir, busca [bounce](https://omixam.github.io/animacedario/#bounce).
+
+### Crear
+
+> Haz que las seis tarjetas entren desde abajo, una detrás de otra. Quiero que en medio segundo estén todas en su sitio.
+
+Con acceso de edición, el agente localiza el componente e implementa la entrada con las herramientas del proyecto. Una solución posible emplea 300 ms por tarjeta y 40 ms entre arranques. La última termina a los 500 ms. Si solo quieres un prompt, añade «dame un prompt sin tocar los archivos».
+
+### Refinar
+
+> La cascada está bien. Que suban la mitad, pero que sigan llegando a la vez que antes.
+
+El agente parte de la animación actual y ajusta solo el recorrido. Si las tarjetas subían 24 px, ahora subirán 12 px. El orden, el desfase y la duración total se mantienen.
+
+[Prueba los tres ejemplos interactivos](https://omixam.github.io/animacedario/skill/) o consulta la [guía de dirección por sensaciones](animacedario/references/direccion.md).
 
 ## Explorar el diccionario
 
@@ -25,9 +41,9 @@ Los corazones guardan favoritos en el navegador cuando está disponible el almac
 
 ## Instalar la skill
 
-La skill se llama `animacedario`. Interpreta descripciones en castellano, distingue efectos parecidos y propone instrucciones para reproducirlos. Incluye el diccionario visual.
+La skill incluye el diccionario visual sin conexión. Para actualizar una instalación existente, vuelve a instalarla en el mismo ámbito y abre una sesión nueva.
 
-En Codex puedes invocarla con `$animacedario`. En Claude Code usa `/animacedario`.
+Para elegir la skill expresamente, escribe `$animacedario` en Codex o `/animacedario` en Claude Code. También puedes pedir «Usa Animacedario» en tu consulta.
 
 Si ya tenías `vocabulario-animacion`, instala `animacedario` en el mismo ámbito. Comprueba que se carga en una sesión nueva antes de retirar la versión anterior. Los enlaces antiguos al ZIP descargan la versión actualizada.
 
@@ -69,11 +85,7 @@ Descarga y descomprime el [ZIP de la skill](https://github.com/omixam/animacedar
 
 Por ejemplo, en Claude Code el archivo principal quedará en `~/.claude/skills/animacedario/SKILL.md`. Abre una sesión nueva y prueba una consulta.
 
-> Usa Animacedario para explicarme cómo pedir que seis palabras entren en cascada y la última termine a los 500 ms.
-
-> ¿Qué diferencia hay entre un zoom y un dolly? Explícamelo con el mismo retrato.
-
-> Quiero que el botón se hunda al pulsarlo y vuelva como un resorte, sin pasarse. Dame un prompt.
+> Al retirar el cursor del asterisco, que las púas se estiren un pelín de más y vuelvan a su tamaño. Al entrar, déjalo como está.
 
 ## Cómo se construye
 

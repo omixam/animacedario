@@ -1,5 +1,5 @@
 <!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>La skill de Animacedario · Instalación y descarga</title>
-<meta name="description" content="Instala la skill de Animacedario para identificar movimientos y escribir prompts con Codex, Cursor y Claude Code."><link rel="icon" href="../favicon.svg"><style>
+<meta name="description" content="Aprende, crea y refina animaciones con tus palabras. Instala Animacedario en Codex, Cursor o Claude Code."><link rel="icon" href="../favicon.svg"><style>
 /* OpenMono — https://openmono.com/
 Copyright (c) 2015-2026, Renzhi Li (aka. Belleve Invis, belleve@typeof.net)
 Copyright (c) 2025, Ahmed Hatem (https://github.com/ahatem).
@@ -224,9 +224,19 @@ a{color:inherit;text-underline-offset:4px}
 .downloads a:hover{box-shadow:0 0 0 1px var(--ink)}
 .example{position:relative;background:var(--surface);border-radius:14px;padding:20px 24px}
 .example-top{justify-content:space-between;font-size:13px;color:var(--muted)}
-.example-top button{padding:5px 10px;border:1px solid #cac7c0;border-radius:20px;min-width:78px}
+.example-top{flex-wrap:wrap;gap:8px}
+.example-top button{padding:6px 10px;border:1px solid #cac7c0;border-radius:20px}
+.modes{display:flex;gap:4px}
+.modes button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.example-top button:hover{border-color:var(--ink)}
+#toggle{margin-left:auto}
+@media(max-width:480px){
+ .example-top{font-size:12px;gap:4px}
+ .example-top button{padding:6px}
+ .modes{gap:3px}
+}
 #skill blockquote{margin:12px 0 0;font-size:clamp(16px,1.45vw,21px);line-height:1.35;letter-spacing:-.03em}
-#motion{display:block;width:min(100%,320px);aspect-ratio:1.75;margin:-6px auto}
+#motion{display:block;width:min(100%,320px);aspect-ratio:1.75;margin:8px auto}
 #skill .example p{font-size:14px;margin:6px 0}
 .example a{font-size:17px;font-weight:600;letter-spacing:-.03em}
 .install{border-top:1px solid var(--edge);align-items:start}
@@ -283,7 +293,8 @@ a{color:inherit;text-underline-offset:4px}
   <section class="intro">
     <div>
       <h1>La skill de Animacedario</h1>
-      <p class="lead">Describe un movimiento con tus palabras. La skill ayuda a Codex, Cursor y Claude Code a identificar el efecto, distinguirlo de otros parecidos y convertirlo en un prompt que puedas probar.</p>
+      <p class="lead">Describe cómo quieres que se mueva. Animacedario ayuda a tu agente a ponerle nombre al efecto, crearlo en tu proyecto o afinar lo que ya tienes.</p>
+      <p>Habla con Codex, Cursor o Claude Code como hablarías con un compañero. Tu agente puede activar la skill automáticamente, incluso si solo dices «un poco menos de rebote» mientras retocáis una animación.</p>
       <div class="downloads">
         <a href="../animacedario.zip" download>Descargar skill ↓</a>
         <a href="#instalar">Cómo instalarla</a>
@@ -291,11 +302,20 @@ a{color:inherit;text-underline-offset:4px}
       <p class="hint">El ZIP incluye el diccionario con las 96 animaciones para consultar sin conexión.</p>
     </div>
     <div class="example">
-      <div class="example-top">Ejemplo de consulta <button id="toggle">Pausar</button></div>
-      <blockquote>«¿Cómo se llama cuando el panel se pasa un pelín de su sitio y vuelve una sola vez?»</blockquote>
-      <canvas id="motion" aria-label="Una bola sobrepasa la línea de destino y vuelve a ella."></canvas>
-      <a href="../#overshoot">Overshoot · Sobrepaso ↗</a>
-      <p>El panel cruza su posición final y vuelve a ella. Pide un sobrepaso pequeño, sin más oscilaciones.</p>
+      <div class="example-top">
+        <div class="modes" role="group" aria-label="Ejemplos de uso">
+          <button aria-pressed="true">Aprender</button>
+          <button aria-pressed="false">Crear</button>
+          <button aria-pressed="false">Refinar</button>
+        </div>
+        <button id="toggle">Pausar</button>
+      </div>
+      <blockquote id="request">«¿Cómo se llama cuando algo se pasa un pelín de su sitio y vuelve una sola vez?»</blockquote>
+      <canvas id="motion" role="img" aria-label="Una bola sobrepasa la línea de destino y vuelve a ella."></canvas>
+      <div aria-live="polite">
+        <a id="example-link" href="../#overshoot">Overshoot · Sobrepaso ↗</a>
+        <p id="answer">El objeto cruza su destino y vuelve a él. El sobrepaso puede ocurrir una sola vez.</p>
+      </div>
     </div>
   </section>
   <section id="instalar" class="install" aria-label="Instalación">
@@ -325,19 +345,19 @@ a{color:inherit;text-underline-offset:4px}
     </div>
   </section>
   <section class="try">
-    <h2>Prueba la skill</h2>
-    <p>Abre una sesión nueva en tu agente. Escribe «Usa Animacedario» y añade una de estas consultas. Despliega cada ejemplo para ver una posible respuesta.</p>
-    <details><summary>¿Ya tenías instalada la versión anterior?</summary>
-      <p>La skill se llamaba <code>vocabulario-animacion</code>. Instala <code>animacedario</code> en el mismo ámbito y comprueba que aparece en tu agente. Después puedes retirar la copia anterior. En Codex, escribe <code>$animacedario</code> para invocarla.</p>
-    </details>
-    <details><summary>¿Cómo se llama cuando las palabras entran en cascada?</summary>
-      <p><a href="../#text-stagger">Text stagger</a>. Cada palabra empieza a moverse un poco después de la anterior, aunque la primera todavía esté en movimiento.</p>
-    </details>
-    <details><summary>¿Qué diferencia hay entre un zoom y un dolly?</summary>
+    <h2>Cómo usarla después de instalarla</h2>
+    <p>Abre una sesión nueva en tu proyecto y describe lo que quieres. El agente decide cuándo usar la skill según tu petición, el contexto y su configuración. Si quieres elegirla tú, escribe <code>$animacedario</code> en Codex o <code>/animacedario</code> en Claude Code. También puedes pedir «Usa Animacedario».</p>
+    <details><summary>Aprender · «¿Qué diferencia hay entre un zoom y un dolly?»</summary>
       <p>En un retrato, un <a href="../#zoom">zoom</a> amplía la cara y el fondo en la misma proporción. Con un <a href="../#dolly-in-out">dolly de acercamiento</a>, la cámara avanza y la cara gana tamaño respecto al fondo.</p>
     </details>
-    <details><summary>Quiero que el botón se hunda al pulsarlo y vuelva sin rebote. Dame un prompt.</summary>
-      <p>Al pulsar el botón, reduce su escala al 97 % desde el centro. Al soltar o cancelar, vuelve al 100 % en 180 ms con frenada suave. Si vuelvo a pulsar a mitad del recorrido, retoma la escala actual.</p>
+    <details><summary>Crear · «Al pulsarlo, que el botón se hunda un poco y vuelva al soltar»</summary>
+      <p>Si el agente puede editar tu proyecto, buscará el botón y aplicará el movimiento al pulsar, soltar y cancelar. Si solo quieres instrucciones, añade «dame un prompt sin modificar el código».</p>
+    </details>
+    <details><summary>Refinar · «La entrada está bien. Suaviza solo el cierre del menú»</summary>
+      <p>El agente revisará la salida para distinguir una frenada brusca de un salto al ocultar el menú. La apertura debe conservar el mismo ritmo y recorrido.</p>
+    </details>
+    <details><summary>¿Cómo actualizo una instalación anterior?</summary>
+      <p>Si ya tienes <code>animacedario</code>, repite la instalación en el mismo ámbito y abre una sesión nueva. Si tenías <code>vocabulario-animacion</code>, comprueba primero que la nueva skill aparece en tu agente. Después puedes retirar la copia anterior.</p>
     </details>
   </section>
 </main>
@@ -523,30 +543,95 @@ function preview(canvas,i,time,duration,k=1){
 
 const motion = document.querySelector('#motion')
 const toggle = document.querySelector('#toggle')
+const modes = document.querySelectorAll('.modes button')
+const request = document.querySelector('#request')
+const answer = document.querySelector('#answer')
+const link = document.querySelector('#example-link')
+const examples = [
+  { question: request.textContent, description: answer.textContent,
+    title: link.textContent, href: link.getAttribute('href'), alt: motion.getAttribute('aria-label') },
+  { question: '«Haz que las cinco barras suban y bajen en cascada, de izquierda a derecha».',
+    description: 'Cada barra empieza un poco después de la anterior. Las cinco vuelven a su altura inicial en el mismo orden.',
+    title: 'Stagger · Escalonamiento ↗', href: '../#stagger',
+    alt: 'Cinco barras suben y bajan en orden de izquierda a derecha.' },
+  { question: '«Se pasa demasiado. Que apenas cruce la línea y tarde lo mismo en volver».',
+    description: 'El sobrepaso se reduce del 29 % al 7 % del recorrido. La salida, el destino y la duración se mantienen.',
+    title: 'Ver sobrepaso ↗', href: '../#overshoot',
+    alt: 'Arriba, el movimiento original. Abajo, un sobrepaso cuatro veces menor en el mismo tiempo.' }
+]
+let example = 0
 let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches
 let position = 1100
 let previous = 0
+let frame
 
-function renderExample() {
-  toggle.textContent = playing ? 'Pausar' : 'Reproducir'
-  preview(motion, 16, position, 2000)
-}
-function step(now) {
-  position = (position + Math.min(now - previous, 60)) % 2380
-  previous = now
-  if (playing) {
-    renderExample()
-    requestAnimationFrame(step)
+// Compare the same trajectory and clock, changing only the excursion.
+const sample = document.createElement('canvas')
+function compare() {
+  const width = Math.round(motion.clientWidth * Math.min(devicePixelRatio, 2))
+  if (!width) return
+  if (motion.width !== width) {
+    motion.width = width
+    motion.height = Math.round(width * 4 / 7)
+  }
+  const ctx = motion.getContext('2d')
+  ctx.setTransform(width / 350, 0, 0, width / 350, 0, 0)
+  ctx.fillStyle = '#edeae4'
+  ctx.fillRect(0, 0, 350, 201)
+  const t = Math.min(1, position / 2000)
+  const opacity = 1 - smooth(clamp((position - 2140) / 240))
+  for (const [j, amount] of [1, .25].entries()) {
+    const y = 52 + j * 96
+    ctx.fillStyle = '#393731'
+    ctx.font = '14px OpenMono, monospace'
+    ctx.fillText(j ? 'Después' : 'Antes', 2, y + 5)
+    ctx.save()
+    ctx.beginPath()
+    ctx.rect(66, y - 46, 284, 92)
+    ctx.clip()
+    const layers = opacity < 1 ? [[0, 1], [t, opacity]] : [[t, 1]]
+    for (const [phase, alpha] of layers) {
+      draw(sample, 16, phase, amount, width)
+      ctx.globalAlpha = alpha
+      ctx.drawImage(sample, 46, y - 81, 284, 162)
+    }
+    ctx.restore()
   }
 }
+function renderExample() {
+  toggle.textContent = playing ? 'Pausar' : 'Reproducir'
+  if (example === 2) compare()
+  else preview(motion, example === 0 ? 16 : 0, position, 2000)
+}
+function step(now) {
+  position = (position + Math.min(now - previous, 60)) % (example === 1 ? 2000 : 2380)
+  previous = now
+  renderExample()
+  frame = requestAnimationFrame(step)
+}
+modes.forEach((button, index) => {
+  button.onclick = () => {
+    example = index
+    modes.forEach((item, j) => item.setAttribute('aria-pressed', String(index === j)))
+    const item = examples[index]
+    request.textContent = item.question
+    answer.textContent = item.description
+    link.textContent = item.title
+    link.href = item.href
+    motion.setAttribute('aria-label', item.alt)
+    position = playing ? 0 : 1100
+    renderExample()
+  }
+})
 toggle.onclick = () => {
   playing = !playing
+  cancelAnimationFrame(frame)
   renderExample()
-  if (playing) requestAnimationFrame(step)
+  if (playing) frame = requestAnimationFrame(step)
 }
 window.addEventListener('resize', renderExample)
-renderExample()
-if (playing) requestAnimationFrame(step)
+document.fonts.ready.then(renderExample)
+if (playing) frame = requestAnimationFrame(step)
 
 const copyCommand = document.querySelector('#copy-command')
 const command = document.querySelector('#command')

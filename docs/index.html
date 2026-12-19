@@ -224,9 +224,19 @@ a{color:inherit;text-underline-offset:4px}
 .downloads a:hover{box-shadow:0 0 0 1px var(--ink)}
 .example{position:relative;background:var(--surface);border-radius:14px;padding:20px 24px}
 .example-top{justify-content:space-between;font-size:13px;color:var(--muted)}
-.example-top button{padding:5px 10px;border:1px solid #cac7c0;border-radius:20px;min-width:78px}
+.example-top{flex-wrap:wrap;gap:8px}
+.example-top button{padding:6px 10px;border:1px solid #cac7c0;border-radius:20px}
+.modes{display:flex;gap:4px}
+.modes button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.example-top button:hover{border-color:var(--ink)}
+#toggle{margin-left:auto}
+@media(max-width:480px){
+ .example-top{font-size:12px;gap:4px}
+ .example-top button{padding:6px}
+ .modes{gap:3px}
+}
 #skill blockquote{margin:12px 0 0;font-size:clamp(16px,1.45vw,21px);line-height:1.35;letter-spacing:-.03em}
-#motion{display:block;width:min(100%,320px);aspect-ratio:1.75;margin:-6px auto}
+#motion{display:block;width:min(100%,320px);aspect-ratio:1.75;margin:8px auto}
 #skill .example p{font-size:14px;margin:6px 0}
 .example a{font-size:17px;font-weight:600;letter-spacing:-.03em}
 .install{border-top:1px solid var(--edge);align-items:start}

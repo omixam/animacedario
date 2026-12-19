@@ -38,3 +38,20 @@ Trata los adjetivos como hipótesis. Mantén lo que ya funciona y cambia primero
 - En un muelle ideal que parte del reposo, la amortiguación crítica permite volver sin oscilar. Si se arrastra y se suelta con velocidad, comprueba el cruce del destino antes de prometer que no lo habrá.
 - En una línea de tiempo de vídeo, convierte los instantes absolutos a fotogramas usando los fps del proyecto. Redondear cada intervalo por separado puede acumular desfase.
 - En interfaces, ofrece una variante con menos movimiento cuando haya desplazamientos grandes, paralaje o bucles. Conserva el orden de lectura, el estado final y la respuesta a la interacción.
+
+## Cómo afinar una animación existente
+
+Compara el mismo gesto con el mismo contenido. Elige la primera prueba que permita separar dos causas y conserva lo que ya funciona.
+
+| Petición | Qué distinguir | Cambio que se puede comprobar |
+|---|---|---|
+| «Que no tarde tanto en reaccionar» | Espera antes de empezar frente a duración total | Si hay espera, adelanta el primer cambio visible y conserva el resto del ritmo. |
+| «Se frena en seco» | Final a velocidad alta frente a salto al cambiar de estado | Revisa la velocidad final y la última posición antes de desmontar. Si hay salto, corrige el estado final antes de tocar la curva. |
+| «Menos rebote, igual de rápido» | Altura del sobrepaso frente a número de oscilaciones | Mantén el instante de llegada. Reduce la excursión o la oscilación residual según lo pedido. Comprueba también el tiempo de asentamiento. |
+| «Solo al retirar el ratón» | Entrada y salida pueden usar transiciones distintas | En CSS revisa el estilo de destino de cada transición. Prueba entrar y salir a mitad del recorrido. Evita encoger la zona que recibe el puntero. |
+| «Que tenga peso, pero sin ir más lento» | Sensación de masa frente a duración | Redistribuye la velocidad dentro del mismo intervalo. Compara la preparación y el impacto sin añadir espera al gesto. |
+| «La lista se eterniza» | Duración de cada fila frente al desfase acumulado | Calcula cuándo termina la última fila. Comprueba una lista corta y otra larga. |
+| «Que salga como antes, pero más cerca» | Trayectoria frente a escala y opacidad | Reduce solo el desplazamiento inicial. Conserva el destino, el orden y la curva. |
+| «Da un tirón cuando vuelvo a pulsar» | Reinicio desde una pose fija frente a caída de fotogramas | Invierte desde el estado visual actual y cancela las animaciones que compiten por la misma propiedad. |
+
+Ejemplo de continuidad entre turnos. «Al pasar el cursor recoge las púas del asterisco hasta formar un círculo». Después, «al quitarlo, que se estiren un pelín de más». Conserva intacta la entrada. En la salida, rebasa una vez la longitud de reposo y vuelve a ella. Comprueba que las puntas no se recortan y que el área interactiva permanece estable.

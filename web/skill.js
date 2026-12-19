@@ -1,29 +1,94 @@
 const motion = document.querySelector('#motion')
 const toggle = document.querySelector('#toggle')
+const modes = document.querySelectorAll('.modes button')
+const request = document.querySelector('#request')
+const answer = document.querySelector('#answer')
+const link = document.querySelector('#example-link')
+const examples = [
+  { question: request.textContent, description: answer.textContent,
+    title: link.textContent, href: link.getAttribute('href'), alt: motion.getAttribute('aria-label') },
+  { question: '«Haz que las cinco barras suban y bajen en cascada, de izquierda a derecha».',
+    description: 'Cada barra empieza un poco después de la anterior. Las cinco vuelven a su altura inicial en el mismo orden.',
+    title: 'Stagger · Escalonamiento ↗', href: '../#stagger',
+    alt: 'Cinco barras suben y bajan en orden de izquierda a derecha.' },
+  { question: '«Se pasa demasiado. Que apenas cruce la línea y tarde lo mismo en volver».',
+    description: 'El sobrepaso se reduce del 29 % al 7 % del recorrido. La salida, el destino y la duración se mantienen.',
+    title: 'Ver sobrepaso ↗', href: '../#overshoot',
+    alt: 'Arriba, el movimiento original. Abajo, un sobrepaso cuatro veces menor en el mismo tiempo.' }
+]
+let example = 0
 let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches
 let position = 1100
 let previous = 0
+let frame
 
-function renderExample() {
-  toggle.textContent = playing ? 'Pausar' : 'Reproducir'
-  preview(motion, 16, position, 2000)
-}
-function step(now) {
-  position = (position + Math.min(now - previous, 60)) % 2380
-  previous = now
-  if (playing) {
-    renderExample()
-    requestAnimationFrame(step)
+// Compare the same trajectory and clock, changing only the excursion.
+const sample = document.createElement('canvas')
+function compare() {
+  const width = Math.round(motion.clientWidth * Math.min(devicePixelRatio, 2))
+  if (!width) return
+  if (motion.width !== width) {
+    motion.width = width
+    motion.height = Math.round(width * 4 / 7)
+  }
+  const ctx = motion.getContext('2d')
+  ctx.setTransform(width / 350, 0, 0, width / 350, 0, 0)
+  ctx.fillStyle = '#edeae4'
+  ctx.fillRect(0, 0, 350, 201)
+  const t = Math.min(1, position / 2000)
+  const opacity = 1 - smooth(clamp((position - 2140) / 240))
+  for (const [j, amount] of [1, .25].entries()) {
+    const y = 52 + j * 96
+    ctx.fillStyle = '#393731'
+    ctx.font = '14px OpenMono, monospace'
+    ctx.fillText(j ? 'Después' : 'Antes', 2, y + 5)
+    ctx.save()
+    ctx.beginPath()
+    ctx.rect(66, y - 46, 284, 92)
+    ctx.clip()
+    const layers = opacity < 1 ? [[0, 1], [t, opacity]] : [[t, 1]]
+    for (const [phase, alpha] of layers) {
+      draw(sample, 16, phase, amount, width)
+      ctx.globalAlpha = alpha
+      ctx.drawImage(sample, 46, y - 81, 284, 162)
+    }
+    ctx.restore()
   }
 }
+function renderExample() {
+  toggle.textContent = playing ? 'Pausar' : 'Reproducir'
+  if (example === 2) compare()
+  else preview(motion, example === 0 ? 16 : 0, position, 2000)
+}
+function step(now) {
+  position = (position + Math.min(now - previous, 60)) % (example === 1 ? 2000 : 2380)
+  previous = now
+  renderExample()
+  frame = requestAnimationFrame(step)
+}
+modes.forEach((button, index) => {
+  button.onclick = () => {
+    example = index
+    modes.forEach((item, j) => item.setAttribute('aria-pressed', String(index === j)))
+    const item = examples[index]
+    request.textContent = item.question
+    answer.textContent = item.description
+    link.textContent = item.title
+    link.href = item.href
+    motion.setAttribute('aria-label', item.alt)
+    position = playing ? 0 : 1100
+    renderExample()
+  }
+})
 toggle.onclick = () => {
   playing = !playing
+  cancelAnimationFrame(frame)
   renderExample()
-  if (playing) requestAnimationFrame(step)
+  if (playing) frame = requestAnimationFrame(step)
 }
 window.addEventListener('resize', renderExample)
-renderExample()
-if (playing) requestAnimationFrame(step)
+document.fonts.ready.then(renderExample)
+if (playing) frame = requestAnimationFrame(step)
 
 const copyCommand = document.querySelector('#copy-command')
 const command = document.querySelector('#command')
