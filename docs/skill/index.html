@@ -109,7 +109,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 body{margin:0;color:var(--ink);background:var(--paper);font:15px OpenMono,monospace;accent-color:var(--accent)}
 button,input,textarea{font:inherit;color:inherit}
 button{background:none;border:none;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:8px}
-button:hover{color:var(--accent)}
 button:focus-visible,input:focus-visible{outline:3px solid #807c73}
 svg{vertical-align:middle;flex-shrink:0}
 header{border-bottom:1px solid var(--edge);background:var(--paper)}
@@ -133,12 +132,8 @@ article{position:relative;min-width:0}
 .save,.close{width:35px;height:35px;background:#faf9f6df;border-radius:50%}
 .save{position:absolute;top:13px;right:13px}
 .saved{color:var(--accent)}
-.saved svg{fill:currentColor}
 strong{font-size:19px;letter-spacing:-.7px;font-weight:600;display:block;margin:14px 0 4px}
 small{font-size:14px;color:var(--muted)}
-.card:hover strong{text-decoration:underline;text-underline-offset:4px}
-.tools button:hover,.chip:hover,.save:hover,.close:hover{border-color:var(--muted);box-shadow:0 0 0 1px var(--muted)}
-.primary:hover{background:var(--ink)}
 #q::placeholder{color:var(--muted)}
 dialog{background:var(--paper);width:min(94%,960px);padding:0;border:none;border-radius:24px;color:inherit}
 dialog::backdrop{background:#25231e88;backdrop-filter:blur(4px)}
@@ -195,7 +190,7 @@ nav>svg{width:29px}
 #logo>*{pointer-events:none}
 #logo rect{transition-property:y,height;transition-duration:400ms;transition-timing-function:cubic-bezier(.22,1.58,.42,1)}
 #logo circle{transition:r 300ms cubic-bezier(.25,.8,.25,1)}
-@media(hover:hover){
+@media (hover:hover) and (pointer:fine){
  #logo:hover rect{y:9px;height:5px;transition-duration:300ms;transition-timing-function:cubic-bezier(.25,.8,.25,1)}
  #logo:hover circle{r:11px}
 }
@@ -208,13 +203,92 @@ nav>svg{width:29px}
 #more{margin-bottom:6px;cursor:pointer}
 #expressions{line-height:1.55}
 .card strong{overflow-wrap:anywhere}
+/* Shared by the site and the standalone dictionary. */
+:root{
+ --ease-out:cubic-bezier(.23,1,.32,1);
+ --enter:220ms;
+ --exit:150ms;
+ --feedback:160ms;
+ --press:.97;
+ --lift:6px;
+ --rest-scale:.985;
+ --line-start:scaleX(0);
+}
+html{scrollbar-gutter:stable}
+button:not(.chip),#searchbox,.agent-options label,.downloads a,.site-footer a{
+ transition:color var(--feedback) var(--ease-out),border-color var(--feedback) var(--ease-out),
+ background-color var(--feedback) var(--ease-out),box-shadow var(--feedback) var(--ease-out),
+ scale var(--feedback) var(--ease-out);
+}
+:is(button:not(.card,.chip),.downloads a,.agent-options label):active{
+ scale:var(--press);
+ transition-duration:80ms;
+}
+.card strong{width:fit-content;max-width:100%}
+.card strong,.sections a:not([aria-current]){position:relative}
+.card strong::after,.sections a:not([aria-current])::after{
+ content:"";position:absolute;left:0;right:0;bottom:-3px;height:1px;
+ background:currentColor;pointer-events:none;transform-origin:left;
+ transform:var(--line-start);opacity:0;
+ transition:transform var(--exit) var(--ease-out),opacity var(--exit) ease-out;
+}
+.card:focus-visible strong::after,.sections a:focus-visible::after{
+ transform:scaleX(1);opacity:1;transition-duration:var(--enter);
+}
+.save svg{fill:transparent;transition:fill var(--feedback) ease-out}
+.save.saved svg{fill:currentColor}
+@media (hover:hover) and (pointer:fine){
+ button:hover{color:var(--accent)}
+ .card:hover strong::after,.sections a:hover::after{
+  transform:scaleX(1);opacity:1;transition-duration:var(--enter);
+ }
+ .tools button:hover,.chip:hover,.save:hover,.close:hover{
+  border-color:var(--muted);box-shadow:0 0 0 1px var(--muted);
+ }
+ .primary:hover{background:var(--ink)}
+}
+/* Native close retains focus restoration and Escape handling. */
+@supports (transition-behavior:allow-discrete){
+ dialog{
+  opacity:0;transform:translateY(var(--lift)) scale(var(--rest-scale));
+  transition:opacity var(--exit) ease-out,transform var(--exit) ease-out,
+   display var(--exit) allow-discrete,overlay var(--exit) allow-discrete;
+ }
+ dialog::backdrop{
+  opacity:0;transition:opacity var(--exit) ease-out,
+   display var(--exit) allow-discrete,overlay var(--exit) allow-discrete;
+ }
+ dialog[open],dialog[open]::backdrop{
+  opacity:1;transition-duration:var(--enter);transition-timing-function:var(--ease-out);
+ }
+ dialog[open]{transform:none}
+ @starting-style{
+  dialog[open]{opacity:0;transform:translateY(var(--lift)) scale(var(--rest-scale))}
+  dialog[open]::backdrop{opacity:0}
+ }
+}
+@supports (interpolate-size:allow-keywords) and selector(details::details-content){
+ details{interpolate-size:allow-keywords}
+ details::details-content{
+  height:0;overflow:clip;opacity:0;
+  transition:height var(--exit) var(--ease-out),opacity var(--exit) ease-out,
+   content-visibility var(--exit) allow-discrete;
+ }
+ details[open]::details-content{height:auto;opacity:1;transition-duration:var(--enter)}
+}
+@media(prefers-reduced-motion:reduce){
+ :root{
+  --press:1;--lift:0px;--rest-scale:1;--line-start:scaleX(1);
+  --enter:120ms;--exit:100ms;
+ }
+ details::details-content,details[open]::details-content{transition:none}
+}
+
 a{color:inherit;text-underline-offset:4px}
 .brand,.sections,.site-footer,.downloads,.command,.example-top{display:flex;align-items:center;gap:12px}
 .brand,.sections a,.downloads a{text-decoration:none}
 .sections{font-size:14px;letter-spacing:0;font-weight:400;margin-left:30px;gap:24px;color:var(--muted)}
-.sections a[aria-current],.sections a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:7px}
 .site-footer{border-top:1px solid var(--edge);margin:48px auto 0;padding:24px 0 34px;width:min(90%,1300px);flex-wrap:wrap;font-size:13px;color:var(--muted);gap:20px}
-.site-footer a:hover{color:var(--ink)}
 .site-footer a:first-child{margin-right:auto}
 #skill{line-height:1.55}
 #skill h1{line-height:1.13}
@@ -227,14 +301,12 @@ a{color:inherit;text-underline-offset:4px}
 .downloads{flex-wrap:wrap}
 .downloads a{display:inline-flex;align-items:center;gap:9px;padding:12px 18px;font-size:14px;border:1px solid var(--edge);border-radius:30px}
 .downloads a:first-child{background:var(--ink);color:var(--paper)}
-.downloads a:hover{box-shadow:0 0 0 1px var(--ink)}
 .example{position:relative;background:var(--surface);border-radius:14px;padding:20px 24px}
 .example-top{justify-content:space-between;font-size:13px;color:var(--muted)}
 .example-top{flex-wrap:wrap;gap:8px}
 .example-top button{padding:6px 10px;border:1px solid #cac7c0;border-radius:20px}
 .modes{display:flex;flex-wrap:wrap;gap:4px}
 .modes button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
-.example-top button:hover{border-color:var(--ink)}
 #toggle{margin-left:auto}
 @media(max-width:480px){
  .example-top{font-size:12px;gap:4px}
@@ -250,7 +322,6 @@ a{color:inherit;text-underline-offset:4px}
 .agent-options legend,.agent-options input{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
 .agent-options label,.scope{display:flex;align-items:center;font-size:14px;font-weight:400;cursor:pointer;margin:0}
 .agent-options label{padding:8px 15px;border:1px solid var(--edge);border-radius:24px}
-.agent-options label:hover{border-color:var(--muted)}
 .agent-options label:has(:checked){background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .agent-options label:focus-within{outline:2px solid var(--muted);outline-offset:3px}
 .scope{gap:9px;margin:17px 0}
@@ -286,12 +357,57 @@ a{color:inherit;text-underline-offset:4px}
  .command{flex-wrap:wrap}
  .paths div{flex-wrap:wrap}
 }
+
+.sections a{position:relative;transition:color var(--feedback) var(--ease-out)}
+.sections a:is([aria-current],:focus-visible){color:var(--ink)}
+.sections a:focus-visible,.downloads a:focus-visible{outline-offset:6px}
+.sections a:not([aria-current])::after,.current-line{bottom:-5px}
+.current-line{
+ position:absolute;left:0;right:0;height:1px;background:currentColor;
+ pointer-events:none;view-transition-name:current-line;
+}
+@media (hover:hover) and (pointer:fine){
+ .sections a:hover,.site-footer a:hover{color:var(--ink)}
+ .downloads a:hover{box-shadow:0 0 0 1px var(--ink)}
+ .example-top button:hover{border-color:var(--ink)}
+ .agent-options label:hover{border-color:var(--muted)}
+}
+@media (prefers-reduced-motion:no-preference){
+ html{scroll-behavior:smooth}
+ #instalar{scroll-margin-top:20px}
+}
+/* Cross-document navigation keeps standard links and browser history. */
+@view-transition{navigation:auto}
+header{view-transition-name:masthead}
+::view-transition-group(root),::view-transition-group(masthead),::view-transition-group(current-line){
+ animation-duration:var(--enter);animation-timing-function:var(--ease-out);
+}
+::view-transition-old(root){animation:page-out var(--exit) ease-out both}
+::view-transition-new(root){animation:page-in var(--enter) var(--ease-out) both}
+@keyframes page-out{to{opacity:0}}
+@keyframes page-in{from{opacity:0;transform:translateY(var(--lift))}}
+@media(prefers-reduced-motion:reduce){
+ header,.current-line{view-transition-name:none}
+}
+
+/* The player and mode buttons stay put when the text wraps differently. */
+.variants{display:grid}
+.variants>span{grid-area:1/1;transition:opacity var(--feedback) ease-out}
+.variants>span[aria-hidden=true]{visibility:hidden;opacity:0}
+#toggle{min-width:calc(10ch + 22px)}
+@media(max-width:480px){#toggle{min-width:calc(10ch + 14px)}}
+@media(max-width:640px){.brand{min-height:40px}}
+@media(max-width:460px){.brand{min-height:34px}}
+#example-link{width:fit-content;max-width:100%}
+@supports not (view-transition-name:root){
+ main{animation:page-in var(--enter) var(--ease-out) both}
+}
 </style>
 <header><nav aria-label="Principal">
     <a class="brand" href="../"><svg width="36" height="36" viewBox="0 0 36 36" id="logo" aria-hidden="true"></svg>Animacedario</a>
     <div class="sections">
       <a href="../">Diccionario</a>
-      <a href="../skill/" aria-current="page">Skill</a>
+      <a href="../skill/" aria-current="page">Skill<span class="current-line" aria-hidden="true"></span></a>
       <a href="https://github.com/omixam/animacedario">GitHub ↗</a>
     </div>
 
@@ -574,10 +690,25 @@ const examples = [
     title: 'Ver sobrepaso ↗', href: '../#overshoot',
     alt: 'Arriba, el movimiento original. Abajo, un sobrepaso cuatro veces menor en el mismo tiempo.' },
   { question: '«¿Por qué parece que va a tirones? Solo revísalo».',
-    description: 'El punto se detiene dos veces y salta hacia delante. Para saber si falla la reproducción, compara los tiempos de cada fotograma con la trayectoria programada. Aquí las pausas están dibujadas a propósito.',
+    description: 'Las dos pausas están programadas. Para detectar tirones reales, mide el tiempo entre fotogramas.',
     title: 'Jank · Falta de fluidez ↗', href: '../#jank',
     alt: 'El punto se queda detenido dos veces y recupera de golpe el recorrido perdido.' }
 ]
+// Let each row take the height of its longest variant at the current width.
+function exampleRow(element, field) {
+  const values = examples.map((item, index) => {
+    const span = document.createElement('span')
+    span.textContent = item[field]
+    span.setAttribute('aria-hidden', String(index !== 0))
+    return span
+  })
+  element.replaceChildren(...values)
+  element.classList.add('variants')
+  return index => values.forEach((value, j) => value.setAttribute('aria-hidden', String(index !== j)))
+}
+const showQuestion = exampleRow(request, 'question')
+const showAnswer = exampleRow(answer, 'description')
+const showTitle = exampleRow(link, 'title')
 let example = 0
 let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches
 let position = 1100
@@ -630,14 +761,19 @@ function step(now) {
 }
 modes.forEach((button, index) => {
   button.onclick = () => {
+    const changed = index !== example
     example = index
     modes.forEach((item, j) => item.setAttribute('aria-pressed', String(index === j)))
     const item = examples[index]
-    request.textContent = item.question
-    answer.textContent = item.description
-    link.textContent = item.title
+    showQuestion(index)
+    showAnswer(index)
+    showTitle(index)
     link.href = item.href
     motion.setAttribute('aria-label', item.alt)
+    if (changed && motion.animate) {
+      motion.getAnimations().forEach(animation => animation.cancel())
+      motion.animate([{ opacity: .45 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' })
+    }
     position = playing ? 0 : 1100
     renderExample()
   }

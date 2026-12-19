@@ -86,9 +86,8 @@ function openHash(){
  current=i;const d=data[i]
  $('#term').textContent=d.en;$('#spanish').textContent=d.es;$('#desc').textContent=d.desc;$('#phrases').textContent='«'+d.cues.split(', ').slice(0,3).join('», «')+'».'
  $('#expressions').open=false
- $('#all-phrases').textContent='«'+d.cues.split(', ').join('», «')+'».'
- $('#expressions').ontoggle=()=>{$('#phrases').hidden=$('#expressions').open}
- $('#phrases').hidden=false
+ $('#all-phrases').textContent='«'+d.cues.split(', ').slice(3).join('», «')+'».'
+ $('#expressions').ontoggle=()=>{$('#more').textContent=$('#expressions').open?'Ver menos expresiones':'Ver 7 expresiones más'}
  duration.value=defaultDuration(i);speed.value=1;$('#rate').textContent='1×';amount.min=25;amount.max=180;amount.step=5;amount.value=100
  $('#extra').hidden=!settings[i];$('#param').textContent=settings[i]||''
  elapsed=paused ? .4*duration.value : 0;running=!paused;controls();refresh();modal.showModal();modal.scrollTop=0

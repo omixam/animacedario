@@ -27,3 +27,5 @@ Después de generar los archivos, ejecuta `python3 -m http.server 8000 --bind 12
 ## Prueba de reproducción
 
 Con Chrome y `playwright-core` disponibles para Node, ejecuta `node evals/escenas.cjs` desde la raíz. La prueba abre el HTML descargable sin conexión. Compara 49 instantes por escena, verifica el rebobinado, localiza fotogramas vacíos o cortes grandes en las escenas nuevas y prueba el sonido opcional. Los cambios bruscos de plano en Hard cut, J-cut y L-cut son deliberados. Revisa también a velocidad normal la legibilidad del gesto.
+
+Para revisar el movimiento de la interfaz, edita `web/motion.css` para los estilos compartidos con la descarga y `web/site.css` para los exclusivos de la web. Tras regenerar, ejecuta `node evals/interfaz.cjs` con Chrome y `playwright-core`. La prueba levanta un servidor local temporal y comprueba cambios de página, estabilidad de los controles, teclado, cierre y reapertura de fichas y movimiento reducido.

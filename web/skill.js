@@ -16,10 +16,25 @@ const examples = [
     title: 'Ver sobrepaso ↗', href: '../#overshoot',
     alt: 'Arriba, el movimiento original. Abajo, un sobrepaso cuatro veces menor en el mismo tiempo.' },
   { question: '«¿Por qué parece que va a tirones? Solo revísalo».',
-    description: 'El punto se detiene dos veces y salta hacia delante. Para saber si falla la reproducción, compara los tiempos de cada fotograma con la trayectoria programada. Aquí las pausas están dibujadas a propósito.',
+    description: 'Las dos pausas están programadas. Para detectar tirones reales, mide el tiempo entre fotogramas.',
     title: 'Jank · Falta de fluidez ↗', href: '../#jank',
     alt: 'El punto se queda detenido dos veces y recupera de golpe el recorrido perdido.' }
 ]
+// Let each row take the height of its longest variant at the current width.
+function exampleRow(element, field) {
+  const values = examples.map((item, index) => {
+    const span = document.createElement('span')
+    span.textContent = item[field]
+    span.setAttribute('aria-hidden', String(index !== 0))
+    return span
+  })
+  element.replaceChildren(...values)
+  element.classList.add('variants')
+  return index => values.forEach((value, j) => value.setAttribute('aria-hidden', String(index !== j)))
+}
+const showQuestion = exampleRow(request, 'question')
+const showAnswer = exampleRow(answer, 'description')
+const showTitle = exampleRow(link, 'title')
 let example = 0
 let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches
 let position = 1100
@@ -72,14 +87,19 @@ function step(now) {
 }
 modes.forEach((button, index) => {
   button.onclick = () => {
+    const changed = index !== example
     example = index
     modes.forEach((item, j) => item.setAttribute('aria-pressed', String(index === j)))
     const item = examples[index]
-    request.textContent = item.question
-    answer.textContent = item.description
-    link.textContent = item.title
+    showQuestion(index)
+    showAnswer(index)
+    showTitle(index)
     link.href = item.href
     motion.setAttribute('aria-label', item.alt)
+    if (changed && motion.animate) {
+      motion.getAnimations().forEach(animation => animation.cancel())
+      motion.animate([{ opacity: .45 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' })
+    }
     position = playing ? 0 : 1100
     renderExample()
   }

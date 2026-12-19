@@ -1,0 +1,80 @@
+/* Shared by the site and the standalone dictionary. */
+:root{
+ --ease-out:cubic-bezier(.23,1,.32,1);
+ --enter:220ms;
+ --exit:150ms;
+ --feedback:160ms;
+ --press:.97;
+ --lift:6px;
+ --rest-scale:.985;
+ --line-start:scaleX(0);
+}
+html{scrollbar-gutter:stable}
+button:not(.chip),#searchbox,.agent-options label,.downloads a,.site-footer a{
+ transition:color var(--feedback) var(--ease-out),border-color var(--feedback) var(--ease-out),
+ background-color var(--feedback) var(--ease-out),box-shadow var(--feedback) var(--ease-out),
+ scale var(--feedback) var(--ease-out);
+}
+:is(button:not(.card,.chip),.downloads a,.agent-options label):active{
+ scale:var(--press);
+ transition-duration:80ms;
+}
+.card strong{width:fit-content;max-width:100%}
+.card strong,.sections a:not([aria-current]){position:relative}
+.card strong::after,.sections a:not([aria-current])::after{
+ content:"";position:absolute;left:0;right:0;bottom:-3px;height:1px;
+ background:currentColor;pointer-events:none;transform-origin:left;
+ transform:var(--line-start);opacity:0;
+ transition:transform var(--exit) var(--ease-out),opacity var(--exit) ease-out;
+}
+.card:focus-visible strong::after,.sections a:focus-visible::after{
+ transform:scaleX(1);opacity:1;transition-duration:var(--enter);
+}
+.save svg{fill:transparent;transition:fill var(--feedback) ease-out}
+.save.saved svg{fill:currentColor}
+@media (hover:hover) and (pointer:fine){
+ button:hover{color:var(--accent)}
+ .card:hover strong::after,.sections a:hover::after{
+  transform:scaleX(1);opacity:1;transition-duration:var(--enter);
+ }
+ .tools button:hover,.chip:hover,.save:hover,.close:hover{
+  border-color:var(--muted);box-shadow:0 0 0 1px var(--muted);
+ }
+ .primary:hover{background:var(--ink)}
+}
+/* Native close retains focus restoration and Escape handling. */
+@supports (transition-behavior:allow-discrete){
+ dialog{
+  opacity:0;transform:translateY(var(--lift)) scale(var(--rest-scale));
+  transition:opacity var(--exit) ease-out,transform var(--exit) ease-out,
+   display var(--exit) allow-discrete,overlay var(--exit) allow-discrete;
+ }
+ dialog::backdrop{
+  opacity:0;transition:opacity var(--exit) ease-out,
+   display var(--exit) allow-discrete,overlay var(--exit) allow-discrete;
+ }
+ dialog[open],dialog[open]::backdrop{
+  opacity:1;transition-duration:var(--enter);transition-timing-function:var(--ease-out);
+ }
+ dialog[open]{transform:none}
+ @starting-style{
+  dialog[open]{opacity:0;transform:translateY(var(--lift)) scale(var(--rest-scale))}
+  dialog[open]::backdrop{opacity:0}
+ }
+}
+@supports (interpolate-size:allow-keywords) and selector(details::details-content){
+ details{interpolate-size:allow-keywords}
+ details::details-content{
+  height:0;overflow:clip;opacity:0;
+  transition:height var(--exit) var(--ease-out),opacity var(--exit) ease-out,
+   content-visibility var(--exit) allow-discrete;
+ }
+ details[open]::details-content{height:auto;opacity:1;transition-duration:var(--enter)}
+}
+@media(prefers-reduced-motion:reduce){
+ :root{
+  --press:1;--lift:0px;--rest-scale:1;--line-start:scaleX(1);
+  --enter:120ms;--exit:100ms;
+ }
+ details::details-content,details[open]::details-content{transition:none}
+}

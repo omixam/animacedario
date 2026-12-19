@@ -14,7 +14,6 @@
 body{margin:0;color:var(--ink);background:var(--paper);font:15px OpenMono,monospace;accent-color:var(--accent)}
 button,input,textarea{font:inherit;color:inherit}
 button{background:none;border:none;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:8px}
-button:hover{color:var(--accent)}
 button:focus-visible,input:focus-visible{outline:3px solid #807c73}
 svg{vertical-align:middle;flex-shrink:0}
 header{border-bottom:1px solid var(--edge);background:var(--paper)}
@@ -38,12 +37,8 @@ article{position:relative;min-width:0}
 .save,.close{width:35px;height:35px;background:#faf9f6df;border-radius:50%}
 .save{position:absolute;top:13px;right:13px}
 .saved{color:var(--accent)}
-.saved svg{fill:currentColor}
 strong{font-size:19px;letter-spacing:-.7px;font-weight:600;display:block;margin:14px 0 4px}
 small{font-size:14px;color:var(--muted)}
-.card:hover strong{text-decoration:underline;text-underline-offset:4px}
-.tools button:hover,.chip:hover,.save:hover,.close:hover{border-color:var(--muted);box-shadow:0 0 0 1px var(--muted)}
-.primary:hover{background:var(--ink)}
 #q::placeholder{color:var(--muted)}
 dialog{background:var(--paper);width:min(94%,960px);padding:0;border:none;border-radius:24px;color:inherit}
 dialog::backdrop{background:#25231e88;backdrop-filter:blur(4px)}
@@ -100,7 +95,7 @@ nav>svg{width:29px}
 #logo>*{pointer-events:none}
 #logo rect{transition-property:y,height;transition-duration:400ms;transition-timing-function:cubic-bezier(.22,1.58,.42,1)}
 #logo circle{transition:r 300ms cubic-bezier(.25,.8,.25,1)}
-@media(hover:hover){
+@media (hover:hover) and (pointer:fine){
  #logo:hover rect{y:9px;height:5px;transition-duration:300ms;transition-timing-function:cubic-bezier(.25,.8,.25,1)}
  #logo:hover circle{r:11px}
 }
@@ -113,6 +108,7 @@ nav>svg{width:29px}
 #more{margin-bottom:6px;cursor:pointer}
 #expressions{line-height:1.55}
 .card strong{overflow-wrap:anywhere}
+/*MOTION*/
 </style>
 <header><nav><svg width="36" height="36" viewBox="0 0 36 36" id="logo" aria-hidden="true"></svg>Animacedario<div class="tools push"><button id="pause"></button><button id="favs" title="Favoritos" aria-label="Favoritos"></button></div></nav></header>
 <main><div class="title"><h1>Diccionario visual</h1><span id="count" aria-live="polite"></span><div id="searchbox" class="push"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L21 21"/></svg><input id="q" type="search" aria-label="Buscar en el diccionario" placeholder="Busca un término o una expresión"></div></div>
@@ -124,7 +120,7 @@ nav>svg{width:29px}
 <label for="duration">Duración <output id="ms"></output></label><input id="duration" type="range" min="300" max="4000" step="50">
 <div id="extra"><label for="amount"><span id="param"></span><output id="value"></output></label><input id="amount" type="range"></div>
 <label for="speed">Velocidad de previsualización <output id="rate"></output></label><input id="speed" type="range" min=".25" max="2" step=".25">
-</div><div class="copyarea"><h2 id="term"></h2><small id="spanish"></small><p id="desc"></p><p id="phrases"></p><details id="expressions"><summary id="more">Ver las 10 expresiones</summary><p id="all-phrases"></p></details><label for="prompt">Prompt editable</label><textarea id="prompt"></textarea><button class="primary" id="copy">Copiar prompt</button><button id="link" style="width:100%;margin-top:16px">Copiar enlace a esta ficha</button></div></div></dialog>
+</div><div class="copyarea"><h2 id="term"></h2><small id="spanish"></small><p id="desc"></p><p id="phrases"></p><details id="expressions"><summary id="more">Ver 7 expresiones más</summary><p id="all-phrases"></p></details><label for="prompt">Prompt editable</label><textarea id="prompt"></textarea><button class="primary" id="copy">Copiar prompt</button><button id="link" style="width:100%;margin-top:16px">Copiar enlace a esta ficha</button></div></div></dialog>
 <script>
 const data=/*DATA*/;
 /*SCENES*/

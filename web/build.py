@@ -32,6 +32,7 @@ def payload(rows):
     return json.dumps(rows,ensure_ascii=False).replace('<',r'\u003c')
 
 html=(base/'index.html').read_text().replace('/*DATA*/',payload([by_id[k] for k in order])).replace('/*SCENES*/',scenes).replace('/*AUDIO*/',(base/'audio.js').read_text()).replace('/*COMMON*/',(base/'common.js').read_text()).replace('/*APP*/',(base/'app.js').read_text())
+html=html.replace('/*MOTION*/',(base/'motion.css').read_text())
 fonts=base/'fonts'
 for weight in ['Regular','SemiBold']:
     source=(fonts/f'OpenMono-{weight}-latin.woff2').read_bytes()
@@ -74,11 +75,12 @@ for is_skill in (False, True):
     top = head.replace('<style>',meta+'<style>').replace('</style>',(base/'site.css').read_text()+'</style>')
     if is_skill:
         top = top.replace('Animacedario · Diccionario visual de animación','La skill de Animacedario · Instalación y descarga')
+    marker = '<span class="current-line" aria-hidden="true"></span>'
     nav = f'''<header><nav aria-label="Principal">
     <a class="brand" href="{prefix}">{logo}</a>
     <div class="sections">
-      <a href="{prefix}"{'' if is_skill else active}>Diccionario</a>
-      <a href="{prefix}skill/"{active if is_skill else ''}>Skill</a>
+      <a href="{prefix}"{'' if is_skill else active}>Diccionario{'' if is_skill else marker}</a>
+      <a href="{prefix}skill/"{active if is_skill else ''}>Skill{marker if is_skill else ''}</a>
       <a href="{repo}">GitHub ↗</a>
     </div>
 {'' if is_skill else tools}
