@@ -94,22 +94,22 @@ Pasa el enfoque del fondo al primer plano sin cambiar el encuadre.
 Gira la cámara bruscamente en horizontal concentrando el barrido en el centro del intervalo.
 Corta directamente entre dos planos alineando una forma circular en la misma posición y tamaño.
 Aumenta gradualmente la velocidad de reproducción tras una primera mitad lenta.
-Dirige la mirada al ave central. Elévala, aumenta su tamaño y reduce el contraste de las aves laterales.
+Destaca la figura central elevándola y abriendo sus brazos. Reduce el contraste de las figuras que la rodean.
 Anima un salto dibujando primero la salida, la llegada y la cima del arco. Completa después los intervalos entre esas poses.
-Dibuja el vuelo de izquierda a derecha, construyendo cada pose desde la anterior y dejando visibles los dibujos previos.
-Haz que el ave avance con una leve ondulación y añade un aleteo corto sin alterar su trayectoria.
-Compara dos gestos de sorpresa. Amplifica la elevación del cuerpo y la apertura del ojo en el segundo.
+Construye un salto dibujo a dibujo, de izquierda a derecha. Parte de la pose anterior en cada paso y reproduce después el salto completo.
+Desplaza el bloque de izquierda a derecha. Deja que su antena oscile mientras avanza y se estabilice al parar, sin alterar el recorrido.
+Compara dos saltos con el mismo ritmo. Exagera en el segundo la compresión, la altura y el estiramiento sin cambiar el momento del aterrizaje.
 Une dos poses a la misma altura con una pose de paso elevada que incline el cuerpo durante el salto.
 En el cruce más rápido estira el dibujo en la dirección del viaje durante un instante y recupera su silueta al llegar.
 Divide una vuelta en 24 poses. Expón cada una durante dos de los 48 fotogramas de salida.
 Divide una vuelta en 48 fotogramas. Cambia la pose en cada uno sin repetir posiciones consecutivas.
 Crea una marcha de perfil con dos apoyos alternos por ciclo. Coordina brazos y piernas opuestos y mantén cada pie fijo respecto al suelo durante su apoyo.
-Mantén al ave en su sitio. Añade una respiración pequeña y un único parpadeo sin desplazar su base.
+Mantén la figura con las manos en las caderas y los pies fijos. Eleva los hombros suavemente al inspirar y deja que la cabeza acompañe el gesto.
 Muestra posiciones a intervalos de tiempo iguales. Aumenta la separación entre marcas para comunicar aceleración.
-Alterna cinco versiones dibujadas a mano de la misma cara. Varía levemente el contorno sin desplazar la pose.
+Alterna cinco dibujos de tres círculos concéntricos. Varía levemente sus líneas sin desplazar el centro ni pulsar el radio.
 Suelta una esfera desde el reposo. Aumenta la distancia recorrida con el cuadrado del tiempo y detenla al tocar el suelo.
 Desliza dos bloques con la misma velocidad inicial. Duplica la fricción en el suelo rugoso y detén allí el bloque en la mitad de distancia.
-Haz que la esfera pierda velocidad de forma exponencial al avanzar por el medio. Muestra su posición a intervalos regulares.
+Lanza dos discos a la misma velocidad en medios de distinta densidad. Haz que el inferior pierda velocidad más deprisa y deja marcas a intervalos iguales.
 Haz que dos esferas iguales se encuentren de frente e intercambien velocidades al tocarse, sin solaparse.
 Deja caer tres pelotas desde la misma altura con coeficientes de restitución de 0,25, 0,58 y 1. Escala la velocidad de cada rebote con su coeficiente.
 Haz chocar una masa de 3m con otra de m en reposo. En el choque elástico la primera conserva la mitad de su velocidad y la segunda sale a una vez y media la inicial.
@@ -137,7 +137,7 @@ Haz que la palabra SUBE ascienda como una unidad y se detenga con suavidad en la
 Acerca la V a la primera A de AVA. Mantén intacta la distancia del segundo par.
 Separa las líneas en torno a la central y vuelve a juntarlas sin alterar el tamaño de las letras.
 Baja el 2 de H2O hasta su posición de subíndice sin mover las letras vecinas.
-Recorre el eje de anchura de los glifos de estrecho a ancho y vuelve. Conserva la altura y el grosor de los trazos.
+Ensancha la palabra HECHO con el eje de anchura y vuelve al inicio. Conserva la altura y el grosor de los trazos.
 Varía la inclinación de los trazos manteniendo constantes la altura y el ancho de avance.
 Coloca las letras de ANIMACEDARIO sobre una onda móvil y gira cada una según la tangente local.
 Acerca la f y la i y fusiónalas en un único glifo con travesaño compartido.
@@ -147,7 +147,7 @@ Rellena la palabra de izquierda a derecha al ritmo de la pronunciación sin alte
 Desplaza verticalmente los nombres y los cargos a velocidad uniforme, conservando el espacio entre bloques.
 Alterna la visibilidad del cursor tras la última letra sin desplazar el texto.
 Recorre la circunferencia con un arco visible cuyo inicio y final avanzan a velocidades diferentes.
-Anima el desfase de los guiones sobre una circunferencia fija sin cambiar su longitud ni su separación.
+Desplaza los guiones por un rectángulo redondeado fijo. Conserva su longitud y separación incluso al cruzar el inicio del trazado.
 Aumenta y reduce el grosor de una línea ondulada manteniendo fijo el eje del trazo.
 Haz que el cuadrado siga la ruta ondulada conservando su orientación durante el recorrido.
 Mueve la flecha sobre la onda y orienta su punta con la tangente en cada posición.
@@ -175,7 +175,7 @@ Eleva la esfera sobre el suelo. Aleja y suaviza la sombra proyectada siguiendo u
 Emite partículas desde una base común con velocidades distintas y describe arcos bajo gravedad.
 Desplaza la boquilla horizontalmente. Cada partícula debe conservar el punto de origen que tenía al nacer.
 Aumenta el número de partículas emitidas por segundo manteniendo constantes la velocidad y la vida individual.
-Asigna una duración a cada partícula. Retírala al terminar su tiempo de vida con una breve pérdida de opacidad.
+Emite tres columnas de partículas a igual velocidad y ritmo. Limita la vida a un tercio, dos tercios y un ciclo respectivamente, con un fundido final.
 Ejecuta dos emisores independientes con la misma semilla y el mismo reloj. Reproduce los patrones en paralelo.
 Genera una muestra independiente para cada posición e instante, sin suavizar la señal entre valores consecutivos.
 Recorre un campo de ruido de gradientes interpolados suavemente para crear una onda orgánica continua.
@@ -183,18 +183,18 @@ Guía los puntos por un campo de vectores tangentes alrededor de un centro. Mues
 Anima una bandada combinando separación a corta distancia, alineación y atracción hacia los vecinos.
 Desplaza una onda sinusoidal a velocidad de fase constante y marca la oscilación de su punto central.
 Varía la distancia de crestas y valles al eje sin cambiar el número de ciclos.
-Modifica el número de ciclos del mismo tramo sin cambiar la altura de las crestas.
+Compara dos ondas de igual amplitud. Mientras la superior completa un ciclo, la inferior debe completar tres. Marca el punto central de ambas.
 Dibuja dos ondas de igual frecuencia y amplitud separadas por un cuarto de ciclo.
-Sustituye el primer plano por el segundo en un solo fotograma, sin fundido.
-Elimina un intervalo del vuelo y empalma ambos tramos con el mismo encuadre para que se perciba el salto.
+Corta de un plano general de una rueda en movimiento a un detalle de su giro en un solo fotograma, sin fundido.
+Suprime un tramo del recorrido de una rueda. Conserva el encuadre y haz que la rueda salte de posición en el corte.
 Introduce el sonido del segundo plano antes de cambiar la imagen. Señala ambos cortes en la línea de tiempo.
 Mantén el sonido del primer plano después del cambio de imagen y señala el desfase entre ambos cortes.
-Detén el vuelo en un fotograma intermedio mientras avanza el reloj y continúa desde la pose congelada.
+Congela la posición y el giro de la rueda mientras avanza el reloj y reanuda el recorrido desde ese punto.
 Condensa el recorrido del sol en muestras tomadas a intervalos regulares y conserva el encuadre.
-Ralentiza el tramo central del vuelo mostrando más detalle temporal y recupera la velocidad inicial al final.
+Reduce la velocidad de la rueda a una sexta parte en el tramo central, sin interrumpir el giro. Recupera la velocidad original al final.
 Sincroniza cuatro golpes regulares con cuatro acentos de escala y giro. Mantén el pulso estable.
 Modula el tamaño y los pétalos de la figura con la envolvente de amplitud del sonido.
 Dibuja la amplitud de la señal en el tiempo, con el silencio en el eje horizontal central.
 Representa las magnitudes de las bandas de frecuencia simultáneas con barras ordenadas de graves a agudos.
-Sincroniza la apertura y el redondeo de la boca con las vocales A, I y U.
+Sincroniza la apertura y el redondeo de la boca con las vocales A, I y U. Destaca la vocal que suena en cada momento.
 Reduce la música cuando entre la voz y recupera su nivel gradualmente al terminar la intervención.

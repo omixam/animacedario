@@ -18,6 +18,13 @@ async function test(){
    const canvas=document.createElement('canvas')
    const ctx=canvas.getContext('2d',{willReadFrequently:true})
    const staticScenes=[],unstable=[],jumps=[],blank=[]
+   const fonts=new Set()
+   const proto=CanvasRenderingContext2D.prototype
+   const fillText=proto.fillText
+   proto.fillText=function(...args){
+    fonts.add(this.font)
+    return fillText.apply(this,args)
+   }
    function frame(i,u){
     draw(canvas,i,u,1,140)
     return ctx.getImageData(0,0,140,80).data
@@ -41,9 +48,14 @@ async function test(){
     if(!change)staticScenes.push(data[i].slug)
     if(difference(start,frame(i,0))>.01)unstable.push(i)
    }
-   return {staticScenes,unstable,jumps,blank}
+   proto.fillText=fillText
+   const unexpectedFonts=[...fonts].filter(font=>!font.includes('OpenMono'))
+   const loaded=[...document.fonts].some(f=>f.family==='OpenMono'&&f.weight==='600'&&f.status==='loaded')
+   return {staticScenes,unstable,jumps,blank,unexpectedFonts,loaded}
   })
   console.log(result)
+  assert(result.loaded)
+  assert.deepEqual(result.unexpectedFonts,[])
   assert.deepEqual(result.staticScenes,[])
   assert.deepEqual(result.unstable,[])
   assert.deepEqual(result.blank,[])

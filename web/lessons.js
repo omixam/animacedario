@@ -19,64 +19,75 @@ function lesson(i,t,{ctx,w,c,bg,ink,rect,ball,line,points,label,clip,move,cursor
   colors.forEach((col,j)=>g.addColorStop(j/(colors.length-1),col))
   return g
  }
- const eye=(x,y)=>{ball(x,y,5,bg);ball(x+1.5,y,2.4,c)}
- const bird=(x,y,r=0,s=1)=>move(x,y,r,s,()=>{
-  ellipse(0,0,25,20)
-  poly([[17,-7],[36,-2],[18,3]])
-  eye(11,-6)
-  ellipse(-9,3,11,6,mid)
+ // Two rigid links and a pivot. The hinge angle makes each pose legible.
+ const hinge=(x,y,r,opening,scale=1)=>move(x,y,r,scale,()=>{
+  const joint=[0,-14]
+  for(const side of [-1,1]){
+   const end=path(...joint,37,PI/2+side*opening)
+   line([joint,end],side<0?mid:c,13)
+  }
+  ball(...joint,7);ball(...joint,2.7,bg)
  })
- const flight=u=>[62+222*u,140-88*4*u*(1-u)]
+ const leap=u=>[62+226*u,142-88*4*u*(1-u)]
+ const pose=(u,size=1)=>hinge(...leap(u),(u-.5)*1.5,.23+.98*sin(PI*u),size)
  switch(i){
  // Drawing, poses and cadence
  case 96:{
-  const f=ease(.1,.55)
+  const f=ease(.09,.62)
   many(5,j=>{
    const focus=j===2
-   fade(focus?1:1-.74*f,()=>bird(57+j*59,119-(focus?53*f:0),focus?-.3*f:0,focus?.72+.45*f:.72))
+   fade(focus?1:1-.77*f,()=>hinge(59+j*58,121-(focus?51*f:0),0,.46+(focus?.58*f:0),focus?.94+.56*f:.94))
   })
   break
  }
  case 97:
  case 98:{
-  // Exposure sheet. Plan the extremes first or draw strictly in time order.
-  const keys=[0,8,4,2,6,1,3,5,7]
-  const n=min(9,1+floor(10*t))
-  const order=i===97?keys:Array.from({length:9},(_,j)=>j)
-  order.slice(0,n).forEach((j,k)=>{
-   const [x,y]=flight(j/8)
-   fade(k===n-1?1:.22,()=>bird(x,y,(j-4)*.18,.64))
-   ball(x,176,4,k===n-1?c:mid)
+  // Same nine poses, two authoring orders. Play the finished motion last.
+  const order=i===97?[0,8,4,2,6,1,3,5,7]:[0,1,2,3,4,5,6,7,8]
+  const n=min(9,1+floor(13*t)),playback=t>=.71
+  const u=playback?clamp((t-.71)/.27):order[n-1]/8
+  for(const j of order.slice(0,n)){
+   if(j!==u*8)fade(playback?.1:.26,()=>pose(j/8,.66))
+  }
+  pose(u,.72)
+  many(9,j=>{
+   const x=62+226*j/8
+   rect(x-10,174,20,5,2,order.indexOf(j)<n?mid:soft)
   })
+  ball(62+226*u,176,5)
   break
  }
  case 99:{
-  const x=53+233*ease(.04,.96),y=101-7*abs(sin(2*a))
-  bird(x,y)
-  move(x-6,y+1,-.35+sin(a*4)*.8,1,()=>ellipse(-8,0,17,7,mid))
+  const u=ease(.04,.87),x=69+210*u
+  const angle=.58*sin(3*a)*sin(PI*t)
+  rule(142)
+  rect(x-24,98,48,44,10)
+  line([[x,103],path(x,103,43,-PI/2+angle)],c,4)
+  ball(...path(x,103,43,-PI/2+angle),8)
   break
  }
  case 100:{
+  const lift=sin(PI*clamp((t-.15)/.7))
+  const squash=sin(PI*clamp(t/.15))+sin(PI*clamp((t-.85)/.15))
+  rule(155)
   many(2,j=>{
-   const x=100+145*j,f=v*(j?1:.22)
-   move(x,151,0,1,()=>{ctx.scale(1-.24*f,1+.65*f);bird(0,-20,-.26*f)})
-   ellipse(x+8,124-20*f,5+7*f,5+7*f,paper)
-   ball(x+9,124-20*f,2.6)
-   if(j)fade(f,()=>many(3,k=>line([path(x,80,10,-2.1+k*.55),path(x,80,26,-2.1+k*.55)],c,3)))
+   const x=99+j*152,h=lift*(j?85:32),stretch=1+(j?.45:.06)*(lift-squash)
+   move(x,155-h,0,1,()=>ellipse(0,-21*stretch,21/stretch,21*stretch))
   })
   break
  }
  case 101:{
-  const route=u=>[67+216*u,133-79*sin(PI*u)]
-  dashed([67,133],[283,133])
-  for(const u of [0,.5,1])fade(.18,()=>bird(...route(u),u-.5,.82))
   const u=.5*(ease(.05,.4)+ease(.6,.95))
-  bird(...route(u),(u-.5)*1.5,.82)
+  dashed([62,142],[288,142])
+  line(points(52,leap),soft,1.5)
+  for(const key of [0,.5,1])fade(.18,()=>pose(key,1.05))
+  pose(u,1.05)
   break
  }
  case 102:{
-  const u=ease(.37,.63),x=62+216*u,s=sin(PI*u)
-  move(x,100,0,1,()=>{ctx.scale(1+2.7*s,1-.36*s);bird(0,0)})
+  const u=ease(.32,.68),x=64+222*u
+  const stretch=sin(PI*clamp((u-.24)/.52))
+  ellipse(x,100,24+69*stretch,24-10*stretch)
   break
  }
  case 103:
@@ -93,7 +104,7 @@ function lesson(i,t,{ctx,w,c,bg,ink,rect,ball,line,points,label,clip,move,cursor
  }
  case 105:{
   // Constant belt speed in stance. Swing leg returns over a bent knee.
-  const h=101-4*cos(2*a),hip=[175,h]
+  const h=101+4*cos(2*a),hip=[175,h]
   rule(161)
   ctx.save();clip(46,162,258,14);many(8,j=>rect(46+j*40-40*fract(t*2),166,13,2,1,mid));ctx.restore()
   for(const j of [1,0]){
@@ -104,13 +115,19 @@ function lesson(i,t,{ctx,w,c,bg,ink,rect,ball,line,points,label,clip,move,cursor
    line([hip,[175+dx/2+off*dy/L,h+dy/2-off*dx/L],foot,[x+9,foot[1]]],col,10)
    const arm=cos(tau*u)
    line([[178,h-36],[176-15*arm,h-14],[185-24*arm,h+5]],col,9)
-   if(j){line([hip,[179,h-36]],c,19);ball(181,h-57,14);eye(187,h-59)}
+   if(j){line([hip,[179,h-36]],c,19);ball(181,h-57,14)}
   }
   break
  }
  case 106:{
-  rule(147)
-  move(175,147,.04*b,1.65,()=>{ctx.scale(1,1+.06*v);bird(0,-20);if(t>.66&&t<.71)rect(5,-32,13,12,3)})
+  // A held contrapposto with feet planted and a small breath.
+  const shoulder=[173+2*b,79-5*v]
+  rule(164)
+  line([[151,158],[161,128],[177,111],[191,132],[205,158]],c,11)
+  line([shoulder,[200,94],[185,112]],mid,9)
+  line([[177,111],shoulder],c,20)
+  ball(shoulder[0]+3*b,shoulder[1]-27,15)
+  line([shoulder,[151,96+2*b],[165,110]],c,9)
   break
  }
  case 107:{
@@ -126,8 +143,9 @@ function lesson(i,t,{ctx,w,c,bg,ink,rect,ball,line,points,label,clip,move,cursor
    const angle=u*tau
    return path(x,y,r+1.7*sin(angle*7+n+k)+1.2*cos(angle*15+n*3),angle)
   }),c,4)
-  outline(175,100,65,0);outline(154,85,6,1);outline(196,85,6,3)
-  line(points(30,u=>[144+62*u,113+18*sin(PI*u)+sin(18*u+n)]),c,4)
+  outline(175,100,60,0)
+  outline(175,100,38,2)
+  outline(175,100,16,4)
   break
  }
  // Physics
@@ -148,10 +166,14 @@ function lesson(i,t,{ctx,w,c,bg,ink,rect,ball,line,points,label,clip,move,cursor
   break
  }
  case 111:{
-  const dist=u=>238*(1-exp(-4*u))
-  many(7,j=>line([[48,52+16*j],[302,52+16*j]],soft,1))
-  many(6,j=>{if(t>j/6)ball(56+dist(j/6),100,4,mid)})
-  ball(56+dist(t),100,21)
+  // Compare identical launches in air and a denser fluid.
+  many(2,j=>{
+   const y=68+76*j,k=j?3.7:.6
+   if(j)rect(36,111,278,65,10,soft)
+   const x=u=>61+300*(1-exp(-k*u))/k
+   many(7,n=>{if(n/7<t)ball(x(n/7),y,3,mid)})
+   ball(x(t),y,16)
+  })
   break
  }
  case 112:
@@ -177,10 +199,10 @@ function lesson(i,t,{ctx,w,c,bg,ink,rect,ball,line,points,label,clip,move,cursor
   break
  }
  case 115:{
-  const theta=.94*t*t
-  move(175,107,theta,1,()=>{
+  const theta=-.4+1.24*t*t
+  move(175,101,theta,1,()=>{
    rect(-99,-6,198,12,6);ball(0,0,14);ball(0,0,5,bg)
-   line([[85,-66],[85,-13]],c,3);poly([[77,-25],[93,-25],[85,-10]])
+   line([[85,-49],[85,-13]],c,3);poly([[77,-25],[93,-25],[85,-10]])
   })
   break
  }
@@ -218,6 +240,7 @@ function lesson(i,t,{ctx,w,c,bg,ink,rect,ball,line,points,label,clip,move,cursor
   const x=106+51*cos(a),y=-35+27*b
   const theta=Math.atan2(y,x)-Math.acos(Math.hypot(x,y)/174)
   const joint=path(89,139,87,theta),tip=[89+x,139+y]
+  line(points(72,u=>[195+51*cos(u*tau),104+27*sin(u*tau)]),mid,1,[3,4])
   ellipse(89,151,32,7,mid)
   line([[89,139],joint,tip],c,13)
   for(const pt of [[89,139],joint,tip]){ball(...pt,12);ball(...pt,5,bg)}
@@ -240,7 +263,11 @@ function lesson(i,t,{ctx,w,c,bg,ink,rect,ball,line,points,label,clip,move,cursor
   rect(86,19,178,162,12,paper);clip(88,22,174,156)
   const dy=63*ease(.02,.39)-21*ease(.4,.5)-42*ease(.76,.95)
   dashed([97,79],[253,79])
-  line(points(30,u=>path(175,46,10,a*3+u*4.6)),c,3)
+  if(t<.41){
+   const y=30+min(18,dy/3)
+   line([[175,y-11],[175,y+6]],c,3)
+   line([[169,y],[175,y+6],[181,y]],c,3)
+  }else line(points(30,u=>path(175,46,10,(t-.41)*tau*4+u*4.6)),c,3)
   rect(88,23+dy,174,170,0,paper)
   many(4,j=>{rect(101,35+dy+j*40,148,30,6,j||t<.77?soft:c)})
   if(t<.41)cursor(196,74+dy)
@@ -275,23 +302,31 @@ function lesson(i,t,{ctx,w,c,bg,ink,rect,ball,line,points,label,clip,move,cursor
   many(3,j=>{rect(59+81*j,75,70,50,9,soft);text(['Aa','Bb','Cc'][j],94+81*j,100,21)})
   const x=54+81*(ease(.22,.31)+ease(.55,.64)-2*ease(.91,1))
   ctx.beginPath();ctx.roundRect(x,70,80,60,14);ctx.lineWidth=3;ctx.strokeStyle=c;ctx.stroke()
-  text('Tab ↹',175,157,14)
+  text('Tab',175,157,14)
   break
  }
  case 128:{
   const on=t>.16&&t<.72
   rect(93,56,164,58,29,on?c:soft)
-  text(on?'✓ Guardado':'Guardar',175,85,19,on?bg:c)
+  text(on?'Guardado':'Guardar',on?185:175,85,19,on?bg:c)
+  if(on)line([[119,84],[124,89],[132,80]],bg,2.4)
   if(t<.25)cursor(210,109-10*ease(0,.16))
   if(t>.16)text(on?'Enviando…':'Error · Deshecho',175,142,15)
   break
  }
  case 129:{
-  const u=ease(.08,.47)-ease(.61,.96)
+  // Keep the destination visible while the inverted geometry settles.
+  const u=ease(.24,.79)
+  const target=j=>[112+(j%2)*68,37+floor(j/2)*68]
+  fade(ease(.01,.19)-ease(.77,.94),()=>many(4,j=>{
+   const [x,y]=target(j)
+   line([[x,y],[x+58,y],[x+58,y+58],[x,y+58],[x,y]],mid,1.5,[3,4])
+  }))
   many(4,j=>{
-   const x0=65+j*57,y0=75,x1=112+(j%2)*68,y1=38+floor(j/2)*68
-   const size=58-8*(1-u)
-   rect(x1+(x0-x1)*(1-u),y1+(y0-y1)*(1-u),size,size,9,[c,mid,ink,'#79756c'][j])
+   const [x1,y1]=target(j),x0=65+j*57,y0=75
+   const size=50+8*u,x=x1+(x0-x1)*(1-u),y=y1+(y0-y1)*(1-u)
+   rect(x,y,size,size,9,[c,mid,ink,'#79756c'][j])
+   text(j+1,x+size/2,y+size/2,18,bg)
   })
   break
  }
@@ -349,8 +384,8 @@ function lesson(i,t,{ctx,w,c,bg,ink,rect,ball,line,points,label,clip,move,cursor
   break
  }
  case 136:{
-  label('A',109,104,75);label('V',178-23*v,104,75);label('A',230-23*v,104,75)
-  const x=143-11*v
+  label('A',109,104,75);label('V',178-27*v,104,75);label('A',226-27*v,104,75)
+  const x=143-13.5*v
   line([[x,54],[x,146]],mid,1,[3,4])
   break
  }
@@ -360,20 +395,25 @@ function lesson(i,t,{ctx,w,c,bg,ink,rect,ball,line,points,label,clip,move,cursor
  }
  case 138:{
   rule(121)
-  label('H',127,101,64);label('2',168,102+20*v,35);label('O',213,101,64)
+  label('H',136,100,64);label('2',175,109+18*v,35);label('O',214,100,64)
   break
  }
- case 139:
+ case 139:{
+  // OpenMono has no wdth axis. Expand only the centres of these glyphs.
+  const glyphs=widthSample(),advance=36+19*v
+  for(let j=0;j<5;j++){
+   const x=175+(j-2.5)*advance,src=j*240
+   const slice=(left,width,offset,size)=>ctx.drawImage(glyphs,src+left,0,width,400,x+offset,50,size,100)
+   slice(0,108,0,16.3)
+   slice(108,24,16,advance-32)
+   slice(132,108,advance-16.3,16.3)
+  }
+  break
+ }
  case 140:{
-  // Parametric monoline glyphs. Width changes counters, keeping stems constant.
-  const width=i===139?30+38*v:50
-  move(175,100,0,1,()=>{
-   ctx.transform(1,0,i===140?-.39*v:0,1,0,0)
-   const x=-1.5*width-16
-   line([[x,-29],[x,29],[x+width,29]],c,9)
-   const left=-width/2
-   line(points(60,z=>[width/2*cos(tau*z),29*sin(tau*z)]),c,9)
-   line([[left+width+16,-29],[left+width+16,29],[left+2*width+16,29]],c,9)
+  move(175,102,0,1,()=>{
+   ctx.transform(1,0,-.39*v,1,0,0)
+   text('RITMO',0,0,64)
   })
   break
  }
@@ -403,11 +443,11 @@ function lesson(i,t,{ctx,w,c,bg,ink,rect,ball,line,points,label,clip,move,cursor
  }
  case 144:{
   many(4,j=>{
-   const x=94+54*j,u=clamp(t*3-.39*j),old='1959'[j],next='2000'[j]
+   const x=94+54*j,u=clamp(t*2.35-.39*j),old='1959'[j],next='2000'[j]
    rect(x-24,62,48,76,6)
    const half=(top,ch,k=1)=>{
     if(k<.001)return
-    move(x,100,0,1,()=>{ctx.scale(1,k);clip(-24,top?-38:0,48,38);rect(-24,-38,48,76,6,c);text(ch,0,0,59,bg)})
+    move(x,100,0,1,()=>{ctx.scale(1,k);clip(-24,top?-38:0,48,38);rect(-24,-38,48,76,6,c);text(ch,0,0,59,bg);fade((1-k)*.75,()=>rect(-24,-38,48,76,6,ink))})
    }
    half(true,next);half(false,old)
    half(u<.5,u<.5?old:next,abs(cos(PI*u)))
@@ -419,7 +459,11 @@ function lesson(i,t,{ctx,w,c,bg,ink,rect,ball,line,points,label,clip,move,cursor
   const word='ANIMACEDARIO'
   text(word,175,102,34,soft)
   const span=ctx.measureText(word).width
-  clip(175-span/2,68,span*t,66);text(word,175,102,34)
+  const beat=min(5,floor(6*t)),ends=[0,1,3,5,7,9,12]
+  const x=175-span/2,advance=span/word.length
+  const head=ends[beat]+(ends[beat+1]-ends[beat])*ease(beat/6,(beat+.8)/6)
+  line([[x+advance*ends[beat],130],[x+advance*ends[beat+1],130]],mid,2)
+  clip(x,68,advance*head,60);text(word,175,102,34)
   break
  }
  case 146:{
@@ -434,12 +478,24 @@ function lesson(i,t,{ctx,w,c,bg,ink,rect,ball,line,points,label,clip,move,cursor
   break
  }
  // Vector graphics
- case 148:
- case 149:{
+ case 148:{
   const arc=u=>path(175,100,64,tau*u-PI/2)
   ring(175,100,64,soft,3)
-  if(i===148)line(points(100,u=>arc(t+(.44+.19*b)*u)),c,10)
-  else many(16,j=>line(points(8,u=>arc((j+.48*u+4*t)/16)),c,5))
+  const end=t+.44+.19*b
+  line(points(100,u=>arc(t+(end-t)*u)),c,10)
+  for(const u of [t,end]){ball(...arc(u),8);ball(...arc(u),3,bg)}
+  break
+ }
+ case 149:{
+  // A non-circular track makes it clear that only the dash phase changes.
+  ctx.beginPath()
+  ctx.roundRect(75,48,200,104,26)
+  ctx.strokeStyle=soft;ctx.lineWidth=2;ctx.stroke()
+  const period=(2*(200+104-4*26)+tau*26)/22
+  ctx.lineWidth=5;ctx.strokeStyle=c;ctx.lineCap='round'
+  ctx.setLineDash([period*.46,period*.54])
+  ctx.lineDashOffset=-4*t*period
+  ctx.stroke()
   break
  }
  case 150:{
@@ -458,18 +514,18 @@ function lesson(i,t,{ctx,w,c,bg,ink,rect,ball,line,points,label,clip,move,cursor
  }
  case 153:
  case 154:{
-  const luma=i===153,x=85+180*v
+  const luma=i===153,x=100+150*v
   // Source matte above, same coverage applied to the striped layer below.
   const mask=luma?ramp(x-75,0,x+75,0,ink,paper,ink):c
-  ctx.save();clip(55,30,240,49)
-  if(luma)rect(55,30,240,49,0,mask)
-  else{many(24,j=>many(5,k=>rect(55+10*j,30+10*k,10,10,0,(j+k)%2?soft:paper)));ball(x,54,46)}
+  ctx.save();clip(55,19,240,72)
+  if(luma)rect(55,19,240,72,0,mask)
+  else{many(24,j=>many(8,k=>rect(55+10*j,19+10*k,10,10,0,(j+k)%2?soft:paper)));ball(x,55,35)}
   ctx.restore()
   many(35,j=>{
    const dx=56+j*7-x
    fade(luma?1-abs(dx)/75:1,()=>{
-    const h=luma?35:sqrt(max(0,46**2-dx**2))*.8
-    if(h)rect(x+dx,132-h,4,h*2,2)
+    const h=luma?35:sqrt(max(0,35**2-dx**2))
+    if(h)rect(x+dx,144-h,4,h*2,2)
    })
   })
   break
@@ -503,16 +559,18 @@ function lesson(i,t,{ctx,w,c,bg,ink,rect,ball,line,points,label,clip,move,cursor
   break
  }
  case 160:{
-  const d=1+57*v
-  rect(49,44,252,112,0,ramp(175-d,0,175+d,0,c,bg))
+  const d=1+67*v
+  const g=ramp(175-d,0,175+d,0,c,bg)
+  many(6,j=>rect(54,44+19*j,242,14,7,g))
+  dashed([175,26],[175,174])
   break
  }
  // Spatial studies
  case 161:case 162:case 163:case 164:case 165:
  case 167:case 168:case 169:case 170:{
   const ortho=i===164,scene=i>=167,projection=i===163||ortho
-  const yaw=i===165?1.57*ease(0,.35):i===170?a:i===169?.65*v:projection?0:.62
-  const pitch=i===165?.4+1.57*ease(.34,.68):i===169?.18+.62*v:scene?.2:projection?.22:.38
+  const yaw=i===165?.38+1.38*ease(0,.35):i===170?a:i===169?.65*v:projection?0:.62
+  const pitch=i===165?.25+1.22*ease(.34,.68):i===169?.18+.62*v:scene?.2:projection?.22:.38
   const roll=i===167?.57*b:i===165?1.57*ease(.67,1):0
   const project=([x,y,z])=>{
    const X=x*cos(yaw)+z*sin(yaw),Z=z*cos(yaw)-x*sin(yaw)
@@ -520,6 +578,13 @@ function lesson(i,t,{ctx,w,c,bg,ink,rect,ball,line,points,label,clip,move,cursor
    const depth=y*sin(pitch)+Z*cos(pitch)
    const scale=(scene?.83:1)*(ortho?1:440/(440+depth))
    return [175+(X*cos(roll)-Y*sin(roll))*scale,(projection?85:100)+(Y*cos(roll)+X*sin(roll))*scale,depth]
+  }
+  if(i===165){
+   const step=min(2,floor(t*3))
+   ;['Y','X','Z'].forEach((axis,j)=>{
+    if(step===j)ball(145+30*j,180,11)
+    text(axis,145+30*j,180,13,step===j?bg:mid)
+   })
   }
   const faces=[]
   function box(x,y,z,rx,ry,rz,bevel=0){
@@ -547,7 +612,10 @@ function lesson(i,t,{ctx,w,c,bg,ink,rect,ball,line,points,label,clip,move,cursor
    box(-98,25,25,21,24,21);box(92,15,3,17,34,17)
   }else if(projection){
    for(const x of [-64,64])box(x,0,x<0?101*b:-101*b,25,25,25)
-   many(2,j=>{const x=j?239:111;text(j?'B':'A',x,170,13);rect(x-34,183,68,2,1,mid);ball(x+(j?-1:1)*32*b,184,4)})
+   many(2,j=>{const x=j?240:110
+    const z=(j?-1:1)*b
+    text(z>.09?'Lejos':z<-.09?'Cerca':'Centro',x,163,13)
+    rect(x-33,181,66,2,1,mid);ball(x+32*z,182,4)})
   }else box(0,0,0,44,44,i===161?1+50*v:39,i===162?16*v:0)
   faces.sort((l,r)=>r.z-l.z).forEach(({pts,col})=>{poly(pts,col);line([...pts,pts[0]],col,.7)})
   break
@@ -584,15 +652,28 @@ function lesson(i,t,{ctx,w,c,bg,ink,rect,ball,line,points,label,clip,move,cursor
   break
  }
  // Generative motion
- case 174:case 175:case 176:case 177:case 178:{
+ case 177:{
+  // Equal speed, three lifetimes. Distance encodes the time alive.
+  many(3,j=>{
+   const x=98+77*j,life=(j+1)/3
+   rect(x-20,154,40,6,3)
+   text(['1/3','2/3','3/3'][j],x,177,14)
+   for(let n=0;n<6;n++){
+    const age=fract(t+n/6)
+    if(age<life)fade(min(1,(life-age)*12),()=>ball(x,144-118*age,6))
+   }
+  })
+  break
+ }
+ case 174:case 175:case 176:case 178:{
   const twins=i===178,rate=i===176
   const origin=u=>i===175?175+87*sin(u*tau):175
   many(twins?2:1,copy=>{
    move(twins?85+175*copy:175,twins?137:160,0,twins?.65:1,()=>{
-    if(twins)text('42',0,32,18)
+    if(twins)text('Semilla 42',0,39,19)
     many(90,j=>{
      const time=rate?sqrt(j/90):j/90
-     const life=i===177?.14+.36*rand(j):.57
+     const life=.57
      const age=rate?t-time:fract(t-time)
      if(age<0||age>life)return
      const f=age/life,dx=(rand(j+42)-.5)*(i===175?60:230)
@@ -627,16 +708,18 @@ function lesson(i,t,{ctx,w,c,bg,ink,rect,ball,line,points,label,clip,move,cursor
   break
  }
  case 182:{
-  const birds=flockAt(t)
-  for(const [x,y,angle] of birds)move(x,y,angle,1,()=>poly([[8,0],[-6,-4],[-3,0],[-6,4]]))
+  const agents=flockAt(t)
+  for(const [x,y,angle] of agents)move(x,y,angle,1,()=>poly([[8,0],[-6,-4],[-3,0],[-6,4]]))
   break
  }
  case 183:case 184:case 185:case 186:{
-  const phase=i===186,amp=i===184?12+54*v:phase?24:42,cycles=i===185?1+4*v:2
-  many(phase?2:1,j=>{
-   const y=phase?62+77*j:100
+  const dual=i>=185,amp=i===184?12+54*v:dual?24:42
+  many(dual?2:1,j=>{
+   const y=dual?62+77*j:100
    rule(y)
-   const wave=u=>[45+260*u,y+amp*sin(tau*cycles*u-a+j*PI/2)]
+   const cycles=i===185?1+2*j:2
+   const angle=i===185?a*cycles:a-j*PI/2
+   const wave=u=>[45+260*u,y+amp*sin(tau*cycles*u-angle)]
    line(points(180,wave),j?mid:c,3);ball(...wave(.5),6)
    if(i===184)for(const d of [-1,1])dashed([45,y+amp*d],[305,y+amp*d])
   })
@@ -648,30 +731,46 @@ function lesson(i,t,{ctx,w,c,bg,ink,rect,ball,line,points,label,clip,move,cursor
   const u=i===188?.6*t+(t>=.5?.4:0):i===191?t<.34?t:t<.72?.34:t-.38:
    i===192?floor(18*t)/18:i===193?t<.2?2*t:t<.8?.4+(t-.2)/3:.6+2*(t-.8):t
   ctx.save()
-  const y=cut?13:29
-  clip(53,y,244,136)
-  rect(53,y,244,136,0,second?c:soft)
+  const y=cut?12:22
+  clip(53,y,244,132)
+  rect(53,y,244,132,0,second?c:soft)
   if(i===192){
-   ball(76+198*u,146-90*sin(PI*u),18,paper)
+   ball(76+198*u,143-90*sin(PI*u),18,paper)
    poly([[53,137],[95,96],[146,141],[215,104],[297,146],[297,165],[53,165]],mid)
    poly([[53,157],[118,122],[174,149],[260,125],[297,148],[297,165],[53,165]])
   }else if(second){
-   many(4,j=>move(175,y+68,a*.24+j*PI/2,1,()=>ellipse(42,0,41,12,bg)))
-   ball(175,y+68,15,mid)
+   // Cut from a wide shot to a moving close-up of the same wheel.
+   move(175,y+66,174*u/24,1,()=>{
+    ball(0,0,53,paper)
+    line([[0,0],[0,-43]],c,6)
+    ball(0,0,9)
+   })
   }else{
-   ball(98,y+39,19,paper)
-   bird(78+186*u,y+81+17*cos(tau*u),-.2,.88)
+   const x=88+174*u
+   line([[53,y+99],[297,y+99]],mid,2)
+   many(9,j=>rect(67+27*j,y+105,2,6,1,mid))
+   move(x,y+74,174*u/24,1,()=>{
+    ball(0,0,24)
+    line([[0,0],[0,-18]],paper,3)
+    ball(0,0,4,paper)
+   })
   }
   ctx.restore()
   if(cut){
    const split=i===189?.32:.68
-   many(61,j=>{const h=j/61<split?5+4*sin(j*.7):12*abs(cos(j*1.1));rect(54+4*j,174-h,2,2*h,1,j/61<split?mid:c)})
-   text(second?'B':'A',71,31,14,second?paper:c)
-   line([[175,148],[175,190]],mid,1,[3,3])
-   rect(52+244*t,153,3,41,1)
-  }else if(i===191||i===193){
-   rect(53,176,244,2,1,soft);ball(53+244*t,177,4)
-   rect(53,186,244,2,1,soft);ball(53+244*u,187,4,mid)
+   ;[.5,split].forEach((ratio,j)=>{
+    const y=149+j*21,x=90+194*ratio
+    text(j?'Audio':'Vídeo',65,y+8,11)
+    rect(90,y,x-90,17,2,soft);rect(x,y,284-x,17,2,c)
+    text('A',100,y+8,11);text('B',274,y+8,11,bg)
+   })
+   const x=90+194*t
+   rect(x-2,145,5,46,2,paper);rect(x-1,145,2,46,1,ink)
+  }else if(i===191||i===193||i===188){
+   text('Tiempo',78,177,12)
+   rect(110,176,178,2,1,mid);ball(110+178*t,177,4)
+   if(i===191&&t>=.34&&t<.72)many(2,j=>rect(69+j*8,40,5,19,1))
+   if(i===193)text(t<.2||t>=.8?'1×':'1/6×',87,46,15)
   }
   break
  }
@@ -699,11 +798,16 @@ function lesson(i,t,{ctx,w,c,bg,ink,rect,ball,line,points,label,clip,move,cursor
   break
  }
  case 198:{
+  // One mouth at a constant scale, with a timed vowel strip.
   const j=min(2,floor(t*3)),f=signalLevel(i,t)
-  ellipse(175,91,58,66,c)
-  for(const x of [154,196])ball(x,77,5,bg)
-  ellipse(175,117,18+(j===0?-2:j===1?4:-10)*f,2+[14,3,10][j]*f,bg)
-  text(['A','I','U'][j],175,177,18)
+  const rx=38+[1,21,-16][j]*f,ry=2+[32,6,25][j]*f
+  ellipse(175,81,rx,ry,c)
+  if(ry>5)ellipse(175,81+ry*.55,rx*.59,ry*.19,mid)
+  many(3,k=>{
+   rect(85+61*k,145,58,32,6,k===j?c:soft)
+   text('AIU'[k],114+61*k,161,18,k===j?bg:c)
+  })
+  rect(85,182,180*t,2,1,mid)
   break
  }
  case 199:{
@@ -722,22 +826,24 @@ function lesson(i,t,{ctx,w,c,bg,ink,rect,ball,line,points,label,clip,move,cursor
 // Integrate separation, alignment and cohesion once at fixed time steps.
 let flockFrames
 function flockAt(t){
- const {floor,sin}=Math
+ const {sin,cos}=Math
  if(!flockFrames){
-  let states=Array.from({length:22},(_,j)=>[21+j%5*21,46+floor(j/5)*24,1.3,.7*sin(j)])
+  let states=Array.from({length:22},(_,j)=>[71+10*Math.sqrt(j)*cos(j*2.4),93+12*Math.sqrt(j)*sin(j*2.4),1.25+.57*cos(5*j),.9*sin(j)])
   flockFrames=[]
   for(let n=0;n<=150;n++){
    flockFrames.push(states.map(([x,y,u,v])=>[x,y,Math.atan2(v,u)]))
-   states=states.map(([x,y,u,v])=>{
+   states=states.map(([x,y,u,v],j)=>{
     let dx=0,dy=0
     for(const [X,Y,U,V] of states){
      const d=Math.hypot(X-x,Y-y)
      if(d>0&&d<52){
-      const k=.00056-Math.max(0,19-d)*.004
+      const k=.00025-Math.max(0,15-d)*.003
       dx+=(X-x)*k+.024*(U-u);dy+=(Y-y)*k+.024*(V-v)
      }
     }
-    const vx=u+dx+.07*(1.37-u),vy=v+dy+.005*(100+37*sin(.06*n)-y)-.07*v
+    const vx=u+dx+.055*(1.29+.42*cos(.065*n+j)-u)
+    const target=100+45*sin(.057*n+.014*(x-70)) + 19*sin(j+.031*n)
+    const vy=v+dy+.003*(target-y)-.068*v
     return [x+vx,y+vy,vx,vy]
    })
   }
@@ -754,4 +860,19 @@ function signalLevel(i,t){
  if(i===195)return .1+.9*Math.sin(f*3)**2*(.68+.32*Math.cos(f*8))
  if(i===198)return Math.min(1,Math.sin(3*f)**2*2)
  return smooth(clamp((t-.24)*16))*(1-smooth(clamp((t-.68)*7)))
+}
+
+// Cache a high-resolution upright sample. Each 240px cell is one advance.
+let widthCanvas
+function widthSample(){
+ if(!widthCanvas){
+  widthCanvas=document.createElement('canvas')
+  widthCanvas.width=1200
+  widthCanvas.height=400
+  const ctx=widthCanvas.getContext('2d')
+  ctx.font='600 400px OpenMono, monospace'
+  ctx.fillStyle='#393731'
+  ctx.fillText('HECHO',0,338)
+ }
+ return widthCanvas
 }
