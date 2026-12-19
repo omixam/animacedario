@@ -123,8 +123,16 @@ function updateCommand() {
   const global = globalScope.checked
   const shared = agent !== 'claude-code'
   const path = (global ? '~/' : '') + (shared ? '.agents' : '.claude') + '/skills/'
-  command.textContent = 'npx --yes skills add omixam/animacedario --skill animacedario --agent ' +
-    agent + (global ? ' --global' : '') + ' --yes'
+  // Keep flags intact on screen and plain spaces in the clipboard.
+  const parts = ['npx', '--yes', 'skills', 'add', 'omixam/animacedario',
+    '--skill', 'animacedario', '--agent', agent]
+  if (global) parts.push('--global')
+  parts.push('--yes')
+  command.replaceChildren(...parts.flatMap((part, index) => {
+    const token = document.createElement('span')
+    token.textContent = part
+    return index ? [' ', token] : [token]
+  }))
   document.querySelector('#destination').textContent =
     (global ? 'Ejecuta el comando desde cualquier carpeta. ' : 'Ejecútalo desde la raíz del proyecto. ') +
     (shared ? 'Codex y Cursor comparten ' : 'Claude Code usa ') + path

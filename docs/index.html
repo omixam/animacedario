@@ -291,6 +291,49 @@ dialog[open].closing,dialog[open].closing::backdrop{
 dialog[open].closing{
  transform:translateY(var(--lift)) scale(var(--rest-scale));pointer-events:none;
 }
+@media (pointer:coarse){
+ #q,#prompt{font-size:16px}
+ #q::placeholder{font-size:13px}
+ .tools button,.playback button{position:relative}
+ .close,.save,.tools button,.playback button{touch-action:manipulation}
+ :is(.close,.save,.tools button,.playback button)::before{
+  content:"";position:absolute;inset:-5px;
+ }
+ dialog{overflow:hidden}
+ .detail{max-height:calc(100dvh - 86px);overflow:auto;overscroll-behavior:contain}
+ .close-strip{height:54px;background:#f4f2ee}
+ dialog .close{top:9px;right:10px;background:var(--paper)}
+ .side{padding-top:0}
+}
+
+/* Use the same stroke for clearing a search, closing a card and replaying. */
+#q{min-width:0}
+#clear-search{
+ flex:none;width:40px;height:40px;margin:-10px -9px -10px -8px;
+ border-radius:50%;color:var(--muted);
+}
+#clear-search:focus-visible{outline-offset:-6px}
+@media (hover:hover) and (pointer:fine){
+ #clear-search:hover{color:var(--ink)}
+}
+/* Native disclosure controls, consistent caret in WebKit and Gecko. */
+summary{list-style:none;padding-inline-start:20px;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::before{
+ content:"";position:absolute;left:2px;top:.47em;width:7px;height:7px;
+ border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);
+ transition:transform var(--feedback) var(--ease-out);
+}
+details[open]>summary::before{transform:rotate(45deg)}
+@media(prefers-reduced-motion:reduce){summary::before{transition:none}}
+@media (pointer:coarse){
+ .tools{gap:10px}
+ .playback button{min-width:34px;min-height:34px}
+ #more,#sound,#link{min-height:38px;line-height:38px}
+ #more::before{top:calc(50% - 5px)}
+ .side input[type=range]{min-height:30px}
+ .chip{min-height:38px}
+}
 
 a{color:inherit;text-underline-offset:4px}
 .brand,.sections,.site-footer,.downloads,.command,.example-top{display:flex;align-items:center;gap:12px}
@@ -329,14 +372,15 @@ a{color:inherit;text-underline-offset:4px}
 .agent-options{display:flex;flex-wrap:wrap;gap:7px;min-width:0;border:0;padding:0;margin:0}
 .agent-options legend,.agent-options input{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
 .agent-options label,.scope{display:flex;align-items:center;font-size:14px;font-weight:400;cursor:pointer;margin:0}
-.agent-options label{padding:8px 15px;border:1px solid var(--edge);border-radius:24px}
+.agent-options label{white-space:nowrap;padding:8px 15px;border:1px solid var(--edge);border-radius:24px}
 .agent-options label:has(:checked){background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.agent-options label:focus-within{outline:2px solid var(--muted);outline-offset:3px}
+.agent-options label:has(:focus-visible){outline:2px solid var(--muted);outline-offset:3px}
 .scope{gap:9px;margin:17px 0}
 .scope input{margin:0;width:16px;height:16px;cursor:pointer}
-.command code{min-width:0;user-select:all}
+.command code{min-width:0;user-select:all;-webkit-user-select:all}
+.command code span{white-space:nowrap}
 .command{padding:14px;background:var(--surface);border-radius:10px;font-size:14px;justify-content:space-between}
-.command button{font-size:13px;background:var(--ink);color:var(--paper);border-radius:7px;padding:9px 12px}
+.command button{flex:none;white-space:nowrap;min-inline-size:calc(10ch + 24px);font-size:13px;background:var(--ink);color:var(--paper);border-radius:7px;padding:9px 12px}
 #skill .hint{font-size:14px;color:var(--muted);margin:14px 0 0}
 .paths{margin:0}
 .paths div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--edge);padding:10px 0;font-size:14px}
@@ -362,7 +406,7 @@ a{color:inherit;text-underline-offset:4px}
  .example{padding:16px}
  .agent-options label{padding:7px 10px;font-size:13px}
  .scope{font-size:13px}
- .command{flex-wrap:wrap}
+ .command{flex-direction:column;align-items:stretch}
  .paths div{flex-wrap:wrap}
 }
 
@@ -407,6 +451,20 @@ header{view-transition-name:masthead}
 @media(max-width:640px){.brand{min-height:40px}}
 @media(max-width:460px){.brand{min-height:34px}}
 #example-link{width:fit-content;max-width:100%}
+@media (pointer:coarse){
+ /* Extend the touch target without changing the underline geometry. */
+ .sections a::before{content:"";position:absolute;inset:-13px -7px}
+}
+@media (max-width:350px){
+ .modes{display:grid;grid-template-columns:repeat(2,1fr);width:100%;gap:6px}
+ .downloads a{width:100%;justify-content:center}
+}
+@media (pointer:coarse){
+ .command button,.downloads a{min-height:44px}
+ .modes button,#toggle,.agent-options label{min-height:38px}
+ .scope{min-height:40px;margin:6px 0}
+ .example-top,.modes{gap:6px}
+}
 </style>
 <header><nav aria-label="Principal">
     <a class="brand" href="./"><svg width="36" height="36" viewBox="0 0 36 36" id="logo" aria-hidden="true"></svg>Animacedario</a>
@@ -417,7 +475,7 @@ header{view-transition-name:masthead}
     </div>
 <div class="tools push"><button id="pause"></button><button id="favs" title="Favoritos" aria-label="Favoritos"></button></div>
     </nav></header>
-<main><div class="title"><h1>Diccionario visual</h1><span id="count" aria-live="polite"></span><div id="searchbox" class="push"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L21 21"/></svg><input id="q" type="search" aria-label="Buscar en el diccionario" placeholder="Busca un término o una expresión"></div></div>
+<main><div class="title"><h1>Diccionario visual</h1><span id="count" aria-live="polite"></span><div id="searchbox" class="push"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L21 21"/></svg><input id="q" type="text" role="searchbox" inputmode="search" enterkeyhint="search" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Buscar en el diccionario" placeholder="Busca un término o expresión"><button id="clear-search" type="button" aria-label="Borrar búsqueda" hidden></button></div></div>
 <div class="row" id="filters"></div>
 <div class="grid" id="grid"></div><div id="empty" hidden><p></p><button id="reset">Ver los 200 términos</button></div></main><footer class="site-footer">
       <a href="https://github.com/omixam">Animacedario por Máximo Gavete</a>
@@ -425,8 +483,8 @@ header{view-transition-name:masthead}
       <a href="./animacedario.zip" download>Skill ZIP ↓</a>
       <a href="https://github.com/omixam/animacedario/issues">Sugerir un término ↗</a>
     </footer>
-<dialog id="modal"><button class="close" aria-label="Cerrar">✕</button><div class="detail"><div class="side"><canvas class="art" id="demo"></canvas>
-<div class="playback"><button id="play"></button><input id="seek" type="range" min="0" max="1000" aria-label="Posición de la animación"><button id="again" aria-label="Repetir">↺</button></div>
+<dialog id="modal"><div class="close-strip"><button class="close" aria-label="Cerrar"></button></div><div class="detail"><div class="side"><canvas class="art" id="demo"></canvas>
+<div class="playback"><button id="play"></button><input id="seek" type="range" min="0" max="1000" aria-label="Posición de la animación"><button id="again" aria-label="Repetir"></button></div>
 <button id="sound" hidden aria-pressed="false">Activar sonido</button>
 <label for="duration">Duración <output id="ms"></output></label><input id="duration" type="range" min="300" max="4000" step="50">
 <div id="extra"><label for="amount"><span id="param"></span><output id="value"></output></label><input id="amount" type="range"></div>
@@ -1570,8 +1628,11 @@ if (Element.prototype.animate && !(CSS.supports('interpolate-size:allow-keywords
 }
 
 const $=s=>document.querySelector(s),grid=$('#grid'),modal=$('#modal'),q=$('#q'),demo=$('#demo'),seek=$('#seek'),duration=$('#duration'),amount=$('#amount'),speed=$('#speed')
-const icon=path=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="'+path+'"/></svg>'
+const icon=path=>'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="'+path+'"/></svg>'
 const heart=icon('M12 21 3.5 12 A5.6 5.6 0 0 1 12 4.7 A5.6 5.6 0 0 1 20.5 12Z'),pause=icon('M8 5V19M16 5V19'),play=icon('M6 4L20 12 6 20Z')
+const clearSearch=$('#clear-search')
+clearSearch.innerHTML=$('.close').innerHTML=icon('M5 5L19 19M19 5L5 19')
+$('#again').innerHTML=icon('M4 5V11H10M4 11A8 8 0 1 1 5 16')
 let saved=new Set()
 try{saved=new Set(JSON.parse(localStorage.vaSaved||'[]'))}catch{}
 let paused=matchMedia('(prefers-reduced-motion: reduce)').matches,only=false,category=0,current=0,running=false,elapsed=0,last=0,clock=0
@@ -1597,11 +1658,16 @@ for(const i of order){
  const d=data[i],el=document.createElement('article'),on=saved.has(d.slug)
  el.innerHTML='<button class="card"><canvas class="art" aria-hidden="true"></canvas><strong>'+d.en+'</strong><small>'+d.es[0].toUpperCase()+d.es.slice(1)+'</small></button><button aria-pressed="'+on+'" aria-label="Favorito · '+d.en+'" class="save '+(on?'saved':'')+'">'+heart+'</button>'
  grid.append(el);const canvas=el.querySelector('canvas');canvas.i=i;observer.observe(canvas)
- el.firstChild.onclick=()=>{location.hash=d.slug}
+ el.firstChild.onclick=()=>{
+  // Distinguish cards opened here from a link received directly.
+  history.pushState({card:d.slug},'', '#'+d.slug)
+  openHash()
+ }
  cards.set(i,el)
  el.lastChild.onclick=()=>{saved.has(d.slug)?saved.delete(d.slug):saved.add(d.slug);try{localStorage.vaSaved=JSON.stringify([...saved])}catch{}render()}
 }
 function render(){
+ clearSearch.hidden=!q.value
  $('#filters').querySelectorAll('button').forEach((el,j)=>{
   el.classList.toggle('on',category===j)
   el.setAttribute('aria-pressed',category===j)
@@ -1630,6 +1696,18 @@ $('#pause').onclick=()=>{paused=!paused;controls()}
 $('#favs').onclick=()=>{only=!only;render()}
 $('#reset').onclick=()=>{only=false;category=0;q.value='';render()}
 q.oninput=render
+clearSearch.onclick=()=>{
+ q.value=''
+ render()
+ q.focus({preventScroll:true})
+}
+q.onkeydown=event=>{
+ if(event.key==='Escape'&&q.value&&!event.isComposing){
+  event.preventDefault()
+  clearSearch.click()
+ }
+}
+window.addEventListener('pageshow',render)
 const settings={0:'Desfase entre inicios',16:'Sobrepaso',19:'Rigidez relativa',20:'Amortiguación relativa',21:'Masa relativa',11:'Exponente de la curva'}
 function refresh(){
  $('#ms').textContent=duration.value+' ms'
@@ -1662,12 +1740,15 @@ function openHash(){
  $('#expressions').ontoggle=()=>{$('#more').textContent=$('#expressions').open?'Ver menos expresiones':'Ver 7 expresiones más'}
  duration.value=defaultDuration(i);speed.value=1;$('#rate').textContent='1×';amount.min=25;amount.max=180;amount.step=5;amount.value=100
  $('#extra').hidden=!settings[i];$('#param').textContent=settings[i]||''
- elapsed=paused ? .4*duration.value : 0;running=!paused;controls();refresh();modal.showModal();modal.scrollTop=0
+ elapsed=paused ? .4*duration.value : 0;running=!paused;controls();refresh();modal.showModal();modal.scrollTop=0;$('.detail').scrollTop=0
 }
 window.onhashchange=openHash
 modal.onclose=()=>{
  toggleSound(false)
- if(location.hash==='#'+data[current].slug)history.replaceState(null,'',location.href.split('#')[0])
+ const slug=data[current].slug
+ if(location.hash!=='#'+slug||modal.open)return
+ if(history.state?.card===slug)history.back()
+ else history.replaceState(null,'',location.href.split('#')[0])
 }
 // Without top-layer retention a native close can remove the dialog mid-fade.
 const holdClose = !CSS.supports('overlay:auto') && !!modal.getAnimations
@@ -1698,6 +1779,20 @@ async function copy(el,s){
 }
 $('#copy').onclick=ev=>copy(ev.currentTarget,$('#prompt').value)
 $('#link').onclick=ev=>copy(ev.currentTarget,location.href)
+// Paint the first viewport before the browser captures a page transition.
+function primeGallery(){
+ for(const card of cards.values()){
+  if(card.hidden)continue
+  const canvas=card.querySelector('canvas')
+  const bounds=canvas.getBoundingClientRect()
+  if(bounds.top>innerHeight)break
+  if(bounds.bottom>0){
+   visible.add(canvas)
+   const length=defaultDuration(canvas.i,true)
+   preview(canvas,canvas.i,paused?length*.4:(800+canvas.i*137)%length,length)
+  }
+ }
+}
 function tick(now){
  requestAnimationFrame(tick)
  const dt=Math.min(64,now-last);last=now
@@ -1788,5 +1883,6 @@ document.addEventListener('visibilitychange',()=>{
 })
 
 controls();render();openHash()
+primeGallery()
 document.fonts.load('600 16px OpenMono').finally(()=>requestAnimationFrame(tick))
 </script></html>

@@ -291,6 +291,49 @@ dialog[open].closing,dialog[open].closing::backdrop{
 dialog[open].closing{
  transform:translateY(var(--lift)) scale(var(--rest-scale));pointer-events:none;
 }
+@media (pointer:coarse){
+ #q,#prompt{font-size:16px}
+ #q::placeholder{font-size:13px}
+ .tools button,.playback button{position:relative}
+ .close,.save,.tools button,.playback button{touch-action:manipulation}
+ :is(.close,.save,.tools button,.playback button)::before{
+  content:"";position:absolute;inset:-5px;
+ }
+ dialog{overflow:hidden}
+ .detail{max-height:calc(100dvh - 86px);overflow:auto;overscroll-behavior:contain}
+ .close-strip{height:54px;background:#f4f2ee}
+ dialog .close{top:9px;right:10px;background:var(--paper)}
+ .side{padding-top:0}
+}
+
+/* Use the same stroke for clearing a search, closing a card and replaying. */
+#q{min-width:0}
+#clear-search{
+ flex:none;width:40px;height:40px;margin:-10px -9px -10px -8px;
+ border-radius:50%;color:var(--muted);
+}
+#clear-search:focus-visible{outline-offset:-6px}
+@media (hover:hover) and (pointer:fine){
+ #clear-search:hover{color:var(--ink)}
+}
+/* Native disclosure controls, consistent caret in WebKit and Gecko. */
+summary{list-style:none;padding-inline-start:20px;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::before{
+ content:"";position:absolute;left:2px;top:.47em;width:7px;height:7px;
+ border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);
+ transition:transform var(--feedback) var(--ease-out);
+}
+details[open]>summary::before{transform:rotate(45deg)}
+@media(prefers-reduced-motion:reduce){summary::before{transition:none}}
+@media (pointer:coarse){
+ .tools{gap:10px}
+ .playback button{min-width:34px;min-height:34px}
+ #more,#sound,#link{min-height:38px;line-height:38px}
+ #more::before{top:calc(50% - 5px)}
+ .side input[type=range]{min-height:30px}
+ .chip{min-height:38px}
+}
 
 a{color:inherit;text-underline-offset:4px}
 .brand,.sections,.site-footer,.downloads,.command,.example-top{display:flex;align-items:center;gap:12px}
@@ -329,14 +372,15 @@ a{color:inherit;text-underline-offset:4px}
 .agent-options{display:flex;flex-wrap:wrap;gap:7px;min-width:0;border:0;padding:0;margin:0}
 .agent-options legend,.agent-options input{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
 .agent-options label,.scope{display:flex;align-items:center;font-size:14px;font-weight:400;cursor:pointer;margin:0}
-.agent-options label{padding:8px 15px;border:1px solid var(--edge);border-radius:24px}
+.agent-options label{white-space:nowrap;padding:8px 15px;border:1px solid var(--edge);border-radius:24px}
 .agent-options label:has(:checked){background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.agent-options label:focus-within{outline:2px solid var(--muted);outline-offset:3px}
+.agent-options label:has(:focus-visible){outline:2px solid var(--muted);outline-offset:3px}
 .scope{gap:9px;margin:17px 0}
 .scope input{margin:0;width:16px;height:16px;cursor:pointer}
-.command code{min-width:0;user-select:all}
+.command code{min-width:0;user-select:all;-webkit-user-select:all}
+.command code span{white-space:nowrap}
 .command{padding:14px;background:var(--surface);border-radius:10px;font-size:14px;justify-content:space-between}
-.command button{font-size:13px;background:var(--ink);color:var(--paper);border-radius:7px;padding:9px 12px}
+.command button{flex:none;white-space:nowrap;min-inline-size:calc(10ch + 24px);font-size:13px;background:var(--ink);color:var(--paper);border-radius:7px;padding:9px 12px}
 #skill .hint{font-size:14px;color:var(--muted);margin:14px 0 0}
 .paths{margin:0}
 .paths div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--edge);padding:10px 0;font-size:14px}
@@ -362,7 +406,7 @@ a{color:inherit;text-underline-offset:4px}
  .example{padding:16px}
  .agent-options label{padding:7px 10px;font-size:13px}
  .scope{font-size:13px}
- .command{flex-wrap:wrap}
+ .command{flex-direction:column;align-items:stretch}
  .paths div{flex-wrap:wrap}
 }
 
@@ -407,6 +451,20 @@ header{view-transition-name:masthead}
 @media(max-width:640px){.brand{min-height:40px}}
 @media(max-width:460px){.brand{min-height:34px}}
 #example-link{width:fit-content;max-width:100%}
+@media (pointer:coarse){
+ /* Extend the touch target without changing the underline geometry. */
+ .sections a::before{content:"";position:absolute;inset:-13px -7px}
+}
+@media (max-width:350px){
+ .modes{display:grid;grid-template-columns:repeat(2,1fr);width:100%;gap:6px}
+ .downloads a{width:100%;justify-content:center}
+}
+@media (pointer:coarse){
+ .command button,.downloads a{min-height:44px}
+ .modes button,#toggle,.agent-options label{min-height:38px}
+ .scope{min-height:40px;margin:6px 0}
+ .example-top,.modes{gap:6px}
+}
 </style>
 <header><nav aria-label="Principal">
     <a class="brand" href="../"><svg width="36" height="36" viewBox="0 0 36 36" id="logo" aria-hidden="true"></svg>Animacedario</a>
@@ -880,8 +938,16 @@ function updateCommand() {
   const global = globalScope.checked
   const shared = agent !== 'claude-code'
   const path = (global ? '~/' : '') + (shared ? '.agents' : '.claude') + '/skills/'
-  command.textContent = 'npx --yes skills add omixam/animacedario --skill animacedario --agent ' +
-    agent + (global ? ' --global' : '') + ' --yes'
+  // Keep flags intact on screen and plain spaces in the clipboard.
+  const parts = ['npx', '--yes', 'skills', 'add', 'omixam/animacedario',
+    '--skill', 'animacedario', '--agent', agent]
+  if (global) parts.push('--global')
+  parts.push('--yes')
+  command.replaceChildren(...parts.flatMap((part, index) => {
+    const token = document.createElement('span')
+    token.textContent = part
+    return index ? [' ', token] : [token]
+  }))
   document.querySelector('#destination').textContent =
     (global ? 'Ejecuta el comando desde cualquier carpeta. ' : 'Ejecútalo desde la raíz del proyecto. ') +
     (shared ? 'Codex y Cursor comparten ' : 'Claude Code usa ') + path

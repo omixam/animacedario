@@ -1,6 +1,9 @@
 const $=s=>document.querySelector(s),grid=$('#grid'),modal=$('#modal'),q=$('#q'),demo=$('#demo'),seek=$('#seek'),duration=$('#duration'),amount=$('#amount'),speed=$('#speed')
-const icon=path=>'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="'+path+'"/></svg>'
+const icon=path=>'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="'+path+'"/></svg>'
 const heart=icon('M12 21 3.5 12 A5.6 5.6 0 0 1 12 4.7 A5.6 5.6 0 0 1 20.5 12Z'),pause=icon('M8 5V19M16 5V19'),play=icon('M6 4L20 12 6 20Z')
+const clearSearch=$('#clear-search')
+clearSearch.innerHTML=$('.close').innerHTML=icon('M5 5L19 19M19 5L5 19')
+$('#again').innerHTML=icon('M4 5V11H10M4 11A8 8 0 1 1 5 16')
 let saved=new Set()
 try{saved=new Set(JSON.parse(localStorage.vaSaved||'[]'))}catch{}
 let paused=matchMedia('(prefers-reduced-motion: reduce)').matches,only=false,category=0,current=0,running=false,elapsed=0,last=0,clock=0
@@ -26,11 +29,16 @@ for(const i of order){
  const d=data[i],el=document.createElement('article'),on=saved.has(d.slug)
  el.innerHTML='<button class="card"><canvas class="art" aria-hidden="true"></canvas><strong>'+d.en+'</strong><small>'+d.es[0].toUpperCase()+d.es.slice(1)+'</small></button><button aria-pressed="'+on+'" aria-label="Favorito · '+d.en+'" class="save '+(on?'saved':'')+'">'+heart+'</button>'
  grid.append(el);const canvas=el.querySelector('canvas');canvas.i=i;observer.observe(canvas)
- el.firstChild.onclick=()=>{location.hash=d.slug}
+ el.firstChild.onclick=()=>{
+  // Distinguish cards opened here from a link received directly.
+  history.pushState({card:d.slug},'', '#'+d.slug)
+  openHash()
+ }
  cards.set(i,el)
  el.lastChild.onclick=()=>{saved.has(d.slug)?saved.delete(d.slug):saved.add(d.slug);try{localStorage.vaSaved=JSON.stringify([...saved])}catch{}render()}
 }
 function render(){
+ clearSearch.hidden=!q.value
  $('#filters').querySelectorAll('button').forEach((el,j)=>{
   el.classList.toggle('on',category===j)
   el.setAttribute('aria-pressed',category===j)
@@ -59,6 +67,18 @@ $('#pause').onclick=()=>{paused=!paused;controls()}
 $('#favs').onclick=()=>{only=!only;render()}
 $('#reset').onclick=()=>{only=false;category=0;q.value='';render()}
 q.oninput=render
+clearSearch.onclick=()=>{
+ q.value=''
+ render()
+ q.focus({preventScroll:true})
+}
+q.onkeydown=event=>{
+ if(event.key==='Escape'&&q.value&&!event.isComposing){
+  event.preventDefault()
+  clearSearch.click()
+ }
+}
+window.addEventListener('pageshow',render)
 const settings={0:'Desfase entre inicios',16:'Sobrepaso',19:'Rigidez relativa',20:'Amortiguación relativa',21:'Masa relativa',11:'Exponente de la curva'}
 function refresh(){
  $('#ms').textContent=duration.value+' ms'
@@ -91,12 +111,15 @@ function openHash(){
  $('#expressions').ontoggle=()=>{$('#more').textContent=$('#expressions').open?'Ver menos expresiones':'Ver 7 expresiones más'}
  duration.value=defaultDuration(i);speed.value=1;$('#rate').textContent='1×';amount.min=25;amount.max=180;amount.step=5;amount.value=100
  $('#extra').hidden=!settings[i];$('#param').textContent=settings[i]||''
- elapsed=paused ? .4*duration.value : 0;running=!paused;controls();refresh();modal.showModal();modal.scrollTop=0
+ elapsed=paused ? .4*duration.value : 0;running=!paused;controls();refresh();modal.showModal();modal.scrollTop=0;$('.detail').scrollTop=0
 }
 window.onhashchange=openHash
 modal.onclose=()=>{
  toggleSound(false)
- if(location.hash==='#'+data[current].slug)history.replaceState(null,'',location.href.split('#')[0])
+ const slug=data[current].slug
+ if(location.hash!=='#'+slug||modal.open)return
+ if(history.state?.card===slug)history.back()
+ else history.replaceState(null,'',location.href.split('#')[0])
 }
 // Without top-layer retention a native close can remove the dialog mid-fade.
 const holdClose = !CSS.supports('overlay:auto') && !!modal.getAnimations
@@ -127,6 +150,20 @@ async function copy(el,s){
 }
 $('#copy').onclick=ev=>copy(ev.currentTarget,$('#prompt').value)
 $('#link').onclick=ev=>copy(ev.currentTarget,location.href)
+// Paint the first viewport before the browser captures a page transition.
+function primeGallery(){
+ for(const card of cards.values()){
+  if(card.hidden)continue
+  const canvas=card.querySelector('canvas')
+  const bounds=canvas.getBoundingClientRect()
+  if(bounds.top>innerHeight)break
+  if(bounds.bottom>0){
+   visible.add(canvas)
+   const length=defaultDuration(canvas.i,true)
+   preview(canvas,canvas.i,paused?length*.4:(800+canvas.i*137)%length,length)
+  }
+ }
+}
 function tick(now){
  requestAnimationFrame(tick)
  const dt=Math.min(64,now-last);last=now

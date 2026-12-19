@@ -86,3 +86,46 @@ dialog[open].closing,dialog[open].closing::backdrop{
 dialog[open].closing{
  transform:translateY(var(--lift)) scale(var(--rest-scale));pointer-events:none;
 }
+@media (pointer:coarse){
+ #q,#prompt{font-size:16px}
+ #q::placeholder{font-size:13px}
+ .tools button,.playback button{position:relative}
+ .close,.save,.tools button,.playback button{touch-action:manipulation}
+ :is(.close,.save,.tools button,.playback button)::before{
+  content:"";position:absolute;inset:-5px;
+ }
+ dialog{overflow:hidden}
+ .detail{max-height:calc(100dvh - 86px);overflow:auto;overscroll-behavior:contain}
+ .close-strip{height:54px;background:#f4f2ee}
+ dialog .close{top:9px;right:10px;background:var(--paper)}
+ .side{padding-top:0}
+}
+
+/* Use the same stroke for clearing a search, closing a card and replaying. */
+#q{min-width:0}
+#clear-search{
+ flex:none;width:40px;height:40px;margin:-10px -9px -10px -8px;
+ border-radius:50%;color:var(--muted);
+}
+#clear-search:focus-visible{outline-offset:-6px}
+@media (hover:hover) and (pointer:fine){
+ #clear-search:hover{color:var(--ink)}
+}
+/* Native disclosure controls, consistent caret in WebKit and Gecko. */
+summary{list-style:none;padding-inline-start:20px;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::before{
+ content:"";position:absolute;left:2px;top:.47em;width:7px;height:7px;
+ border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);
+ transition:transform var(--feedback) var(--ease-out);
+}
+details[open]>summary::before{transform:rotate(45deg)}
+@media(prefers-reduced-motion:reduce){summary::before{transition:none}}
+@media (pointer:coarse){
+ .tools{gap:10px}
+ .playback button{min-width:34px;min-height:34px}
+ #more,#sound,#link{min-height:38px;line-height:38px}
+ #more::before{top:calc(50% - 5px)}
+ .side input[type=range]{min-height:30px}
+ .chip{min-height:38px}
+}

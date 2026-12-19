@@ -1,0 +1,129 @@
+// Mobile emulation supplements tests on iOS. Run from the repository root.
+const { webkit, chromium } = require('playwright-core')
+const http = require('node:http')
+const fs = require('node:fs')
+const assert = require('node:assert/strict')
+
+const server = http.createServer((req, res) => {
+  const file = req.url === '/' ? 'docs/index.html' : req.url === '/skill/' ? 'docs/skill/index.html' : null
+  if (!file) { res.writeHead(404); res.end(); return }
+  res.setHeader('content-type', 'text/html; charset=utf-8')
+  res.end(fs.readFileSync(file))
+})
+
+async function check(browser, url, width, height, reduce) {
+  const page = await browser.newPage({
+    viewport:{width,height}, screen:{width,height}, isMobile:true, hasTouch:true,
+    deviceScaleFactor:2, reducedMotion:reduce ? 'reduce' : 'no-preference'
+  })
+  page.setDefaultTimeout(7500)
+  const errors = []
+  page.on('pageerror', error => errors.push(error.message))
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {value:{writeText:async text => { window.copied = text }}})
+    window.effects = new Set()
+    addEventListener('pageshow', () => {
+      effects.clear()
+      let frames = 0
+      function sample() {
+        for (const animation of document.getAnimations()) {
+          effects.add(animation.animationName || animation.id || '')
+        }
+        if (++frames < 25) requestAnimationFrame(sample)
+      }
+      sample()
+    })
+  })
+  const settle = async () => {
+    await page.evaluate(() => document.fonts.ready)
+    await page.waitForTimeout(360)
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  }
+  const tap = selector => page.locator(selector).first().tap()
+  const menu = page.locator('.sections a').nth(1)
+  await page.goto(url)
+  await settle()
+  const position = await menu.boundingBox()
+  assert(await page.evaluate(() => matchMedia('(pointer:coarse)').matches))
+  assert(await page.locator('.card canvas').first().evaluate(canvas => {
+    if (canvas.getBoundingClientRect().top >= innerHeight) return true
+    return canvas.getContext('2d').getImageData(5,5,1,1).data[3] === 255
+  }))
+  // Tap in the extra space just above the letters.
+  await page.touchscreen.tap(position.x + position.width / 2, position.y - 5)
+  await page.waitForSelector('#motion')
+  await settle()
+  assert.deepEqual(await menu.boundingBox(), position)
+  assert(await page.evaluate(() => effects.has('page-in')))
+  assert.equal(await page.evaluate(() => [...effects].some(name => name.includes('current-line'))), !reduce)
+  await tap('.modes button:last-child')
+  await tap('.downloads a[href="#instalar"]')
+  await page.waitForFunction(() => Math.abs(document.querySelector('#instalar').getBoundingClientRect().top) < 23)
+  const copy = page.locator('#copy-command')
+  await copy.scrollIntoViewIfNeeded()
+  const size = () => copy.evaluate(el => [el.offsetWidth, el.offsetHeight])
+  const before = await size()
+  await copy.tap()
+  await page.waitForFunction(() => document.querySelector('#copy-command').textContent.includes('Copiado'))
+  assert.equal(await page.evaluate(() => window.copied), await page.locator('#command').textContent())
+  assert(await copy.evaluate(el => el.scrollWidth <= el.clientWidth && getComputedStyle(el).whiteSpace === 'nowrap'))
+  await page.waitForTimeout(250)
+  assert.deepEqual(await size(), before)
+  await page.goBack()
+  await page.waitForFunction(() => !location.hash)
+  await page.goBack()
+  await page.waitForSelector('#q')
+  await settle()
+  await page.goForward()
+  await page.waitForSelector('#motion')
+  await settle()
+  await tap('.sections a:first-child')
+  await page.waitForSelector('#q')
+  await settle()
+  await tap('.chip:nth-child(2)')
+  const search = page.locator('#q')
+  await search.fill('cascada')
+  await tap('#clear-search')
+  assert.equal(await search.inputValue(), '')
+  assert(await search.evaluate(el => el === document.activeElement))
+  assert(await page.locator('#clear-search').isHidden())
+  assert.equal(await page.locator('.chip:nth-child(2)').getAttribute('aria-pressed'), 'true')
+  await search.fill('prueba')
+  await search.press('Escape')
+  assert.equal(await search.inputValue(), '')
+  await tap('.chip:first-child')
+  await tap('#q')
+  await page.locator('#q').fill('clavado al bombo')
+  await tap('.card:visible')
+  await page.waitForSelector('dialog[open]')
+  await settle()
+  assert.equal(await page.locator('#term').innerText(), 'Beat sync')
+  await tap('#more')
+  await settle()
+  const modal = page.locator('dialog .detail')
+  assert(await modal.evaluate(el => el.scrollWidth <= el.clientWidth))
+  await modal.evaluate(el => { el.scrollTop = el.scrollHeight })
+  const close = await page.locator('.close').boundingBox()
+  assert(close.y > 0 && close.y + close.height <= height)
+  assert(close.y + close.height + 5 <= (await modal.boundingBox()).y)
+  await page.touchscreen.tap(close.x + close.width / 2, close.y + close.height / 2)
+  await page.waitForFunction(() => !location.hash && !document.querySelector('dialog[open]'))
+  assert.equal(await page.locator('#q').inputValue(), 'clavado al bombo')
+  await page.goBack()
+  await page.waitForSelector('#motion')
+  assert.deepEqual(errors, [])
+  console.log(width, height, reduce ? 'reducido' : 'normal', 'OK')
+  await page.close()
+}
+
+async function test() {
+  const browser = process.argv[2] === 'chrome' ? await chromium.launch({channel:'chrome'}) : await webkit.launch()
+  try {
+    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+    const url = 'http://127.0.0.1:' + server.address().port + '/'
+    for (const size of [[390,844,false],[375,667,false],[844,390,false],[430,932,true],[320,568,false]]) {
+      await check(browser, url, ...size)
+    }
+  } finally { await browser.close(); server.close() }
+}
+test().catch(error => { console.error(error); process.exitCode = 1 })
