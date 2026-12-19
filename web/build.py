@@ -45,12 +45,6 @@ site = base.parent / 'docs'
 (site / 'animacedario.zip').write_bytes((base.parent / 'animacedario.zip').read_bytes())
 (site / 'diccionario.html').write_text(html)
 
-# Keep previously shared direct downloads working without exposing a second skill.
-legacy = base.parent / 'vocabulario-animacion'
-(legacy / 'assets').mkdir(parents=True, exist_ok=True)
-(legacy / 'assets' / 'diccionario.html').write_text(html)
-for folder in (base.parent, site):
-    (folder / 'vocabulario-animacion.zip').write_bytes((folder / 'animacedario.zip').read_bytes())
 head, body = html.split('<header>', 1)
 header, dictionary = body.split('</header>', 1)
 logo = header.split('<nav>')[1].split('<div class="tools')[0]
