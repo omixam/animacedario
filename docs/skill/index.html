@@ -285,7 +285,7 @@ a{color:inherit;text-underline-offset:4px}
       <h1>La skill de Animacedario</h1>
       <p class="lead">Describe un movimiento con tus palabras. La skill ayuda a Codex, Cursor y Claude Code a identificar el efecto, distinguirlo de otros parecidos y convertirlo en un prompt que puedas probar.</p>
       <div class="downloads">
-        <a href="../vocabulario-animacion.zip" download>Descargar skill ↓</a>
+        <a href="../animacedario.zip" download>Descargar skill ↓</a>
         <a href="#instalar">Cómo instalarla</a>
       </div>
       <p class="hint">El ZIP incluye el diccionario con las 96 animaciones para consultar sin conexión.</p>
@@ -309,13 +309,13 @@ a{color:inherit;text-underline-offset:4px}
         <label><input type="radio" name="agent" value="claude-code">Claude Code</label>
       </fieldset>
       <label class="scope"><input id="global" type="checkbox" checked>Instalar en todos mis proyectos</label>
-      <div class="command"><code id="command">npx --yes skills add omixam/animacedario --skill vocabulario-animacion --agent codex --global --yes</code><button id="copy-command" aria-live="polite">Copiar</button></div>
+      <div class="command"><code id="command">npx --yes skills add omixam/animacedario --skill animacedario --agent codex --global --yes</code><button id="copy-command" aria-live="polite">Copiar</button></div>
       <p class="hint" id="destination" aria-live="polite"></p>
       <p class="hint">El comando acepta las confirmaciones de npm y del instalador. Omite el menú «Additional agents» y puede sustituir una instalación anterior de la skill.</p>
     </div>
     <div>
       <h2>Instalar a mano</h2>
-      <p><a download href="../vocabulario-animacion.zip">Descarga el ZIP</a>, descomprímelo y copia la carpeta <code>vocabulario-animacion</code> completa en la ruta de tu agente. Crea la ruta si hace falta.</p>
+      <p><a download href="../animacedario.zip">Descarga el ZIP</a>, descomprímelo y copia la carpeta <code>animacedario</code> completa en la ruta de tu agente. Crea la ruta si hace falta.</p>
       <dl class="paths">
         <div><dt>Codex</dt><dd><code>~/.agents/skills/</code></dd></div>
         <div><dt>Cursor</dt><dd><code>~/.cursor/skills/</code></dd></div>
@@ -326,7 +326,10 @@ a{color:inherit;text-underline-offset:4px}
   </section>
   <section class="try">
     <h2>Prueba la skill</h2>
-    <p>Abre una sesión nueva en tu agente. Escribe «Usa la skill vocabulario-animacion» y añade una de estas consultas. Despliega cada ejemplo para ver una posible respuesta.</p>
+    <p>Abre una sesión nueva en tu agente. Escribe «Usa Animacedario» y añade una de estas consultas. Despliega cada ejemplo para ver una posible respuesta.</p>
+    <details><summary>¿Ya tenías instalada la versión anterior?</summary>
+      <p>La skill se llamaba <code>vocabulario-animacion</code>. Instala <code>animacedario</code> en el mismo ámbito y comprueba que aparece en tu agente. Después puedes retirar la copia anterior. En Codex, escribe <code>$animacedario</code> para invocarla.</p>
+    </details>
     <details><summary>¿Cómo se llama cuando las palabras entran en cascada?</summary>
       <p><a href="../#text-stagger">Text stagger</a>. Cada palabra empieza a moverse un poco después de la anterior, aunque la primera todavía esté en movimiento.</p>
     </details>
@@ -341,7 +344,7 @@ a{color:inherit;text-underline-offset:4px}
 <footer class="site-footer">
       <a href="https://github.com/omixam">Animacedario por Máximo Gavete</a>
       <a href="../diccionario.html" download>Diccionario HTML ↓</a>
-      <a href="../vocabulario-animacion.zip" download>Skill ZIP ↓</a>
+      <a href="../animacedario.zip" download>Skill ZIP ↓</a>
       <a href="https://github.com/omixam/animacedario/issues">Sugerir un término ↗</a>
     </footer><script>
 const featured=[0,16,18,69,65,29,17,27,64,41,58,68]
@@ -554,7 +557,7 @@ function updateCommand() {
   const global = globalScope.checked
   const shared = agent !== 'claude-code'
   const path = (global ? '~/' : '') + (shared ? '.agents' : '.claude') + '/skills/'
-  command.textContent = 'npx --yes skills add omixam/animacedario --skill vocabulario-animacion --agent ' +
+  command.textContent = 'npx --yes skills add omixam/animacedario --skill animacedario --agent ' +
     agent + (global ? ' --global' : '') + ' --yes'
   document.querySelector('#destination').textContent =
     (global ? 'Ejecuta el comando desde cualquier carpeta. ' : 'Ejecútalo desde la raíz del proyecto. ') +

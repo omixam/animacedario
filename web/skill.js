@@ -34,7 +34,7 @@ function updateCommand() {
   const global = globalScope.checked
   const shared = agent !== 'claude-code'
   const path = (global ? '~/' : '') + (shared ? '.agents' : '.claude') + '/skills/'
-  command.textContent = 'npx --yes skills add omixam/animacedario --skill vocabulario-animacion --agent ' +
+  command.textContent = 'npx --yes skills add omixam/animacedario --skill animacedario --agent ' +
     agent + (global ? ' --global' : '') + ' --yes'
   document.querySelector('#destination').textContent =
     (global ? 'Ejecuta el comando desde cualquier carpeta. ' : 'Ejecútalo desde la raíz del proyecto. ') +

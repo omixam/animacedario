@@ -1,7 +1,8 @@
 from pathlib import Path
 import base64, json, re, zipfile
 base=Path(__file__).resolve().parent
-skill=base.parent/'vocabulario-animacion'
+skill=base.parent/'animacedario'
+assert (skill/'SKILL.md').read_text().splitlines()[1] == f'name: {skill.name}'
 items=[]
 for name in ['tiempo','interfaz','grafismo']:
     for line in (skill/'references'/f'{name}.md').read_text().splitlines():
@@ -30,7 +31,7 @@ html=html.replace('/*FONT_LICENSE*/','/* OpenMono — https://openmono.com/\n'+(
 files = ['SKILL.md', 'agents/openai.yaml', 'assets/diccionario.html',
          'references/direccion.md', 'references/grafismo.md',
          'references/interfaz.md', 'references/tiempo.md']
-with zipfile.ZipFile(base.parent/'vocabulario-animacion.zip','w') as z:
+with zipfile.ZipFile(base.parent/'animacedario.zip','w') as z:
     for name in files:
         entry = zipfile.ZipInfo(f'{skill.name}/{name}')
         entry.create_system = 3
@@ -41,8 +42,15 @@ with zipfile.ZipFile(base.parent/'vocabulario-animacion.zip','w') as z:
 site = base.parent / 'docs'
 (site / 'skill').mkdir(parents=True, exist_ok=True)
 (site / '.nojekyll').touch()
-(site / 'vocabulario-animacion.zip').write_bytes((base.parent / 'vocabulario-animacion.zip').read_bytes())
+(site / 'animacedario.zip').write_bytes((base.parent / 'animacedario.zip').read_bytes())
 (site / 'diccionario.html').write_text(html)
+
+# Keep previously shared direct downloads working without exposing a second skill.
+legacy = base.parent / 'vocabulario-animacion'
+(legacy / 'assets').mkdir(parents=True, exist_ok=True)
+(legacy / 'assets' / 'diccionario.html').write_text(html)
+for folder in (base.parent, site):
+    (folder / 'vocabulario-animacion.zip').write_bytes((folder / 'animacedario.zip').read_bytes())
 head, body = html.split('<header>', 1)
 header, dictionary = body.split('</header>', 1)
 logo = header.split('<nav>')[1].split('<div class="tools')[0]
@@ -73,7 +81,7 @@ for is_skill in (False, True):
     footer = f'''<footer class="site-footer">
       <a href="https://github.com/omixam">Animacedario por Máximo Gavete</a>
       <a href="{prefix}diccionario.html" download>Diccionario HTML ↓</a>
-      <a href="{prefix}vocabulario-animacion.zip" download>Skill ZIP ↓</a>
+      <a href="{prefix}animacedario.zip" download>Skill ZIP ↓</a>
       <a href="{repo}/issues">Sugerir un término ↗</a>
     </footer>'''
     if is_skill:

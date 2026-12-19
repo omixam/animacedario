@@ -1,5 +1,5 @@
 ---
-name: vocabulario-animacion
+name: animacedario
 description: Animacedario identifica y explica efectos de animación en castellano con sus términos técnicos en inglés. Úsala ante «¿cómo se llama cuando…?», para ver ejemplos en el diccionario visual, distinguir movimientos, descomponer una referencia o convertir sensaciones como «que tenga peso» en indicaciones o prompts para interfaces, tipografía, motion graphics y cámara. Una petición ordinaria de programación de animaciones sin dudas de vocabulario o dirección de movimiento no requiere esta skill.
 ---
 
