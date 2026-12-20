@@ -44,6 +44,34 @@ async function check(browser, url, width, height, reduce) {
   await page.goto(url)
   await settle()
   const position = await menu.boundingBox()
+  const source = page.locator('.card').first()
+  await source.scrollIntoViewIfNeeded()
+  const rect = await source.boundingBox()
+  await source.press('Enter')
+  const poses = await page.evaluate(() => {
+    const dialog = document.querySelector('dialog')
+    const motion = dialog.getAnimations().find(a => a.id === 'card-open')
+    if (!motion) return null
+    motion.pause()
+    const sample = time => {
+      motion.currentTime = time
+      const r = dialog.getBoundingClientRect()
+      return {x:r.x+r.width/2, y:r.y+r.height/2, width:r.width}
+    }
+    return [motion.effect.getTiming().duration, sample(0), sample(1600), sample(400)]
+  })
+  if (reduce) assert.equal(poses, null)
+  else {
+    const [duration, start, end, mid] = poses
+    assert.equal(duration, 1600)
+    assert(Math.abs(start.x-rect.x-rect.width/2)<1 && Math.abs(start.y-rect.y-rect.height/2)<1)
+    assert(start.width < mid.width && mid.width < end.width)
+    await page.evaluate(() => document.getAnimations().find(a => a.id === 'card-open').play())
+  }
+  await page.keyboard.press('Escape')
+  await page.waitForFunction(() => !location.hash && !document.querySelector('dialog[open]'))
+  await page.evaluate(() => scrollTo({top:0,behavior:'instant'}))
+  await settle()
   assert(await page.evaluate(() => matchMedia('(pointer:coarse)').matches))
   assert(await page.locator('.card canvas').first().evaluate(canvas => {
     if (canvas.getBoundingClientRect().top >= innerHeight) return true

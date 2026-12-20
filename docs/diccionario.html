@@ -265,7 +265,8 @@ button:not(.chip),#searchbox,.agent-options label,.downloads a,.site-footer a{
  }
  dialog[open]{transform:none}
  @starting-style{
-  dialog[open]{opacity:0;transform:translateY(var(--lift)) scale(var(--rest-scale))}
+  dialog[open]{opacity:0}
+  dialog[open]:not(.from-card){transform:translateY(var(--lift)) scale(var(--rest-scale))}
   dialog[open]::backdrop{opacity:0}
  }
 }
@@ -1557,7 +1558,7 @@ for(const i of order){
  el.firstChild.onclick=()=>{
   // Distinguish cards opened here from a link received directly.
   history.pushState({card:d.slug},'', '#'+d.slug)
-  openHash()
+  openHash(el.firstChild.getBoundingClientRect())
  }
  cards.set(i,el)
  el.lastChild.onclick=()=>{
@@ -1601,6 +1602,7 @@ function controls(){
 }
 reducedUI.addEventListener('change',event=>{
  if(!event.matches)return
+ opening?.cancel()
  paused=true
  running=false
  toggleSound(false)
@@ -1681,12 +1683,28 @@ function defaultDuration(i,thumbnail=false){
  if(i===103||i===104)return 2000
  return thumbnail?2200:i>=96?2000:1600
 }
-function openHash(){
+let opening
+function unfoldCard(origin){
+ const end=modal.getBoundingClientRect()
+ const dx=origin.left+origin.width/2-end.left-end.width/2
+ const dy=origin.top+origin.height/2-end.top-end.height/2
+ // Fit inside the source without distorting the canvas or typography.
+ const scale=Math.min(origin.width/end.width,origin.height/end.height,.85)
+ opening=modal.animate([
+  {transform:`translate(${dx}px,${dy}px) scale(${scale})`},
+  {transform:'translate(0px,0px) scale(1)'}
+ ],{id:'card-open',duration:1600,easing:'cubic-bezier(.2,.8,.2,1)'})
+}
+function openHash(origin){
  const hash=location.hash.slice(1)
  const slug=hash.replace(/^glosario(?:\/|$)/,'')
  if(hash!==slug)history.replaceState(null,'',location.href.split('#')[0]+(slug?'#'+slug:''))
  const i=data.findIndex(x=>x.slug===slug)
  if(i<0){closeCard();return}
+ opening?.cancel()
+ opening=null
+ const unfold=origin?.width && !reducedUI.matches && !!modal.animate
+ modal.classList.toggle('from-card',!!unfold)
  modal.classList.remove('closing')
  toggleSound(false)
  soundButton.hidden=!(i===189||i===190||i>=194)||!window.AudioContext
@@ -1701,8 +1719,9 @@ function openHash(){
  if(draft){duration.value=draft.duration;amount.value=draft.amount}
  $('#extra').hidden=!settings[i];$('#param').textContent=settings[i]||''
  elapsed=paused ? .4*duration.value : 0;running=!paused;controls();refresh();modal.showModal();modal.scrollTop=0;$('.detail').scrollTop=0
+ if(unfold)unfoldCard(origin)
 }
-window.onhashchange=openHash
+window.onhashchange=()=>openHash()
 modal.onclose=()=>{
  toggleSound(false)
  const slug=data[current].slug
@@ -1714,6 +1733,12 @@ modal.onclose=()=>{
 const holdClose = !CSS.supports('overlay:auto') && !!modal.getAnimations
 function closeCard(){
  if(!modal.open || modal.classList.contains('closing'))return
+ // Fade from the current pose, even when Escape interrupts the opening.
+ if(opening?.playState==='running'){
+  const interrupted=opening
+  interrupted.pause()
+  setTimeout(()=>interrupted.cancel(),uiDuration('--exit')+50)
+ }
  if(!holdClose){modal.close();return}
  toggleSound(false)
  modal.classList.add('closing')
@@ -1724,7 +1749,7 @@ function closeCard(){
   modal.classList.remove('closing')
  })
 }
-modal.oncancel=ev=>{if(holdClose){ev.preventDefault();closeCard()}}
+modal.oncancel=ev=>{ev.preventDefault();closeCard()}
 $('.close').onclick=closeCard
 modal.onclick=ev=>{if(ev.target===modal)closeCard()}
 $('#again').onclick=()=>{elapsed=0;running=true;controls();startSound()}

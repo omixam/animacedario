@@ -58,7 +58,8 @@ button:not(.chip),#searchbox,.agent-options label,.downloads a,.site-footer a{
  }
  dialog[open]{transform:none}
  @starting-style{
-  dialog[open]{opacity:0;transform:translateY(var(--lift)) scale(var(--rest-scale))}
+  dialog[open]{opacity:0}
+  dialog[open]:not(.from-card){transform:translateY(var(--lift)) scale(var(--rest-scale))}
   dialog[open]::backdrop{opacity:0}
  }
 }
