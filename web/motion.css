@@ -8,6 +8,9 @@
  --lift:6px;
  --rest-scale:.985;
  --line-start:scaleX(0);
+ --disclosure-open:400ms;
+ --disclosure-close:300ms;
+ --disclosure-ease:cubic-bezier(.3,.1,.2,1);
 }
 html{scrollbar-gutter:stable}
 button:not(.chip),#searchbox,.agent-options label,.downloads a,.site-footer a{
@@ -141,6 +144,22 @@ summary::before{
 }
 details[open]>summary::before{transform:rotate(45deg)}
 @media(prefers-reduced-motion:reduce){summary::before{transition:none}}
+.disclosure-body,.disclosure-text{display:flow-root}
+.disclosure-ready[data-moving] .disclosure-body{overflow:clip}
+.disclosure-ready>summary::before{
+ transition:transform var(--disclosure-open) var(--disclosure-ease)
+}
+.disclosure-ready[data-expanded=false]>summary::before{
+ transform:rotate(-45deg);transition-duration:var(--disclosure-close)
+}
+/* The enhanced disclosure controls its own height across browsers. */
+@supports selector(details::details-content){
+ .disclosure-ready::details-content{transition:none}
+ .disclosure-ready[open]::details-content{height:auto;opacity:1;overflow:visible}
+}
+@media(prefers-reduced-motion:reduce){
+ .disclosure-ready>summary::before,.disclosure-ready[data-expanded=false]>summary::before{transition:none}
+}
 @media (pointer:coarse){
  .tools{gap:10px}
  .playback button{min-width:34px;min-height:34px}

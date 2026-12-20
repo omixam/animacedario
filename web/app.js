@@ -261,9 +261,8 @@ function openHash(source){
  soundButton.hidden=!(i===189||i===190||i>=194)||!window.AudioContext
  current=i;const d=data[i]
  $('#term').textContent=d.en;$('#spanish').textContent=d.es;$('#desc').textContent=d.desc;$('#phrases').textContent='«'+d.cues.split(', ').slice(0,3).join('», «')+'».'
- $('#expressions').open=false
+ setDisclosure($('#expressions'), false)
  $('#all-phrases').textContent='«'+d.cues.split(', ').slice(3).join('», «')+'».'
- $('#expressions').ontoggle=()=>{$('#more').textContent=$('#expressions').open?'Ver menos expresiones':'Ver 7 expresiones más'}
  duration.value=defaultDuration(i);speed.value=1;$('#rate').textContent='1×';amount.min=25;amount.max=180;amount.step=5;amount.value=100
  const draft=drafts.get(current)
  if(draft){duration.value=draft.duration;amount.value=draft.amount}
@@ -281,6 +280,7 @@ function openHash(source){
 window.onhashchange=()=>openHash()
 modal.onclose=()=>{
  if(modal.open)return
+ setDisclosure($('#expressions'), false)
  restoreCanvas()
  activator?.classList.remove('origin-card')
  modal.classList.remove('returning','from-card')

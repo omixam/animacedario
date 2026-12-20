@@ -140,10 +140,39 @@ async function test(){
     return [style.getPropertyValue('--lift').trim(),style.getPropertyValue('--rest-scale').trim()]
    })
    if(reduce)assert.deepEqual(state,['0px','1'])
+   const more=page.locator('#more')
+   const expressions=page.locator('#expressions')
+   assert.equal(await more.innerText(),'Ver 7 expresiones más')
+   await more.press('Enter')
+   assert.equal(await more.innerText(),'Ver menos expresiones')
+   if(!reduce){
+    const continuity=await more.evaluate(summary=>{
+     const body=summary.parentElement.querySelector('.disclosure-body')
+     const animation=body.getAnimations()[0]
+     animation.pause()
+     const duration=animation.effect.getTiming().duration
+     animation.currentTime=duration/2
+     const before=body.getBoundingClientRect().height
+     summary.click()
+     const after=body.getBoundingClientRect().height
+     return {duration,before,after}
+    })
+    assert.equal(continuity.duration,400)
+    assert(continuity.before>0 && Math.abs(continuity.before-continuity.after)<1)
+    await page.waitForFunction(()=>!document.querySelector('#expressions[data-moving]'))
+    assert.equal(await expressions.getAttribute('open'),null)
+    assert.equal(await more.innerText(),'Ver 7 expresiones más')
+    await more.press('Enter')
+   }else{
+    assert.equal(await expressions.locator('.disclosure-body').evaluate(el=>el.getAnimations().length),0)
+   }
    await page.keyboard.press('Escape')
-   await page.waitForFunction(()=>!location.hash)
+   await page.waitForFunction(()=>!location.hash && !document.querySelector('dialog').open)
    await card.press('Enter')
    await page.waitForSelector('dialog[open]')
+   assert.equal(await expressions.getAttribute('open'),null)
+   assert.equal(await more.innerText(),'Ver 7 expresiones más')
+   assert.equal(await expressions.locator('.disclosure-body').evaluate(el=>el.getAnimations().length),0)
    await page.keyboard.press('Escape')
    await page.waitForFunction(()=>getComputedStyle(document.querySelector('dialog')).display==='none')
    assert(await card.evaluate(el=>el===document.activeElement))
