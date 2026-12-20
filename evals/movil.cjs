@@ -66,9 +66,28 @@ async function check(browser, url, width, height, reduce) {
     assert.equal(duration, 1600)
     assert(Math.abs(start.x-rect.x-rect.width/2)<1 && Math.abs(start.y-rect.y-rect.height/2)<1)
     assert(start.width < mid.width && mid.width < end.width)
-    await page.evaluate(() => document.getAnimations().find(a => a.id === 'card-open').play())
   }
   await page.keyboard.press('Escape')
+  if (!reduce) {
+    const [start, end] = await page.evaluate(() => {
+      const dialog = document.querySelector('dialog')
+      const motion = dialog.getAnimations().find(a => a.id === 'card-close')
+      motion.pause()
+      const sample = time => {
+        motion.currentTime = time
+        const r = dialog.getBoundingClientRect()
+        return {x:r.x+r.width/2, y:r.y+r.height/2, width:r.width}
+      }
+      const result = [sample(0), sample(motion.effect.getTiming().duration)]
+      motion.currentTime = 0
+      motion.play()
+      return result
+    })
+    for (const key of ['x','y','width']) {
+      assert(Math.abs(start[key]-poses[3][key])<1, 'Salto al invertir la apertura en '+key)
+      assert(Math.abs(end[key]-poses[1][key])<1, 'Cierre fuera de la tarjeta en '+key)
+    }
+  }
   await page.waitForFunction(() => !location.hash && !document.querySelector('dialog[open]'))
   await page.evaluate(() => scrollTo({top:0,behavior:'instant'}))
   await settle()

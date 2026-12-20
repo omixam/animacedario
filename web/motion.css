@@ -80,6 +80,14 @@ button:not(.chip),#searchbox,.agent-options label,.downloads a,.site-footer a{
  details::details-content,details[open]::details-content{transition:none}
 }
 
+/* Keep the card legible through the travel, then dissolve at its source. */
+dialog[open].returning{
+ pointer-events:none;opacity:0;
+ transition:opacity calc(var(--return-time) * .45) ease-in calc(var(--return-time) * .55);
+}
+dialog[open].returning::backdrop{
+ opacity:0;transition:opacity var(--return-time) ease-out;
+}
 /* Keep the top layer in place until the fade finishes on older engines. */
 dialog[open].closing,dialog[open].closing::backdrop{
  opacity:0;transition:opacity var(--exit) ease-out,transform var(--exit) ease-out;

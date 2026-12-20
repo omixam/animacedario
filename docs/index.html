@@ -287,6 +287,14 @@ button:not(.chip),#searchbox,.agent-options label,.downloads a,.site-footer a{
  details::details-content,details[open]::details-content{transition:none}
 }
 
+/* Keep the card legible through the travel, then dissolve at its source. */
+dialog[open].returning{
+ pointer-events:none;opacity:0;
+ transition:opacity calc(var(--return-time) * .45) ease-in calc(var(--return-time) * .55);
+}
+dialog[open].returning::backdrop{
+ opacity:0;transition:opacity var(--return-time) ease-out;
+}
 /* Keep the top layer in place until the fade finishes on older engines. */
 dialog[open].closing,dialog[open].closing::backdrop{
  opacity:0;transition:opacity var(--exit) ease-out,transform var(--exit) ease-out;
@@ -1709,7 +1717,7 @@ for(const i of order){
  el.firstChild.onclick=()=>{
   // Distinguish cards opened here from a link received directly.
   history.pushState({card:d.slug},'', '#'+d.slug)
-  openHash(el.firstChild.getBoundingClientRect())
+  openHash(el.firstChild)
  }
  cards.set(i,el)
  el.lastChild.onclick=()=>{
@@ -1754,6 +1762,7 @@ function controls(){
 reducedUI.addEventListener('change',event=>{
  if(!event.matches)return
  opening?.cancel()
+ returning?.finish()
  paused=true
  running=false
  toggleSound(false)
@@ -1834,19 +1843,23 @@ function defaultDuration(i,thumbnail=false){
  if(i===103||i===104)return 2000
  return thumbnail?2200:i>=96?2000:1600
 }
-let opening
-function unfoldCard(origin){
+let opening,returning,activator
+const cardDuration=1600
+function cardPose(origin){
  const end=modal.getBoundingClientRect()
  const dx=origin.left+origin.width/2-end.left-end.width/2
  const dy=origin.top+origin.height/2-end.top-end.height/2
  // Fit inside the source without distorting the canvas or typography.
  const scale=Math.min(origin.width/end.width,origin.height/end.height,.85)
- opening=modal.animate([
-  {transform:`translate(${dx}px,${dy}px) scale(${scale})`},
-  {transform:'translate(0px,0px) scale(1)'}
- ],{id:'card-open',duration:1600,easing:'cubic-bezier(.2,.8,.2,1)'})
+ return `translate(${dx}px,${dy}px) scale(${scale})`
 }
-function openHash(origin){
+function unfoldCard(origin){
+ opening=modal.animate([
+  {transform:cardPose(origin)},
+  {transform:'translate(0px,0px) scale(1)'}
+ ],{id:'card-open',duration:cardDuration,easing:'cubic-bezier(.2,.8,.2,1)'})
+}
+function openHash(source){
  const hash=location.hash.slice(1)
  const slug=hash.replace(/^glosario(?:\/|$)/,'')
  if(hash!==slug)history.replaceState(null,'',location.href.split('#')[0]+(slug?'#'+slug:''))
@@ -1854,6 +1867,11 @@ function openHash(origin){
  if(i<0){closeCard();return}
  opening?.cancel()
  opening=null
+ returning?.cancel()
+ returning=null
+ modal.classList.remove('returning')
+ activator=source || (history.state?.card===slug ? cards.get(i)?.firstChild : null)
+ const origin=activator?.getBoundingClientRect()
  const unfold=origin?.width && !reducedUI.matches && !!modal.animate
  modal.classList.toggle('from-card',!!unfold)
  modal.classList.remove('closing')
@@ -1883,12 +1901,32 @@ modal.onclose=()=>{
 // Without top-layer retention a native close can remove the dialog mid-fade.
 const holdClose = !CSS.supports('overlay:auto') && !!modal.getAnimations
 function closeCard(){
- if(!modal.open || modal.classList.contains('closing'))return
- // Fade from the current pose, even when Escape interrupts the opening.
- if(opening?.playState==='running'){
-  const interrupted=opening
-  interrupted.pause()
-  setTimeout(()=>interrupted.cancel(),uiDuration('--exit')+50)
+ if(!modal.open || returning || modal.classList.contains('closing'))return
+ const origin=activator?.getBoundingClientRect()
+ if(origin?.width && !reducedUI.matches && modal.animate){
+  // Capture the live pose before removing the opening transform. Re-measure
+  // both ends because the dialog and grid can change size while reading.
+  const {transform}=getComputedStyle(modal)
+  const progress=opening?.effect.getComputedTiming().progress ?? 1
+  opening?.cancel()
+  opening=null
+  toggleSound(false)
+  const duration=Math.max(150,cardDuration*progress)
+  modal.style.setProperty('--return-time',duration+'ms')
+  modal.classList.add('returning')
+  const target=cardPose(origin)
+  const motion=returning=modal.animate([
+   {transform,easing:'cubic-bezier(.35,0,.2,1)'},
+   {transform:target}
+  ],{id:'card-close',duration,fill:'forwards'})
+  motion.onfinish=()=>{
+   if(returning!==motion)return
+   modal.close()
+   motion.cancel()
+   returning=null
+   modal.classList.remove('returning')
+  }
+  return
  }
  if(!holdClose){modal.close();return}
  toggleSound(false)
