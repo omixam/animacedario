@@ -10,7 +10,12 @@ skill = root/'animacedario'
 docs = root/'docs'
 assert (docs/'CNAME').read_text().strip() == 'animacedario.com'
 for path in ('', 'skill/'):
-    assert f'<link rel="canonical" href="https://animacedario.com/{path}">' in (docs/path/'index.html').read_text()
+    head = (docs/path/'index.html').read_text().split('</head>')[0]
+    assert f'<link rel="canonical" href="https://animacedario.com/{path}">' in head
+    cover = 'social-skill.png' if path else 'social.png'
+    assert re.findall(r'<meta property="og:image" content="([^"]+)"', head) == [f'https://animacedario.com/{cover}']
+    assert '<meta property="og:image:type" content="image/png">' in head
+    assert (docs/cover).read_bytes() == (root/'web'/cover).read_bytes()
 html = (skill/'assets/diccionario.html').read_text()
 assert html == (docs/'diccionario.html').read_text()
 pages = [html, (docs/'index.html').read_text()]
