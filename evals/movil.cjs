@@ -58,12 +58,13 @@ async function check(browser, url, width, height, reduce) {
       const r = dialog.getBoundingClientRect()
       return {x:r.x+r.width/2, y:r.y+r.height/2, width:r.width}
     }
-    return [motion.effect.getTiming().duration, sample(0), sample(1600), sample(400)]
+    const duration = motion.effect.getTiming().duration
+    return [duration, sample(0), sample(duration), sample(duration/4)]
   })
   if (reduce) assert.equal(poses, null)
   else {
     const [duration, start, end, mid] = poses
-    assert.equal(duration, 1600)
+    assert.equal(duration, 300)
     assert(Math.abs(start.x-rect.x-rect.width/2)<1 && Math.abs(start.y-rect.y-rect.height/2)<1)
     assert(start.width < mid.width && mid.width < end.width)
   }
@@ -153,7 +154,14 @@ async function check(browser, url, width, height, reduce) {
   const close = await page.locator('.close').boundingBox()
   assert(close.y > 0 && close.y + close.height <= height)
   assert(close.y + close.height + 5 <= (await modal.boundingBox()).y)
+  await page.locator('.close').evaluate(button => {
+    button.addEventListener('click', () => {
+      const motion = document.querySelector('dialog').getAnimations().find(a => a.id === 'card-close')
+      window.closeDuration = motion?.effect.getTiming().duration
+    }, {once:true})
+  })
   await page.touchscreen.tap(close.x + close.width / 2, close.y + close.height / 2)
+  assert.equal(await page.evaluate(() => window.closeDuration), reduce ? undefined : 200)
   await page.waitForFunction(() => !location.hash && !document.querySelector('dialog[open]'))
   assert.equal(await page.locator('#q').inputValue(), 'clavado al bombo')
   await page.goBack()
