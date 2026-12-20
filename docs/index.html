@@ -426,8 +426,16 @@ a{color:inherit;text-underline-offset:4px}
 .example-top{justify-content:space-between;font-size:13px;color:var(--muted)}
 .example-top{gap:8px}
 .example-top button{padding:6px 10px;border:1px solid #cac7c0;border-radius:20px}
-.modes{display:flex;flex-wrap:wrap;gap:4px}
+.modes{position:relative;display:flex;flex-wrap:wrap;gap:4px}
 .modes button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+/* Clip the light labels and the dark background together as the pill travels. */
+.modes.has-indicator button[aria-pressed=true]{background:none;border-color:#cac7c0;color:var(--muted)}
+.modes.has-indicator button:active{scale:1}
+.mode-indicator{
+ position:absolute;inset:0;pointer-events:none;background:var(--ink);color:var(--paper);
+ clip-path:inset(0 100% 0 0 round 20px)
+}
+.mode-indicator span{position:absolute;display:grid;place-items:center;white-space:nowrap}
 #toggle{margin-left:auto}
 @media(max-width:480px){
  .example-top{font-size:12px;gap:4px}

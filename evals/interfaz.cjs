@@ -67,11 +67,15 @@ async function test(){
      const content=document.querySelector('.example-content:not(.example-exit)')
      const animation=content.getAnimations()[0]
      const clones=document.querySelectorAll('.example-exit')
+     const pill=document.querySelector('.mode-indicator')
+     const keyframes=pill.getAnimations()[0]?.effect.getKeyframes()
      return {
+      pillMoves:!!keyframes && keyframes[0].clipPath!==keyframes[1].clipPath,
       direction, start:animation?.effect.getKeyframes()[0].transform,
       outgoing:clones.length, hidden:[...clones].every(el=>el.inert && el.getAttribute('aria-hidden')==='true')
      }
     })
+    assert.equal(transition.pillMoves,!reduce)
     if(reduce){
      assert.equal(transition.outgoing,0)
      assert.equal(transition.start,undefined)
@@ -80,7 +84,15 @@ async function test(){
      assert.equal(Math.sign(parseFloat(transition.start.slice(11))),transition.direction)
     }
     assert.deepEqual(await pos(),start)
-    await page.waitForFunction(()=>!document.querySelector('.example-exit') && !document.querySelector('.example-content').getAnimations().length)
+    await page.waitForFunction(()=>!document.querySelector('.example-exit') && !document.querySelector('.example-content').getAnimations().length && !document.querySelector('.mode-indicator').getAnimations().length)
+    assert(await modes.nth(i).evaluate(button=>{
+     const indicator=button.parentElement.querySelector('.mode-indicator')
+     const label=indicator.children[[...button.parentElement.querySelectorAll('button')].indexOf(button)]
+     const actual=label.getBoundingClientRect()
+     const expected=button.getBoundingClientRect()
+     return ['left','top','width','height'].every(key=>Math.abs(actual[key]-expected[key])<.2) &&
+      getComputedStyle(indicator).clipPath===indicator.style.clipPath
+    }))
    }
    await modes.nth(1).evaluate(button=>{
     const buttons=document.querySelectorAll('.modes button')
