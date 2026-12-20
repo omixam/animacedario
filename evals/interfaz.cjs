@@ -58,12 +58,41 @@ async function test(){
     return [style.getPropertyValue('--lift').trim(),style.getPropertyValue('--rest-scale').trim()]
    })
    if(reduce)assert.deepEqual(state,['0px','1'])
+   const labels=await page.evaluate(()=>{
+    const nodes=[...document.querySelectorAll('.moving-label')]
+    if(!nodes.length)return null
+    const sample=time=>{
+     for(const node of nodes){
+      const animation=node.getAnimations()[0]
+      animation.pause()
+      animation.currentTime=time
+     }
+     return nodes.filter(node=>+getComputedStyle(node).opacity>.5).map(node=>{
+      const {x,y}=node.getBoundingClientRect()
+      return [x,y]
+     })
+    }
+    return [sample(0),sample(800)]
+   })
+   if(reduce)assert.equal(labels,null)
+   else{
+    const targets=[['.card strong','.card small'],['#term','#spanish']]
+    await page.waitForSelector('.side #demo')
+    for(const [i,pair] of targets.entries()){
+     assert.equal(labels[i].length,2)
+     for(const [j,selector] of pair.entries()){
+      const box=await page.locator(selector).first().evaluate(el=>el.getBoundingClientRect().toJSON())
+      assert(Math.abs(labels[i][j][0]-box.x)<1 && Math.abs(labels[i][j][1]-box.y)<1,selector)
+     }
+    }
+   }
    await page.keyboard.press('Escape')
    await page.waitForFunction(()=>!location.hash)
    await card.press('Enter')
    await page.waitForSelector('dialog[open]')
    await page.keyboard.press('Escape')
    await page.waitForFunction(()=>getComputedStyle(document.querySelector('dialog')).display==='none')
+   assert.equal(await page.locator('.moving-label').count(),0)
    assert(await card.evaluate(el=>el===document.activeElement))
    // The longest count must fit without moving the navigation.
    await page.evaluate(()=>{

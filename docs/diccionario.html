@@ -300,7 +300,13 @@ dialog.from-card.returning{pointer-events:none}
 dialog.from-card>#demo{
  position:absolute;z-index:3;pointer-events:none;transform-origin:top left;margin:0;
 }
-.origin-card canvas,.origin-card + .save{visibility:hidden}
+.card small,#spanish{display:block;overflow-wrap:anywhere}
+.origin-card :is(canvas,strong,small),.origin-card + .save{visibility:hidden}
+.moving-labels :is(#term,#spanish){opacity:0}
+.moving-label{
+ position:absolute;top:0;left:0;z-index:4;transform-origin:top left;
+ pointer-events:none;user-select:none;overflow-wrap:anywhere;
+}
 /* Keep the top layer in place until the fade finishes on older engines. */
 dialog[open].closing,dialog[open].closing::backdrop{
  opacity:0;transition:opacity var(--exit) ease-out,transform var(--exit) ease-out;
@@ -1714,9 +1720,11 @@ function passFrame(from,to,length,k=1){
  return time
 }
 function cancelFlight(){
- const {art,paper,content}=flight
+ const {art,paper,content,labels}=flight
  flight=null
  for(const motion of [art,paper,...content])motion.cancel()
+ for(const label of labels)label.remove()
+ modal.classList.remove('moving-labels')
 }
 function restoreCanvas(){
  if(!flight)return
@@ -1732,11 +1740,80 @@ function landCard(){
  activator.classList.remove('origin-card')
  modal.close()
 }
+// Measure before the sheet starts moving. Its clip and opacity must not
+// affect the two labels, which travel independently of the controls.
+function labelLayout(node){
+ const {left,top,width,height}=node.getBoundingClientRect()
+ const style=getComputedStyle(node)
+ return {left,top,width,height,size:parseFloat(style.fontSize),weight:style.fontWeight,
+  spacing:style.letterSpacing,color:style.color,text:node.textContent}
+}
+function labelPairs(){
+ return [['strong','#term'],['small','#spanish']].map(([selector,id])=>({
+  from:labelLayout(activator.querySelector(selector)),to:labelLayout($(id))
+ }))
+}
+function moveLabels(pairs,panel,start,end,progress,entering,timing,interrupted){
+ const labels=[]
+ const [title]=pairs
+ const across=title.to.left>=end.right
+ const fromRight=start.left>title.to.left
+ // Start rising once the moving canvas has cleared the text column.
+ const clearance=start.right-Math.max(title.from.left,title.to.left)+12
+ const turn=clearance>0?Math.min(.86,Math.max(.56,clearance/(start.right-end.right))):.56
+ const grows=title.to.height/title.to.size>title.from.height/title.from.size+.5
+ const shrinks=title.from.height/title.from.size>title.to.height/title.to.size+.5
+ const mix=(a,b,t)=>a+(b-a)*t
+ for(const {from,to} of pairs){
+  // Keep the original line breaks at each end. Dissolve between layouts
+  // only when the text wraps differently or its capitalization changes.
+  const wraps=Math.abs(from.height/from.size-to.height/to.size)>.5
+  const layers=wraps||from.text!==to.text?[from,to]:[to]
+  for(const layout of layers){
+   const label=document.createElement('span')
+   label.className='moving-label'
+   label.setAttribute('aria-hidden','true')
+   label.textContent=layout.text
+   Object.assign(label.style,{width:layout.width+'px',fontSize:layout.size+'px',
+    fontWeight:layout.weight,letterSpacing:layout.spacing,color:layout.color})
+   const frames=Array.from({length:41},(_,i)=>{
+    const t=entering?i/40:progress*(1-i/40)
+    // Round the lower right corner of the moving canvas on wide layouts.
+    const rise=clamp((t-turn)/(1-turn))
+    const x=!across?t:fromRight?rise:1-(1-clamp(t/turn))**1.4
+    const y=across?smooth(rise):t
+    const left=mix(from.left,to.left,x)-panel.left
+    const bottom=mix(start.bottom,end.bottom,t)
+    const anchor=bottom+mix(title.from.top-start.bottom,title.to.top-end.bottom,y)
+    // Make space for a second line before it appears. Keep the two
+    // baselines together even on the curved part of the path.
+    const gap=grows?smooth(clamp((t-.16)/.25)):shrinks?smooth(clamp((t-.6)/.25)):t
+    const top=anchor+mix(from.top-title.from.top,to.top-title.to.top,gap)-panel.top
+    const scale=mix(from.size,to.size,t)/layout.size
+    const blend=smooth(clamp((t-.4)/.2))
+    const visible=to.top+to.height>panel.bottom?1-smooth(clamp((t-.35)/.48)):1
+    const opacity=visible*(layers.length===1?1:layout===from?1-blend:blend)
+    return {transform:`translate(${left}px,${top}px) scale(${scale})`,opacity}
+   })
+   if(interrupted)frames[0]=interrupted[labels.length]
+   modal.append(label)
+   label.animate(frames,{...timing,id:'card-label'})
+   labels.push(label)
+  }
+ }
+ modal.classList.add('moving-labels')
+ return labels
+}
 function flyCanvas(entering){
  const thumb=activator.querySelector('canvas')
  const start=thumb.getBoundingClientRect()
  const panel=modal.getBoundingClientRect()
  const end=flight?.end ?? demo.getBoundingClientRect()
+ const pairs=flight?.pairs ?? labelPairs()
+ const interrupted=flight?.labels.map(label=>{
+  const {transform,opacity}=getComputedStyle(label)
+  return {transform,opacity}
+ })
  const dx=start.left-end.left,dy=start.top-end.top
  const small=`translate(${dx}px,${dy}px) scale(${start.width/end.width})`
  const full='translate(0px,0px) scale(1)'
@@ -1770,10 +1847,12 @@ function flyCanvas(entering){
  ]:[
   {clipPath:clipPath==='none'?expanded:clipPath,opacity,transform},{clipPath:crop,opacity:0,transform:offset}
  ],{...timing,id:'card-sheet'})
+ const reveal=pairs[0].to.left>=end.right ? .45 : .28
  const content=elements.map((el,i)=>el.animate(entering?
   [{opacity:0},{opacity:1}]:[{opacity:alpha[i]},{opacity:0}],
-  {id:'card-content',duration:duration*(entering ? .32 : .25),delay:entering?duration*.28:0,fill:'both',easing:'ease-out'}))
- flight={art,paper,content,entering,end}
+  {id:'card-content',duration:duration*(entering ? .32 : .18),delay:entering?duration*reveal:0,fill:'both',easing:'ease-out'}))
+ const labels=moveLabels(pairs,panel,start,end,progress,entering,timing,interrupted)
+ flight={art,paper,content,entering,end,labels,pairs}
  art.onfinish=()=>{
   if(flight?.art!==art)return
   if(entering)restoreCanvas()
