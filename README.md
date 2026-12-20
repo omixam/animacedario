@@ -2,9 +2,9 @@
 
 **Aprende, crea, refina y revisa animaciones en castellano.** Explora 200 animaciones en el diccionario visual o describe a tu agente cómo quieres que se mueva algo. La skill le ayuda a traducir tus palabras a cambios concretos en tu proyecto.
 
-[Explorar el diccionario](https://omixam.github.io/animacedario/) · [Conocer la skill](https://omixam.github.io/animacedario/skill/) · [Descargar el diccionario HTML](https://github.com/omixam/animacedario/raw/refs/heads/main/animacedario/assets/diccionario.html) · [Descargar la skill con el diccionario](https://github.com/omixam/animacedario/raw/refs/heads/main/animacedario.zip) · [Instalar la skill](#instalar-la-skill)
+[Explorar el diccionario](https://animacedario.com/) · [Conocer la skill](https://animacedario.com/skill/) · [Descargar el diccionario HTML](https://github.com/omixam/animacedario/raw/refs/heads/main/animacedario/assets/diccionario.html) · [Descargar la skill con el diccionario](https://github.com/omixam/animacedario/raw/refs/heads/main/animacedario.zip) · [Instalar la skill](#instalar-la-skill)
 
-[![Diccionario visual de Animacedario con el buscador, los filtros y las seis primeras animaciones](docs/animacedario.png)](https://omixam.github.io/animacedario/)
+[![Diccionario visual de Animacedario con el buscador, los filtros y las seis primeras animaciones](docs/animacedario.png)](https://animacedario.com/)
 
 ## Usa tus propias palabras
 
@@ -14,7 +14,7 @@ Con la skill instalada, abre una sesión en tu proyecto y describe el movimiento
 
 > ¿Cómo se llama cuando el panel se pasa un poquito y vuelve a su sitio?
 
-**[Overshoot · Sobrepaso](https://omixam.github.io/animacedario/#overshoot)**. El panel cruza su destino y vuelve a él. Si lo que ves es una pelota que toca el suelo y vuelve a subir, busca [bounce](https://omixam.github.io/animacedario/#bounce).
+**[Overshoot · Sobrepaso](https://animacedario.com/#overshoot)**. El panel cruza su destino y vuelve a él. Si lo que ves es una pelota que toca el suelo y vuelve a subir, busca [bounce](https://animacedario.com/#bounce).
 
 ### Crear
 
@@ -34,22 +34,22 @@ El agente parte de la animación actual y ajusta solo el recorrido. Si las tarje
 
 El agente comprueba qué ocurre entre el último fotograma y el primero. Si solo tiene una captura, explica qué puede observar y qué necesita para confirmar la causa. Si pides un diagnóstico, deja los archivos intactos.
 
-[Prueba los cuatro ejemplos interactivos](https://omixam.github.io/animacedario/skill/) o consulta la [guía de dirección por sensaciones](animacedario/references/direccion.md).
+[Prueba los cuatro ejemplos interactivos](https://animacedario.com/skill/) o consulta la [guía de dirección por sensaciones](animacedario/references/direccion.md).
 
 ## Explorar el diccionario
 
-El [diccionario visual](https://omixam.github.io/animacedario/) reúne **200 conceptos y 2.000 expresiones** de España y América Latina en 11 disciplinas. Cada ficha incluye una animación interactiva, diez expresiones y un prompt editable. Por ejemplo, busca «clavado al bombo» para descubrir [Beat sync · Sincronía musical](https://omixam.github.io/animacedario/#beat-sync).
+El [diccionario visual](https://animacedario.com/) reúne **200 conceptos y 2.000 expresiones** de España y América Latina en 11 disciplinas. Cada ficha incluye una animación interactiva, diez expresiones y un prompt editable. Por ejemplo, busca «clavado al bombo» para descubrir [Beat sync · Sincronía musical](https://animacedario.com/#beat-sync).
 
-1. Abre [Animacedario](https://omixam.github.io/animacedario/) o descarga el [archivo HTML](https://github.com/omixam/animacedario/raw/refs/heads/main/animacedario/assets/diccionario.html) y ábrelo en tu navegador. La descarga funciona sin conexión, sin servidor y sin instalar la skill.
+1. Abre [Animacedario](https://animacedario.com/) o descarga el [archivo HTML](https://github.com/omixam/animacedario/raw/refs/heads/main/animacedario/assets/diccionario.html) y ábrelo en tu navegador. La descarga funciona sin conexión, sin servidor y sin instalar la skill.
 2. Busca una expresión como «en cascada», un nombre en inglés o una categoría. Hay ejemplos de tiempo y física, interfaz, tipografía, grafismo, cámara y montaje.
 3. Abre una ficha. Puedes pausar, recorrer el movimiento y cambiar su duración. Algunas fichas permiten ajustar propiedades como el desfase o la rigidez.
 4. Pulsa «Copiar prompt» para llevarte la descripción con los ajustes de la ficha. La velocidad de previsualización solo cambia la reproducción.
 
 Si editas el prompt, puedes alternar entre «Usar ajustes» y «Ver mi texto» sin perder tu versión. Cada ficha conserva su borrador hasta que recargas la página o sales del diccionario.
 
-Las fichas de [sincronía musical](https://omixam.github.io/animacedario/#beat-sync), [montaje en J](https://omixam.github.io/animacedario/#j-cut), [sincronización labial](https://omixam.github.io/animacedario/#lip-sync) y otras técnicas audiovisuales incluyen sonido sintetizado opcional. Pulsa «Activar sonido» dentro de la ficha para escucharlo. La galería siempre es silenciosa.
+Las fichas de [sincronía musical](https://animacedario.com/#beat-sync), [montaje en J](https://animacedario.com/#j-cut), [sincronización labial](https://animacedario.com/#lip-sync) y otras técnicas audiovisuales incluyen sonido sintetizado opcional. Pulsa «Activar sonido» dentro de la ficha para escucharlo. La galería siempre es silenciosa.
 
-Los corazones guardan favoritos en el navegador cuando está disponible el almacenamiento local. Para compartir una ficha, ábrela en la web y copia la dirección del navegador, por ejemplo [la de Overshoot](https://omixam.github.io/animacedario/#overshoot). Si usas el HTML sin conexión, la dirección apunta a un archivo de tu equipo.
+Los corazones guardan favoritos en el navegador cuando está disponible el almacenamiento local. Para compartir una ficha, ábrela en la web y copia la dirección del navegador, por ejemplo [la de Overshoot](https://animacedario.com/#overshoot). Si usas el HTML sin conexión, la dirección apunta a un archivo de tu equipo.
 
 ## Instalar la skill
 
@@ -59,7 +59,7 @@ Para elegir la skill expresamente, escribe `$animacedario` en Codex o `/animaced
 
 ### Con el instalador de skills
 
-Con Node.js y npm, elige el comando de tu agente. También puedes [configurar y copiar el comando en la web](https://omixam.github.io/animacedario/skill/#instalar).
+Con Node.js y npm, elige el comando de tu agente. También puedes [configurar y copiar el comando en la web](https://animacedario.com/skill/#instalar).
 
 **Codex**
 

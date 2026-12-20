@@ -50,7 +50,7 @@ with zipfile.ZipFile(base.parent/'animacedario.zip','w') as z:
         entry.external_attr = 0o100644 << 16
         z.writestr(entry, (skill/name).read_bytes(), compress_type=zipfile.ZIP_DEFLATED)
 
-# GitHub Pages serves docs/. The standalone edition keeps working from file://.
+# Cloudflare Workers and GitHub Pages serve docs/. The standalone edition keeps working from file://.
 site = base.parent / 'docs'
 (site / 'skill').mkdir(parents=True, exist_ok=True)
 (site / '.nojekyll').touch()
@@ -72,6 +72,8 @@ for is_skill in (False, True):
     description = ('Aprende, crea, refina y revisa animaciones con tus palabras. Instala Animacedario en Codex, Cursor o Claude Code.'
                    if is_skill else 'Explora 200 animaciones interactivas en castellano. Aprende sus nombres técnicos, ajusta el movimiento y copia el prompt.')
     meta = f'<meta name="description" content="{description}"><link rel="icon" href="{prefix}favicon.svg">'
+    canonical = 'https://animacedario.com/' + ('skill/' if is_skill else '')
+    meta += f'<link rel="canonical" href="{canonical}">'
     top = head.replace('<style>',meta+'<style>').replace('</style>',(base/'site.css').read_text()+'</style>')
     if is_skill:
         top = top.replace('Animacedario · Diccionario visual de animación','La skill de Animacedario · Instalación y descarga')

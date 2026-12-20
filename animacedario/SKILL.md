@@ -26,7 +26,7 @@ Combina acciones si se piden juntas. «Solo explícame», «sin código» y «si
 
 ## Referencias bajo demanda
 
-Abre únicamente el módulo pertinente o busca una frase dentro de las tablas. Cada fila reúne expresiones coloquiales, término y rasgo diferenciador. Para ver ejemplos usa [el diccionario local](assets/diccionario.html) desde la carpeta de la skill. Si el cliente no expone archivos, usa [la web](https://omixam.github.io/animacedario/). No cargues el HTML para resolver consultas textuales.
+Abre únicamente el módulo pertinente o busca una frase dentro de las tablas. Cada fila reúne expresiones coloquiales, término y rasgo diferenciador. Para ver ejemplos usa [el diccionario local](assets/diccionario.html) desde la carpeta de la skill. Si el cliente no expone archivos, usa [la web](https://animacedario.com/). No cargues el HTML para resolver consultas textuales.
 
 | Campo | Fundamentos | Técnicas específicas |
 |---|---|---|

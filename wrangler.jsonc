@@ -3,6 +3,10 @@
   "compatibility_date": "2026-06-01",
   "main": "web/worker.mjs",
   "workers_dev": true,
+  "routes": [
+    { "pattern": "animacedario.com", "custom_domain": true },
+    { "pattern": "www.animacedario.com", "custom_domain": true }
+  ],
   "assets": {
     "directory": "./docs",
     "binding": "ASSETS",
