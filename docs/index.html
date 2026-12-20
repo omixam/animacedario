@@ -1904,14 +1904,34 @@ function labelPairs(){
   from:labelLayout(activator.querySelector(selector)),to:labelLayout($(id))
  }))
 }
+// Both axes move continuously. Bend the path only as much as needed to
+// keep the title below the moving player until it clears the right edge.
+function titlePath({from,to},start,end){
+ const dx=to.left-from.left
+ const dy=to.top-from.top
+ if(to.left<end.right)return t=>[from.left+dx*t,from.top+dy*t]
+ const x=t=>from.left+dx*(dx>0?1-(1-t)**1.8:t*t)
+ const bottomDelta=end.bottom-start.bottom
+ const follow=bottomDelta<0?bottomDelta/2:bottomDelta
+ // The fourth-power finish eases the text into place. Its lift is at
+ // most 4*t^power, so we can bound it at each sampled position.
+ let power=2.2
+ for(let i=1;i<40 && follow>dy;i++){
+  const t=i/40
+  if(x(t)>=start.right+(end.right-start.right)*t+8)break
+  const room=Math.max(1,from.top-start.bottom-6+(follow-bottomDelta)*t)
+  const lift=follow*t-dy
+  if(lift>room)power=Math.max(power,Math.log(room/(4*lift))/Math.log(t))
+ }
+ return t=>{
+  const lift=t**power
+  return [to.left+(x(t)-to.left)*(1-lift*lift)**3,to.top+(follow*t-dy)*(1-lift)**4]
+ }
+}
 function moveLabels(pairs,panel,start,end,progress,entering,timing,interrupted){
  const labels=[]
  const [title]=pairs
- const across=title.to.left>=end.right
- const fromRight=start.left>title.to.left
- // Start rising once the moving canvas has cleared the text column.
- const clearance=start.right-Math.max(title.from.left,title.to.left)+12
- const turn=clearance>0?Math.min(.86,Math.max(.56,clearance/(start.right-end.right))):.56
+ const path=titlePath(title,start,end)
  const grows=title.to.height/title.to.size>title.from.height/title.from.size+.5
  const shrinks=title.from.height/title.from.size>title.to.height/title.to.size+.5
  const mix=(a,b,t)=>a+(b-a)*t
@@ -1929,17 +1949,12 @@ function moveLabels(pairs,panel,start,end,progress,entering,timing,interrupted){
     fontWeight:layout.weight,letterSpacing:layout.spacing,color:layout.color})
    const frames=Array.from({length:41},(_,i)=>{
     const t=entering?i/40:progress*(1-i/40)
-    // Round the lower right corner of the moving canvas on wide layouts.
-    const rise=clamp((t-turn)/(1-turn))
-    const x=!across?t:fromRight?rise:1-(1-clamp(t/turn))**1.4
-    const y=across?smooth(rise):t
-    const left=mix(from.left,to.left,x)-panel.left
-    const bottom=mix(start.bottom,end.bottom,t)
-    const anchor=bottom+mix(title.from.top-start.bottom,title.to.top-end.bottom,y)
+    const [x,y]=path(t)
+    const left=x-panel.left
     // Make space for a second line before it appears. Keep the two
     // baselines together even on the curved part of the path.
     const gap=grows?smooth(clamp((t-.16)/.25)):shrinks?smooth(clamp((t-.6)/.25)):t
-    const top=anchor+mix(from.top-title.from.top,to.top-title.to.top,gap)-panel.top
+    const top=y+mix(from.top-title.from.top,to.top-title.to.top,gap)-panel.top
     const scale=mix(from.size,to.size,t)/layout.size
     const blend=smooth(clamp((t-.4)/.2))
     const visible=to.top+to.height>panel.bottom?1-smooth(clamp((t-.35)/.48)):1
@@ -1998,7 +2013,7 @@ function flyCanvas(entering){
  ]:[
   {clipPath:clipPath==='none'?expanded:clipPath,opacity,transform},{clipPath:crop,opacity:0,transform:offset}
  ],{...timing,id:'card-sheet'})
- const reveal=pairs[0].to.left>=end.right ? .45 : .28
+ const reveal=pairs[0].to.left>=end.right ? .55 : .28
  const content=elements.map((el,i)=>el.animate(entering?
   [{opacity:0},{opacity:1}]:[{opacity:alpha[i]},{opacity:0}],
   {id:'card-content',duration:duration*(entering ? .32 : .18),delay:entering?duration*reveal:0,fill:'both',easing:'ease-out'}))
