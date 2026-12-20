@@ -159,7 +159,7 @@ function defaultDuration(i,thumbnail=false){
  return thumbnail?2200:i>=96?2000:1600
 }
 let opening,returning,activator
-const cardOpenDuration=300,cardCloseDuration=200
+const cardOpenDuration=800,cardCloseDuration=600
 function cardPose(origin){
  const end=modal.getBoundingClientRect()
  const dx=origin.left+origin.width/2-end.left-end.width/2

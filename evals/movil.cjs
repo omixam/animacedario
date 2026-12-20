@@ -64,7 +64,7 @@ async function check(browser, url, width, height, reduce) {
   if (reduce) assert.equal(poses, null)
   else {
     const [duration, start, end, mid] = poses
-    assert.equal(duration, 300)
+    assert.equal(duration, 800)
     assert(Math.abs(start.x-rect.x-rect.width/2)<1 && Math.abs(start.y-rect.y-rect.height/2)<1)
     assert(start.width < mid.width && mid.width < end.width)
   }
@@ -161,7 +161,7 @@ async function check(browser, url, width, height, reduce) {
     }, {once:true})
   })
   await page.touchscreen.tap(close.x + close.width / 2, close.y + close.height / 2)
-  assert.equal(await page.evaluate(() => window.closeDuration), reduce ? undefined : 200)
+  assert.equal(await page.evaluate(() => window.closeDuration), reduce ? undefined : 600)
   await page.waitForFunction(() => !location.hash && !document.querySelector('dialog[open]'))
   assert.equal(await page.locator('#q').inputValue(), 'clavado al bombo')
   await page.goBack()
