@@ -76,12 +76,9 @@ function compare() {
     ctx.restore()
   }
 }
+const updateExamplePlayback = createPlaybackControl(toggle)
 function updateToggle() {
-  const title = playing ? 'Pausar' : 'Reproducir'
-  toggle.querySelector('span').textContent = title
-  toggle.querySelector('path').setAttribute('d', playing ? 'M8 5V19M16 5V19' : 'M6 4L20 12 6 20Z')
-  toggle.setAttribute('aria-label', title)
-  toggle.title = title
+  updateExamplePlayback(!playing)
 }
 updateToggle()
 function renderExample() {

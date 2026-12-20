@@ -1,12 +1,12 @@
 const $=s=>document.querySelector(s),grid=$('#grid'),modal=$('#modal'),q=$('#q'),demo=$('#demo'),seek=$('#seek'),duration=$('#duration'),amount=$('#amount'),speed=$('#speed')
 const icon=path=>'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="'+path+'"/></svg>'
-const heart=icon('M12 21 3.5 12 A5.6 5.6 0 0 1 12 4.7 A5.6 5.6 0 0 1 20.5 12Z'),pause=icon('M8 5V19M16 5V19'),play=icon('M6 4L20 12 6 20Z')
+const heart=icon('M12 21 3.5 12 A5.6 5.6 0 0 1 12 4.7 A5.6 5.6 0 0 1 20.5 12Z')
 const pauseButton=$('#pause'),favoritesButton=$('#favs')
-pauseButton.innerHTML='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path class="pause-left" d="M8 5 L8 12 L8 19"/><path class="pause-right" d="M16 5 L16 12 L16 19"/></svg><span class="toolbar-label" aria-hidden="true"><span class="pause-label">Pausar</span><span class="play-label">Reproducir</span></span>'
+const updateGalleryPlayback=createPlaybackControl(pauseButton,true)
+const updateCardPlayback=createPlaybackControl($('#play'))
 favoritesButton.innerHTML=heart+'<span>Favoritos</span>'
 const favoriteIcon=favoritesButton.querySelector('svg')
 const favoriteLabel=favoritesButton.querySelector('span')
-const pausePaths=pauseButton.querySelectorAll('path')
 // All favorite hearts share the same pulse and can reverse from their current scale.
 const heartPulses=new Map()
 function cancelHeartPulse(icon){
@@ -268,13 +268,8 @@ function render(animateChanges=false){
  }
 }
 function controls(){
- let title=paused?'Reproducir':'Pausar'
- pauseButton.dataset.paused=String(paused)
- pauseButton.setAttribute('aria-label',title)
- pauseButton.title=title
- pausePaths[0].setAttribute('d',paused?'M7 5 L7 12 L7 19':'M8 5 L8 12 L8 19')
- pausePaths[1].setAttribute('d',paused?'M7 5 L19 12 L7 19':'M16 5 L16 12 L16 19')
- $('#play').innerHTML=running?pause:play;$('#play').setAttribute('aria-label',running?'Pausar':'Reproducir')
+ updateGalleryPlayback(paused)
+ updateCardPlayback(!running)
 }
 reducedUI.addEventListener('change',event=>{
  if(!event.matches)return

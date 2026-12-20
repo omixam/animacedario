@@ -182,11 +182,13 @@ details[open]>summary::before{transform:rotate(45deg)}
  .chip{min-height:38px}
 }
 
-/* Keep the toolbar labels and icon geometry stable throughout their gestures. */
-#pause .pause-left{d:path("M8 5 L8 12 L8 19")}
-#pause .pause-right{d:path("M16 5 L16 12 L16 19")}
-#pause[data-paused=true] .pause-left{d:path("M7 5 L7 12 L7 19")}
-#pause[data-paused=true] .pause-right{d:path("M7 5 L19 12 L7 19")}
+/* Shared playback icon, with the text transition reserved for the toolbar. */
+.playback-toggle{position:relative}
+.playback-label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.playback-toggle .pause-left{d:path("M8 5 L8 12 L8 19")}
+.playback-toggle .pause-right{d:path("M16 5 L16 12 L16 19")}
+.playback-toggle[data-paused=true] .pause-left{d:path("M7 5 L7 12 L7 19")}
+.playback-toggle[data-paused=true] .pause-right{d:path("M7 5 L19 12 L7 19")}
 #pause .toolbar-label>span{grid-area:1/1;opacity:0}
 #pause[data-paused=false] .pause-label,#pause[data-paused=true] .play-label{opacity:1}
 #favs svg{fill:transparent}
@@ -204,7 +206,8 @@ details[open]>summary::before{transform:rotate(45deg)}
  .tools #favs.on:hover{background:var(--accent);border-color:var(--accent);color:var(--paper);box-shadow:none}
 }
 @media(prefers-reduced-motion:no-preference){
- #pause path{transition:d 260ms var(--ease-out),transform 180ms var(--ease-out)}
+ .playback-toggle path{transition:d 260ms var(--ease-out),transform 180ms var(--ease-out)}
+ .playback-toggle>svg{transition:transform 180ms var(--ease-out)}
  #pause>svg,#pause .toolbar-label{transition:translate 230ms var(--ease-out),transform 180ms var(--ease-out)}
  #pause .toolbar-label>span{transition:opacity 180ms ease-out,transform 230ms var(--ease-out)}
  #pause .pause-label{transform:translateY(-5px)}
@@ -212,10 +215,13 @@ details[open]>summary::before{transform:rotate(45deg)}
  #pause[data-paused=false] .pause-label,#pause[data-paused=true] .play-label{transform:none}
  #favs svg,.save svg{transition:fill 220ms var(--ease-out),transform 180ms var(--ease-out)}
  @media (hover:hover) and (pointer:fine){
-  #pause[data-paused=false]:hover .pause-left{transform:translateX(-1px)}
-  #pause[data-paused=false]:hover .pause-right{transform:translateX(1px)}
-  #pause[data-paused=true]:hover>svg,#favs:hover svg,.save:hover svg{transform:scale(1.08)}
+  .playback-toggle[data-paused=false]:hover .pause-left{transform:translateX(-1px)}
+  .playback-toggle[data-paused=false]:hover .pause-right{transform:translateX(1px)}
+  .playback-toggle[data-paused=true]:hover>svg,#favs:hover svg,.save:hover svg{transform:scale(1.08)}
  }
+}
+@media(prefers-reduced-motion:reduce){
+ .playback-toggle path,.playback-toggle>svg,#pause .toolbar-label,#pause .toolbar-label>span{transition:none}
 }
 @media(min-width:761px) and (max-width:900px){
  #searchbox{width:45%}

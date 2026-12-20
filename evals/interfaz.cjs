@@ -28,6 +28,27 @@ async function checkIndicator(page, groupSelector, itemSelector, reduce, indices
  }
  assert.equal(await pill.count(),1)
 }
+async function checkPlayback(control, reduce) {
+ const label=await control.getAttribute('aria-label')
+ const motion=await control.evaluate(button=>{
+  const icon=button.querySelector('svg')
+  const paths=[...icon.querySelectorAll('path')]
+  const bounds=button.getBoundingClientRect()
+  button.click()
+  const after=button.getBoundingClientRect()
+  const animation=paths[1].getAnimations().find(item=>item.transitionProperty==='d')
+  return {
+   same:icon===button.querySelector('svg') && paths.every((path,index)=>path===button.querySelectorAll('path')[index]),
+   stable:bounds.width===after.width && bounds.height===after.height,
+   duration:animation?.effect.getTiming().duration
+  }
+ })
+ assert(motion.same && motion.stable)
+ assert.equal(motion.duration,reduce?undefined:260)
+ assert.notEqual(await control.getAttribute('aria-label'),label)
+ await control.press('Enter')
+ assert.equal(await control.getAttribute('aria-label'),label)
+}
 async function test(){
  const browser=await chromium.launch({channel:'chrome'})
  const server=http.createServer((req,res)=>{
@@ -92,21 +113,7 @@ async function test(){
    await page.waitForFunction(()=>galleryMoves.size===0 && galleryExits.size===0)
    assert.equal(await page.locator('#grid article:not([hidden])').count(),200)
    assert.equal(await page.locator('.gallery-exit').count(),0)
-   const pause=page.locator('#pause')
-   const pauseLabel=await pause.getAttribute('aria-label')
-   const pauseMotion=await pause.evaluate(button=>{
-    const icon=button.querySelector('svg')
-    const bounds=button.getBoundingClientRect()
-    button.click()
-    const after=button.getBoundingClientRect()
-    return {same:icon===button.querySelector('svg') && bounds.width===after.width && bounds.height===after.height,
-     animating:icon.querySelector('.pause-right').getAnimations().some(animation=>animation.transitionProperty==='d')}
-   })
-   assert(pauseMotion.same)
-   assert.equal(pauseMotion.animating,!reduce)
-   assert.notEqual(await pause.getAttribute('aria-label'),pauseLabel)
-   await pause.press('Enter')
-   assert.equal(await pause.getAttribute('aria-label'),pauseLabel)
+   await checkPlayback(page.locator('#pause'),reduce)
    const q=page.locator('#q')
    const searchMotion=await q.evaluate(input=>{
     input.value='texto';input.dispatchEvent(new Event('input',{bubbles:true}))
@@ -250,6 +257,7 @@ async function test(){
    })
    await page.waitForFunction(()=>!document.querySelector('.example-exit') && !document.querySelector('.example-content').getAnimations().length)
    assert.equal(await page.locator('#example-link').getAttribute('href'),'../#overshoot')
+   await checkPlayback(page.locator('#toggle'),reduce)
    const disclosure=page.locator('.try details').last()
    const summary=disclosure.locator('summary')
    const closedHeight=await disclosure.evaluate(el=>el.getBoundingClientRect().height)
@@ -290,6 +298,11 @@ async function test(){
     return [style.getPropertyValue('--lift').trim(),style.getPropertyValue('--rest-scale').trim()]
    })
    if(reduce)assert.deepEqual(state,['0px','1'])
+   await checkPlayback(page.locator('#play'),reduce)
+   await page.locator('#seek').fill('500')
+   assert.equal(await page.locator('#play').getAttribute('aria-label'),'Reproducir')
+   await page.locator('#again').press('Enter')
+   assert.equal(await page.locator('#play').getAttribute('aria-label'),'Pausar')
    const more=page.locator('#more')
    const expressions=page.locator('#expressions')
    assert.equal(await more.innerText(),'Ver 7 expresiones más')

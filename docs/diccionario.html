@@ -388,11 +388,13 @@ details[open]>summary::before{transform:rotate(45deg)}
  .chip{min-height:38px}
 }
 
-/* Keep the toolbar labels and icon geometry stable throughout their gestures. */
-#pause .pause-left{d:path("M8 5 L8 12 L8 19")}
-#pause .pause-right{d:path("M16 5 L16 12 L16 19")}
-#pause[data-paused=true] .pause-left{d:path("M7 5 L7 12 L7 19")}
-#pause[data-paused=true] .pause-right{d:path("M7 5 L19 12 L7 19")}
+/* Shared playback icon, with the text transition reserved for the toolbar. */
+.playback-toggle{position:relative}
+.playback-label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.playback-toggle .pause-left{d:path("M8 5 L8 12 L8 19")}
+.playback-toggle .pause-right{d:path("M16 5 L16 12 L16 19")}
+.playback-toggle[data-paused=true] .pause-left{d:path("M7 5 L7 12 L7 19")}
+.playback-toggle[data-paused=true] .pause-right{d:path("M7 5 L19 12 L7 19")}
 #pause .toolbar-label>span{grid-area:1/1;opacity:0}
 #pause[data-paused=false] .pause-label,#pause[data-paused=true] .play-label{opacity:1}
 #favs svg{fill:transparent}
@@ -410,7 +412,8 @@ details[open]>summary::before{transform:rotate(45deg)}
  .tools #favs.on:hover{background:var(--accent);border-color:var(--accent);color:var(--paper);box-shadow:none}
 }
 @media(prefers-reduced-motion:no-preference){
- #pause path{transition:d 260ms var(--ease-out),transform 180ms var(--ease-out)}
+ .playback-toggle path{transition:d 260ms var(--ease-out),transform 180ms var(--ease-out)}
+ .playback-toggle>svg{transition:transform 180ms var(--ease-out)}
  #pause>svg,#pause .toolbar-label{transition:translate 230ms var(--ease-out),transform 180ms var(--ease-out)}
  #pause .toolbar-label>span{transition:opacity 180ms ease-out,transform 230ms var(--ease-out)}
  #pause .pause-label{transform:translateY(-5px)}
@@ -418,10 +421,13 @@ details[open]>summary::before{transform:rotate(45deg)}
  #pause[data-paused=false] .pause-label,#pause[data-paused=true] .play-label{transform:none}
  #favs svg,.save svg{transition:fill 220ms var(--ease-out),transform 180ms var(--ease-out)}
  @media (hover:hover) and (pointer:fine){
-  #pause[data-paused=false]:hover .pause-left{transform:translateX(-1px)}
-  #pause[data-paused=false]:hover .pause-right{transform:translateX(1px)}
-  #pause[data-paused=true]:hover>svg,#favs:hover svg,.save:hover svg{transform:scale(1.08)}
+  .playback-toggle[data-paused=false]:hover .pause-left{transform:translateX(-1px)}
+  .playback-toggle[data-paused=false]:hover .pause-right{transform:translateX(1px)}
+  .playback-toggle[data-paused=true]:hover>svg,#favs:hover svg,.save:hover svg{transform:scale(1.08)}
  }
+}
+@media(prefers-reduced-motion:reduce){
+ .playback-toggle path,.playback-toggle>svg,#pause .toolbar-label,#pause .toolbar-label>span{transition:none}
 }
 @media(min-width:761px) and (max-width:900px){
  #searchbox{width:45%}
@@ -1529,6 +1535,34 @@ const uiStyle = getComputedStyle(document.documentElement)
 const uiDuration = name => parseFloat(uiStyle.getPropertyValue(name))
 const uiEase = uiStyle.getPropertyValue('--ease-out').trim()
 
+// Each player retains the same SVG paths and changes only its playback state.
+function createPlaybackControl(button, visibleLabel = false) {
+  button.classList.add('playback-toggle')
+  const icon = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path class="pause-left" d="M8 5 L8 12 L8 19"/><path class="pause-right" d="M16 5 L16 12 L16 19"/></svg>'
+  const label = visibleLabel
+    ? '<span class="toolbar-label" aria-hidden="true"><span class="pause-label">Pausar</span><span class="play-label">Reproducir</span></span>'
+    : '<span class="playback-label" aria-hidden="true"></span>'
+  button.innerHTML = icon + label
+  const paths = button.querySelectorAll('path')
+  const hiddenLabel = button.querySelector('.playback-label')
+  const stopMotion = () => button.getAnimations?.({subtree:true}).forEach(animation => animation.cancel())
+  reducedUI.addEventListener('change', event => { if (event.matches) stopMotion() })
+
+  return paused => {
+    const state = String(paused)
+    if (button.dataset.paused === state) return
+    const title = paused ? 'Reproducir' : 'Pausar'
+    button.dataset.paused = state
+    button.setAttribute('aria-label', title)
+    button.title = title
+    if (hiddenLabel) hiddenLabel.textContent = title
+    // SVG attributes also supply the final state if CSS path interpolation is unavailable.
+    paths[0].setAttribute('d', paused ? 'M7 5 L7 12 L7 19' : 'M8 5 L8 12 L8 19')
+    paths[1].setAttribute('d', paused ? 'M7 5 L19 12 L7 19' : 'M16 5 L16 12 L16 19')
+    if (reducedUI.matches) stopMotion()
+  }
+}
+
 function setupNavigation() {
  const marker = document.querySelector('.current-line')
  if (!marker || !marker.animate) return
@@ -1741,13 +1775,13 @@ function createSelectionIndicator(group, items, initialIndex, radius) {
 
 const $=s=>document.querySelector(s),grid=$('#grid'),modal=$('#modal'),q=$('#q'),demo=$('#demo'),seek=$('#seek'),duration=$('#duration'),amount=$('#amount'),speed=$('#speed')
 const icon=path=>'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="'+path+'"/></svg>'
-const heart=icon('M12 21 3.5 12 A5.6 5.6 0 0 1 12 4.7 A5.6 5.6 0 0 1 20.5 12Z'),pause=icon('M8 5V19M16 5V19'),play=icon('M6 4L20 12 6 20Z')
+const heart=icon('M12 21 3.5 12 A5.6 5.6 0 0 1 12 4.7 A5.6 5.6 0 0 1 20.5 12Z')
 const pauseButton=$('#pause'),favoritesButton=$('#favs')
-pauseButton.innerHTML='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path class="pause-left" d="M8 5 L8 12 L8 19"/><path class="pause-right" d="M16 5 L16 12 L16 19"/></svg><span class="toolbar-label" aria-hidden="true"><span class="pause-label">Pausar</span><span class="play-label">Reproducir</span></span>'
+const updateGalleryPlayback=createPlaybackControl(pauseButton,true)
+const updateCardPlayback=createPlaybackControl($('#play'))
 favoritesButton.innerHTML=heart+'<span>Favoritos</span>'
 const favoriteIcon=favoritesButton.querySelector('svg')
 const favoriteLabel=favoritesButton.querySelector('span')
-const pausePaths=pauseButton.querySelectorAll('path')
 // All favorite hearts share the same pulse and can reverse from their current scale.
 const heartPulses=new Map()
 function cancelHeartPulse(icon){
@@ -2009,13 +2043,8 @@ function render(animateChanges=false){
  }
 }
 function controls(){
- let title=paused?'Reproducir':'Pausar'
- pauseButton.dataset.paused=String(paused)
- pauseButton.setAttribute('aria-label',title)
- pauseButton.title=title
- pausePaths[0].setAttribute('d',paused?'M7 5 L7 12 L7 19':'M8 5 L8 12 L8 19')
- pausePaths[1].setAttribute('d',paused?'M7 5 L19 12 L7 19':'M16 5 L16 12 L16 19')
- $('#play').innerHTML=running?pause:play;$('#play').setAttribute('aria-label',running?'Pausar':'Reproducir')
+ updateGalleryPlayback(paused)
+ updateCardPlayback(!running)
 }
 reducedUI.addEventListener('change',event=>{
  if(!event.matches)return

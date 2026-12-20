@@ -5,6 +5,34 @@ const uiStyle = getComputedStyle(document.documentElement)
 const uiDuration = name => parseFloat(uiStyle.getPropertyValue(name))
 const uiEase = uiStyle.getPropertyValue('--ease-out').trim()
 
+// Each player retains the same SVG paths and changes only its playback state.
+function createPlaybackControl(button, visibleLabel = false) {
+  button.classList.add('playback-toggle')
+  const icon = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path class="pause-left" d="M8 5 L8 12 L8 19"/><path class="pause-right" d="M16 5 L16 12 L16 19"/></svg>'
+  const label = visibleLabel
+    ? '<span class="toolbar-label" aria-hidden="true"><span class="pause-label">Pausar</span><span class="play-label">Reproducir</span></span>'
+    : '<span class="playback-label" aria-hidden="true"></span>'
+  button.innerHTML = icon + label
+  const paths = button.querySelectorAll('path')
+  const hiddenLabel = button.querySelector('.playback-label')
+  const stopMotion = () => button.getAnimations?.({subtree:true}).forEach(animation => animation.cancel())
+  reducedUI.addEventListener('change', event => { if (event.matches) stopMotion() })
+
+  return paused => {
+    const state = String(paused)
+    if (button.dataset.paused === state) return
+    const title = paused ? 'Reproducir' : 'Pausar'
+    button.dataset.paused = state
+    button.setAttribute('aria-label', title)
+    button.title = title
+    if (hiddenLabel) hiddenLabel.textContent = title
+    // SVG attributes also supply the final state if CSS path interpolation is unavailable.
+    paths[0].setAttribute('d', paused ? 'M7 5 L7 12 L7 19' : 'M8 5 L8 12 L8 19')
+    paths[1].setAttribute('d', paused ? 'M7 5 L19 12 L7 19' : 'M16 5 L16 12 L16 19')
+    if (reducedUI.matches) stopMotion()
+  }
+}
+
 function setupNavigation() {
  const marker = document.querySelector('.current-line')
  if (!marker || !marker.animate) return
