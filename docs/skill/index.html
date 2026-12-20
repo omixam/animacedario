@@ -252,7 +252,7 @@ button:not(.chip),#searchbox,.agent-options label,.downloads a,.site-footer a{
 .card:focus-visible strong::after,.sections a:focus-visible::after{
  transform:scaleX(1);opacity:1;transition-duration:var(--enter);
 }
-.save svg{fill:transparent;transition:fill var(--feedback) ease-out}
+.save svg{fill:transparent}
 .save.saved svg{fill:currentColor}
 @media (hover:hover) and (pointer:fine){
  button:hover{color:var(--accent)}
@@ -416,11 +416,11 @@ details[open]>summary::before{transform:rotate(45deg)}
  #pause .pause-label{transform:translateY(-5px)}
  #pause .play-label{transform:translateY(5px)}
  #pause[data-paused=false] .pause-label,#pause[data-paused=true] .play-label{transform:none}
- #favs svg{transition:fill 220ms var(--ease-out),transform 180ms var(--ease-out)}
+ #favs svg,.save svg{transition:fill 220ms var(--ease-out),transform 180ms var(--ease-out)}
  @media (hover:hover) and (pointer:fine){
   #pause[data-paused=false]:hover .pause-left{transform:translateX(-1px)}
   #pause[data-paused=false]:hover .pause-right{transform:translateX(1px)}
-  #pause[data-paused=true]:hover>svg,#favs:hover svg{transform:scale(1.08)}
+  #pause[data-paused=true]:hover>svg,#favs:hover svg,.save:hover svg{transform:scale(1.08)}
  }
 }
 @media(min-width:761px) and (max-width:900px){
@@ -447,11 +447,6 @@ details[open]>summary::before{transform:rotate(45deg)}
 @media(pointer:coarse) and (min-width:931px){
  .close-strip{background:linear-gradient(to right,#f4f2ee 52.38%,var(--paper) 52.38%)}
  .copyarea{padding-top:0}
-}
-@media(prefers-reduced-motion:no-preference){
- .save svg{transition:fill var(--feedback) ease-out,scale var(--exit) var(--ease-out)}
- .save:active svg{scale:.87;transition-duration:80ms}
- .save.saved:not(:active) svg{scale:1.08;transition:fill var(--feedback) ease-out,scale 240ms cubic-bezier(.2,1.6,.4,1)}
 }
 
 a{color:inherit;text-underline-offset:4px}

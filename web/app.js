@@ -7,7 +7,36 @@ favoritesButton.innerHTML=heart+'<span>Favoritos</span>'
 const favoriteIcon=favoritesButton.querySelector('svg')
 const favoriteLabel=favoritesButton.querySelector('span')
 const pausePaths=pauseButton.querySelectorAll('path')
-let favoritePulse
+// All favorite hearts share the same pulse and can reverse from their current scale.
+const heartPulses=new Map()
+function cancelHeartPulse(icon){
+ const pulse=heartPulses.get(icon)
+ if(!pulse)return
+ pulse.cancel()
+ heartPulses.delete(icon)
+}
+function pulseHeart(icon,active,departing=false){
+ if(reducedUI.matches || !icon?.animate || !onScreen(icon.getBoundingClientRect()))return
+ const currentScale=getComputedStyle(icon).scale
+ cancelHeartPulse(icon)
+ const frames=[
+  {scale:currentScale==='none'?1:currentScale},
+  {scale:.88,offset:.24},
+  {scale:active?1.12:1,offset:.65},
+  {scale:1}
+ ]
+ // A removed favorite can be represented by an exiting snapshot of its card.
+ if(departing){
+  frames[0].fill='currentColor'
+  frames[2].fill='transparent'
+  frames[3].fill='transparent'
+ }
+ const pulse=icon.animate(frames,{duration:300,easing:'cubic-bezier(.25,.8,.25,1)'})
+ heartPulses.set(icon,pulse)
+ pulse.onfinish=()=>{
+  if(heartPulses.get(icon)===pulse)heartPulses.delete(icon)
+ }
+}
 const clearSearch=$('#clear-search')
 clearSearch.innerHTML=$('.close').innerHTML=icon('M5 5L19 19M19 5L5 19')
 $('#again').innerHTML=icon('M4 5V11H10M4 11A8 8 0 1 1 5 16')
@@ -52,9 +81,14 @@ for(const i of order){
   const moveFocus=only&&document.activeElement===el.lastChild
   const nearby=moveFocus?[...grid.querySelectorAll('article:not([hidden]) .save')]:[]
   const at=nearby.indexOf(el.lastChild)
-  saved.has(d.slug)?saved.delete(d.slug):saved.add(d.slug)
+  const active=!saved.has(d.slug)
+  if(active)saved.add(d.slug)
+  else saved.delete(d.slug)
   try{localStorage.vaSaved=JSON.stringify([...saved])}catch{}
   render(true)
+  const departing=galleryExits.get(el)?.clone
+  const heartIcon=(departing||(!el.hidden?el:null))?.querySelector('.save svg')
+  pulseHeart(heartIcon,active,!!departing)
   if(moveFocus)(nearby[at+1]||nearby[at-1]||$('#reset')).focus()
  }
 }
@@ -105,6 +139,7 @@ function removeGalleryExit(card) {
  const exit=galleryExits.get(card)
  if(!exit)return
  exit.animation.cancel()
+ cancelHeartPulse(exit.clone.querySelector('.save svg'))
  exit.clone.remove()
  galleryExits.delete(card)
 }
@@ -243,7 +278,7 @@ function controls(){
 }
 reducedUI.addEventListener('change',event=>{
  if(!event.matches)return
- favoritePulse?.cancel()
+ for(const icon of heartPulses.keys())cancelHeartPulse(icon)
  settleCard()
  paused=true
  running=false
@@ -254,13 +289,7 @@ pauseButton.onclick=()=>{paused=!paused;controls()}
 favoritesButton.onclick=()=>{
  only=!only
  render(true)
- const currentScale=getComputedStyle(favoriteIcon).scale
- favoritePulse?.cancel()
- if(!reducedUI.matches && favoriteIcon.animate){
-  favoritePulse=favoriteIcon.animate([
-   {scale:currentScale==='none'?1:currentScale},{scale:.88,offset:.24},{scale:only?1.12:1,offset:.65},{scale:1}
-  ],{duration:300,easing:'cubic-bezier(.25,.8,.25,1)'})
- }
+ pulseHeart(favoriteIcon,only)
 }
 $('#reset').onclick=()=>{
  const keepQuery=category&&!only&&q.value.trim()

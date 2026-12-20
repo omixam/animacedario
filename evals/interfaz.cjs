@@ -125,11 +125,37 @@ async function test(){
    await page.waitForFunction(()=>galleryMoves.size===0 && galleryExits.size===0)
    assert.equal(await q.inputValue(),'')
    assert.equal(await page.locator('#grid article:not([hidden])').count(),200)
+   const cardHeart=page.locator('#grid .save').first()
+   await cardHeart.scrollIntoViewIfNeeded()
+   const heartMotion=await cardHeart.evaluate(button=>{
+    const icon=button.querySelector('svg')
+    button.click()
+    const addition=heartPulses.get(icon)
+    const add=addition?.effect.getKeyframes().map(frame=>Number(frame.scale))
+    if(addition){addition.pause();addition.currentTime=85}
+    const currentScale=getComputedStyle(icon).scale
+    button.click()
+    const removal=heartPulses.get(icon)
+    const remove=removal?.effect.getKeyframes().map(frame=>Number(frame.scale))
+    return {add,remove,continuous:!removal || removal.effect.getKeyframes()[0].scale===currentScale,
+     same:icon===button.querySelector('svg'),pressed:button.getAttribute('aria-pressed')}
+   })
+   assert(heartMotion.continuous && heartMotion.same)
+   assert.equal(heartMotion.pressed,'false')
+   if(reduce){
+    assert.equal(heartMotion.add,undefined)
+    assert.equal(heartMotion.remove,undefined)
+   }else{
+    assert(heartMotion.add.includes(1.12) && heartMotion.add.includes(.88))
+    assert(!heartMotion.remove.includes(1.12) && heartMotion.remove.includes(.88))
+   }
+   await page.waitForFunction(()=>heartPulses.size===0)
    await page.evaluate(()=>{
     const hearts=document.querySelectorAll('#grid .save')
     hearts[0].click();hearts[4].click()
    })
    const favorites=page.locator('#favs')
+   await favorites.scrollIntoViewIfNeeded()
    const favMotion=await favorites.evaluate(button=>{
     const icon=button.querySelector('svg')
     button.click()
@@ -142,12 +168,20 @@ async function test(){
    assert.equal(favMotion.moves>0,!reduce)
    assert.equal(await favorites.getAttribute('aria-pressed'),'true')
    assert.equal(await page.locator('#grid article:not([hidden])').count(),2)
+   await page.waitForFunction(()=>galleryMoves.size===0 && galleryExits.size===0)
+   await cardHeart.scrollIntoViewIfNeeded()
+   const departure=await cardHeart.evaluate(button=>{
+    button.click()
+    const clone=galleryExits.get(button.parentElement)?.clone
+    return !!clone && heartPulses.has(clone.querySelector('.save svg'))
+   })
+   assert.equal(departure,!reduce)
+   assert.equal(await page.locator('#grid article:not([hidden])').count(),1)
    await favorites.press('Enter')
    await page.waitForFunction(()=>galleryMoves.size===0 && galleryExits.size===0)
    assert.equal(await page.locator('#grid article:not([hidden])').count(),200)
    await page.evaluate(()=>{
-    const hearts=document.querySelectorAll('#grid .save')
-    hearts[0].click();hearts[4].click()
+    document.querySelectorAll('#grid .save.saved').forEach(button=>button.click())
    })
    const skill=page.locator('.sections a').nth(1)
    const initial=await skill.boundingBox()
