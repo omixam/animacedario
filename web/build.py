@@ -75,9 +75,22 @@ for is_skill in (False, True):
     meta = f'<meta name="description" content="{description}"><link rel="icon" href="{prefix}favicon.svg">'
     canonical = 'https://animacedario.com/' + ('skill/' if is_skill else '')
     meta += f'<link rel="canonical" href="{canonical}">'
+    title = 'La skill de Animacedario · Instalación y descarga' if is_skill else 'Animacedario · Diccionario visual de animación'
+    cover = 'social-skill.png' if is_skill else 'social.png'
+    (site / cover).write_bytes((base / cover).read_bytes())
+    image = 'https://animacedario.com/' + cover
+    alt = ('Animacedario. Un círculo se convierte en el asterisco de la skill.' if is_skill
+           else 'Animacedario. El asterisco del diccionario se convierte en un círculo.')
+    tags = dict(title=title, description=description, image=image)
+    for prop, value in {**tags, 'site_name':'Animacedario', 'type':'website', 'locale':'es_ES',
+                        'url':canonical, 'image:type':'image/png', 'image:width':1200,
+                        'image:height':630, 'image:alt':alt}.items():
+        meta += f'<meta property="og:{prop}" content="{value}">'
+    for name, value in {**tags, 'card':'summary_large_image', 'image:alt':alt}.items():
+        meta += f'<meta name="twitter:{name}" content="{value}">'
     top = head.replace('<style>',meta+'<style>').replace('</style>',(base/'site.css').read_text()+'</style>')
     if is_skill:
-        top = top.replace('Animacedario · Diccionario visual de animación','La skill de Animacedario · Instalación y descarga')
+        top = top.replace('Animacedario · Diccionario visual de animación',title)
     marker = '<span class="current-line" aria-hidden="true"></span>'
     nav = f'''<header><nav aria-label="Principal">
     <a class="brand" href="{prefix}">{logo}</a>
