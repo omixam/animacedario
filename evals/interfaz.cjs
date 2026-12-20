@@ -60,7 +60,38 @@ async function test(){
    await page.goto(url)
    await page.evaluate(()=>document.fonts.ready)
    await checkIndicator(page,'#filters','.chip',reduce,[8,2,0])
+   await page.waitForFunction(()=>galleryMoves.size===0 && galleryExits.size===0)
    assert.equal(await page.locator('#grid article:not([hidden])').count(),200)
+   const reflow=await page.locator('#filters button').nth(3).evaluate(button=>{
+    const cards=[...document.querySelectorAll('#grid article')]
+    const before=new Map(cards.map(card=>[card,card.getBoundingClientRect()]))
+    const canvases=new Map(cards.map(card=>[card,card.querySelector('canvas')]))
+    button.click()
+    const retained=[...galleryMoves].filter(([card,animation])=>Number(animation.effect.getKeyframes()[0].opacity)===1)
+    const deltas=retained.map(([card,animation])=>{
+     animation.pause();animation.currentTime=0
+     const old=before.get(card),current=card.getBoundingClientRect()
+     animation.play()
+     return Math.abs(old.left-current.left)+Math.abs(old.top-current.top)
+    })
+    return {
+     moves:galleryMoves.size, exits:galleryExits.size, deltas,
+     inert:document.querySelector('.gallery-exits').inert,
+     preserved:cards.every(card=>card.querySelector('canvas')===canvases.get(card))
+    }
+   })
+   assert(reflow.inert && reflow.preserved)
+   if(reduce){
+    assert.equal(reflow.moves+reflow.exits,0)
+   }else{
+    assert(reflow.moves>0 && reflow.exits>0)
+    if(width===1280)assert(reflow.deltas.length>0)
+    assert(reflow.deltas.every(value=>value<2))
+   }
+   await page.locator('#filters button').first().evaluate(button=>button.click())
+   await page.waitForFunction(()=>galleryMoves.size===0 && galleryExits.size===0)
+   assert.equal(await page.locator('#grid article:not([hidden])').count(),200)
+   assert.equal(await page.locator('.gallery-exit').count(),0)
    const skill=page.locator('.sections a').nth(1)
    const initial=await skill.boundingBox()
    await page.locator('.sections a').first().focus()

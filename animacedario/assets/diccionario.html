@@ -237,6 +237,10 @@ button:not(.chip),#searchbox,.agent-options label,.downloads a,.site-footer a{
  clip-path:inset(0 100% 0 0 round 20px)
 }
 .mode-indicator span{position:absolute;display:grid;place-items:center;white-space:nowrap}
+/* Outgoing snapshots follow the viewport and never receive pointer events. */
+.gallery-exits{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.gallery-exit{position:absolute;margin:0;pointer-events:none}
+.gallery-moving{z-index:2;background:var(--paper)}
 .card strong{width:fit-content;max-width:100%}
 .card strong,.sections a:not([aria-current]){position:relative}
 .card strong::after,.sections a:not([aria-current])::after{
@@ -1737,7 +1741,11 @@ const cards=new Map()
  $('#filters').innerHTML=groups.map((n,j)=>'<button class="chip '+(category===j?'on':'')+'" aria-pressed="'+(category===j)+'">'+n+'</button>').join('')
 const filterButtons = Array.from($('#filters').querySelectorAll('button'))
 const categoryIndicator = createSelectionIndicator($('#filters'), filterButtons, category, 30)
-filterButtons.forEach((el,j)=>el.onclick=()=>{category=j;render()})
+filterButtons.forEach((el,j)=>el.onclick=()=>{
+ if(category===j)return
+ category=j
+ render(true)
+})
 for(const i of order){
  const d=data[i],el=document.createElement('article'),on=saved.has(d.slug)
  el.innerHTML='<button class="card"><canvas class="art" aria-hidden="true"></canvas><strong>'+d.en+'</strong><small>'+d.es[0].toUpperCase()+d.es.slice(1)+'</small></button><button aria-pressed="'+on+'" aria-label="Favorito · '+d.en+'" class="save '+(on?'saved':'')+'">'+heart+'</button>'
@@ -1758,22 +1766,147 @@ for(const i of order){
   if(moveFocus)(nearby[at+1]||nearby[at-1]||$('#reset')).focus()
  }
 }
-function render(){
+// FLIP: preserve the position of visible cards while the grid changes its layout.
+const galleryMoves = new Map()
+const galleryExits = new Map()
+const galleryExitLayer = document.createElement('div')
+galleryExitLayer.className = 'gallery-exits'
+galleryExitLayer.setAttribute('aria-hidden', 'true')
+galleryExitLayer.inert = true
+document.body.append(galleryExitLayer)
+const galleryEase = 'cubic-bezier(.25,.8,.25,1)'
+
+function onScreen(rect) {
+ return rect.width && rect.height && rect.bottom>0 && rect.top<innerHeight
+}
+
+function captureGallery() {
+ const positions = new Map()
+ for(const card of cards.values()){
+  if(card.hidden)continue
+  const rect=card.getBoundingClientRect()
+  if(rect.top>=innerHeight && !galleryMoves.size)break
+  if(onScreen(rect))positions.set(card,{rect,opacity:getComputedStyle(card).opacity})
+ }
+ // Reuse a disappearing card's current pose if a quick reversal brings it back.
+ for(const [card,{clone}] of galleryExits){
+  if(positions.has(card))continue
+  const rect=clone.getBoundingClientRect()
+  if(onScreen(rect))positions.set(card,{rect,opacity:getComputedStyle(clone).opacity,exiting:true})
+ }
+ return positions
+}
+
+function cancelGalleryMoves() {
+ for(const [card,animation] of galleryMoves){
+  animation.cancel()
+  card.classList.remove('gallery-moving')
+ }
+ galleryMoves.clear()
+}
+
+function removeGalleryExit(card) {
+ const exit=galleryExits.get(card)
+ if(!exit)return
+ exit.animation.cancel()
+ exit.clone.remove()
+ galleryExits.delete(card)
+}
+
+function clearGalleryExits() {
+ for(const card of galleryExits.keys())removeGalleryExit(card)
+}
+
+function settleGallery() {
+ cancelGalleryMoves()
+ clearGalleryExits()
+}
+
+function exitGalleryCard(card, previous) {
+ if(previous.exiting || Number(previous.opacity)<.02)return
+ removeGalleryExit(card)
+ const clone=card.cloneNode(true)
+ clone.hidden=false
+ clone.classList.add('gallery-exit')
+ const {left,top,width,height}=previous.rect
+ Object.assign(clone.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px'})
+ const canvas=card.querySelector('canvas')
+ if(canvas.width>1)clone.querySelector('canvas').getContext('2d').drawImage(canvas,0,0)
+ galleryExitLayer.append(clone)
+ const animation=clone.animate([
+  {opacity:previous.opacity,transform:'translateY(0)'},{opacity:0,transform:'translateY(-6px)'}
+ ],{duration:120,easing:'ease-out',fill:'both'})
+ galleryExits.set(card,{clone,animation})
+ animation.onfinish=()=>{
+  if(galleryExits.get(card)?.animation===animation)removeGalleryExit(card)
+ }
+}
+
+function animateGallery(previous) {
+ // Read all destinations before writing transforms, and only animate the viewport.
+ const next=[]
+ for(const card of cards.values()){
+  if(card.hidden)continue
+  const rect=card.getBoundingClientRect()
+  if(rect.top>=innerHeight)break
+  if(onScreen(rect))next.push({card,rect})
+ }
+ for(const {card,rect} of next){
+  const before=previous.get(card)
+  previous.delete(card)
+  removeGalleryExit(card)
+  const canvas=card.querySelector('canvas')
+  visible.add(canvas)
+  // Paint newly visible backing stores synchronously; live ones keep their phase.
+  if(canvas.width<=1 || !canvas.frameDuration || canvas.size!==canvas.clientWidth)renderThumbnail(canvas)
+  const dx=before?before.rect.left-rect.left:0
+  const dy=before?before.rect.top-rect.top:10
+  const opacity=before?Number(before.opacity):0
+  if(Math.abs(dx)<.5 && Math.abs(dy)<.5 && opacity===1)continue
+  if(before)card.classList.add('gallery-moving')
+  const animation=card.animate([
+   {transform:`translate(${dx}px,${dy}px)`,opacity},
+   {transform:'translate(0,0)',opacity:1}
+  ],{
+   duration:before?295:230,delay:before?45:110,
+   easing:galleryEase,fill:'backwards'
+  })
+  galleryMoves.set(card,animation)
+  animation.onfinish=()=>{
+   if(galleryMoves.get(card)!==animation)return
+   card.classList.remove('gallery-moving')
+   galleryMoves.delete(card)
+  }
+ }
+ for(const [card,state] of previous)exitGalleryCard(card,state)
+}
+
+window.addEventListener('resize',settleGallery)
+window.addEventListener('scroll',clearGalleryExits,{passive:true})
+reducedUI.addEventListener('change',event=>{if(event.matches)settleGallery()})
+
+function render(animateCategory=false){
+ const previous=animateCategory===true && !reducedUI.matches && Element.prototype.animate
+  ?captureGallery():null
+ if(previous)cancelGalleryMoves()
+ else settleGallery()
  clearSearch.hidden=!q.value
  filterButtons.forEach((el,j)=>{
   el.classList.toggle('on',category===j)
   el.setAttribute('aria-pressed',category===j)
  })
- categoryIndicator.select(category)
  const fav=$('#favs');fav.innerHTML=heart+'<span>Favoritos'+(saved.size?' ('+saved.size+')':'')+'</span>';fav.className=only?'on':'';fav.setAttribute('aria-pressed',only)
  const words=norm(q.value).split(/ +/).filter(w=>w&&!['que','se','un','una','de','la','el','los','como','quiero','las','en','y','al','con'].includes(w))
  const hits=data.map((d,i)=>words.every(w=>index[i].includes(w)))
  let count=0
  for(const [i,el] of cards){
    const on=saved.has(data[i].slug)
-   el.hidden=!hits[i]||(category&&group(i)!==category)||only&&!on
-   el.lastChild.classList.toggle('saved',on)
-   el.lastChild.setAttribute('aria-pressed',on)
+   const hidden=!!(!hits[i]||(category&&group(i)!==category)||only&&!on)
+   if(el.hidden!==hidden)el.hidden=hidden
+   if(el.lastChild.classList.contains('saved')!==on){
+    el.lastChild.classList.toggle('saved',on)
+    el.lastChild.setAttribute('aria-pressed',on)
+   }
    if(!el.hidden)count++
   }
  const results=count===1?'1 término':count+' términos'
@@ -1782,6 +1915,8 @@ function render(){
  $('#empty p').textContent=only&&!saved.size?'Aún no tienes favoritos. Pulsa el corazón de una ficha para guardarla aquí.':
   only?'Ningún favorito coincide con estos filtros.':category?'No hay coincidencias en «'+groups[category]+'».':'No hay coincidencias. Prueba con menos palabras.'
  $('#reset').textContent=only&&saved.size?'Ver todos mis favoritos':category&&q.value.trim()?'Buscar en todas las categorías':'Ver los 200 términos'
+ categoryIndicator.select(category)
+ if(previous)animateGallery(previous)
 }
 function controls(){
  let title=paused?'Reproducir':'Pausar'
@@ -2070,6 +2205,16 @@ function primeGallery(){
   }
  }
 }
+function renderThumbnail(el){
+ if(!el.clientWidth)return
+ const length=defaultDuration(el.i,true)
+ const time=paused&&clock===0&&el.shift==null?length*.4:(clock+800+el.i*137+(el.shift||0))%(length+(replay.has(el.i)?380:0))
+ if(el.stamp!==clock||el.size!==el.clientWidth){
+  preview(el,el.i,time,length)
+  el.stamp=clock
+  el.size=el.clientWidth
+ }
+}
 function tick(now){
  requestAnimationFrame(tick)
  const dt=Math.min(64,now-last);last=now
@@ -2080,12 +2225,7 @@ function tick(now){
  seek.value=preview(demo,current,elapsed,length,amount.value/100)*1000
  }else{
  if(!paused)clock+=dt
- for(const el of visible){
- const length=defaultDuration(el.i,true)
- const time=paused&&clock===0&&el.shift==null?length*.4:(clock+800+el.i*137+(el.shift||0))%(length+(replay.has(el.i)?380:0))
- if(!el.clientWidth)continue
- if(el.stamp!==clock||el.size!==el.clientWidth){preview(el,el.i,time,length);el.stamp=clock;el.size=el.clientWidth}
- }
+ for(const el of visible)renderThumbnail(el)
  }
 }
 

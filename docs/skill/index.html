@@ -237,6 +237,10 @@ button:not(.chip),#searchbox,.agent-options label,.downloads a,.site-footer a{
  clip-path:inset(0 100% 0 0 round 20px)
 }
 .mode-indicator span{position:absolute;display:grid;place-items:center;white-space:nowrap}
+/* Outgoing snapshots follow the viewport and never receive pointer events. */
+.gallery-exits{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.gallery-exit{position:absolute;margin:0;pointer-events:none}
+.gallery-moving{z-index:2;background:var(--paper)}
 .card strong{width:fit-content;max-width:100%}
 .card strong,.sections a:not([aria-current]){position:relative}
 .card strong::after,.sections a:not([aria-current])::after{
