@@ -463,10 +463,30 @@ a{color:inherit;text-underline-offset:4px}
 .paths{margin:0}
 .paths div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--edge);padding:10px 0;font-size:14px}
 .paths dd{margin:0}
-.try{border-top:1px solid var(--edge);padding-top:36px}
+.try{
+ border-top:1px solid var(--edge);padding-top:36px;
+ --disclosure-open:400ms;--disclosure-close:300ms;
+ --disclosure-ease:cubic-bezier(.3,.1,.2,1)
+}
 .try details{border-bottom:1px solid var(--edge);padding:16px 0}
 .try summary{cursor:pointer;font-size:16px}
 #skill details p{margin:14px 0 4px;color:var(--muted)}
+.disclosure-body,.disclosure-text{display:flow-root}
+.disclosure-ready[data-moving] .disclosure-body{overflow:clip}
+.disclosure-ready>summary::before{
+ transition:transform var(--disclosure-open) var(--disclosure-ease)
+}
+.disclosure-ready[data-expanded=false]>summary::before{
+ transform:rotate(-45deg);transition-duration:var(--disclosure-close)
+}
+/* The enhanced disclosure controls its own height across browsers. */
+@supports selector(details::details-content){
+ .disclosure-ready::details-content{transition:none}
+ .disclosure-ready[open]::details-content{height:auto;opacity:1;overflow:visible}
+}
+@media(prefers-reduced-motion:reduce){
+ .disclosure-ready>summary::before,.disclosure-ready[data-expanded=false]>summary::before{transition:none}
+}
 @media(max-width:900px){
  .intro,.install{grid-template-columns:100%;gap:30px;padding:30px 0}
  .sections{margin-left:12px;gap:16px}
@@ -631,20 +651,40 @@ header{view-transition-name:masthead}
     <h2>Cómo usarla después de instalarla</h2>
     <p>Abre una sesión nueva en tu proyecto y describe lo que quieres. El agente decide cuándo usar la skill según tu petición, el contexto y su configuración. Si quieres elegirla tú, escribe <code>$animacedario</code> en Codex o <code>/animacedario</code> en Claude Code. También puedes pedir «Usa Animacedario».</p>
     <details><summary>Aprender · «¿Qué diferencia hay entre un zoom y un dolly?»</summary>
-      <p>En un retrato, un <a href="../#zoom">zoom</a> amplía la cara y el fondo en la misma proporción. Con un <a href="../#dolly-in-out">dolly de acercamiento</a>, la cámara avanza y la cara gana tamaño respecto al fondo.</p>
+      <div class="disclosure-body">
+        <div class="disclosure-text">
+          <p>En un retrato, un <a href="../#zoom">zoom</a> amplía la cara y el fondo en la misma proporción. Con un <a href="../#dolly-in-out">dolly de acercamiento</a>, la cámara avanza y la cara gana tamaño respecto al fondo.</p>
+        </div>
+      </div>
     </details>
     <details><summary>Crear · «Al pulsarlo, que el botón se hunda un poco y vuelva al soltar»</summary>
-      <p>Si el agente puede editar tu proyecto, buscará el botón y aplicará el movimiento al pulsar, soltar y cancelar. Si solo quieres instrucciones, añade «dame un prompt sin modificar el código».</p>
+      <div class="disclosure-body">
+        <div class="disclosure-text">
+          <p>Si el agente puede editar tu proyecto, buscará el botón y aplicará el movimiento al pulsar, soltar y cancelar. Si solo quieres instrucciones, añade «dame un prompt sin modificar el código».</p>
+        </div>
+      </div>
     </details>
     <details><summary>Refinar · «La entrada está bien. Suaviza solo el cierre del menú»</summary>
-      <p>El agente revisará la salida para distinguir una frenada brusca de un salto al ocultar el menú. La apertura debe conservar el mismo ritmo y recorrido.</p>
+      <div class="disclosure-body">
+        <div class="disclosure-text">
+          <p>El agente revisará la salida para distinguir una frenada brusca de un salto al ocultar el menú. La apertura debe conservar el mismo ritmo y recorrido.</p>
+        </div>
+      </div>
     </details>
     <details><summary>Revisar · «El trazo parpadea al repetir. Averigua por qué sin tocar nada»</summary>
-      <p>El agente compara el último fotograma con el primero y comprueba cuándo reaparece la línea. Si solo tiene una captura, puede señalar qué conviene inspeccionar. Necesita ver la secuencia para confirmar el parpadeo.</p>
+      <div class="disclosure-body">
+        <div class="disclosure-text">
+          <p>El agente compara el último fotograma con el primero y comprueba cuándo reaparece la línea. Si solo tiene una captura, puede señalar qué conviene inspeccionar. Necesita ver la secuencia para confirmar el parpadeo.</p>
+        </div>
+      </div>
     </details>
     <details><summary>¿Cómo interpreta «que pese más y entre al ritmo de la música»?</summary>
-      <p>Primero separa el movimiento del objeto y el momento del corte. Puede alargar el arranque y acortar el rebote para darle peso, manteniendo el impacto <a href="../#beat-sync">al compás</a>. Si ya habías fijado la duración, la conserva.</p>
-      <p>La skill reúne guías de dirección, composición, corrección, análisis y revisión. El agente consulta las que necesita y adapta la solución a las herramientas del proyecto, como CSS, GSAP, Motion o HyperFrames.</p>
+      <div class="disclosure-body">
+        <div class="disclosure-text">
+          <p>Primero separa el movimiento del objeto y el momento del corte. Puede alargar el arranque y acortar el rebote para darle peso, manteniendo el impacto <a href="../#beat-sync">al compás</a>. Si ya habías fijado la duración, la conserva.</p>
+          <p>La skill reúne guías de dirección, composición, corrección, análisis y revisión. El agente consulta las que necesita y adapta la solución a las herramientas del proyecto, como CSS, GSAP, Motion o HyperFrames.</p>
+        </div>
+      </div>
     </details>
   </section>
 </main>
@@ -1190,5 +1230,80 @@ downloadArrow.closest('a').addEventListener('click', () => {
   ], 300)
 })
 reducedUI.addEventListener('change', () => drop?.cancel())
+
+// Keep the native summary and animate the answer at its measured height.
+function setupDisclosure(panel) {
+  const summary = panel.querySelector('summary')
+  const body = panel.querySelector('.disclosure-body')
+  const text = body.querySelector('.disclosure-text')
+  const style = getComputedStyle(panel)
+  const easing = style.getPropertyValue('--disclosure-ease').trim()
+  const openingTime = parseFloat(style.getPropertyValue('--disclosure-open'))
+  const closingTime = parseFloat(style.getPropertyValue('--disclosure-close'))
+  let expanded = panel.open
+  let heightMotion
+  let textMotion
+
+  panel.classList.add('disclosure-ready')
+  panel.dataset.expanded = String(expanded)
+
+  function settle() {
+    panel.open = expanded
+    heightMotion?.cancel()
+    textMotion?.cancel()
+    heightMotion = textMotion = null
+    delete panel.dataset.moving
+  }
+
+  summary.addEventListener('click', event => {
+    if (event.defaultPrevented) return
+    event.preventDefault()
+
+    const wasOpen = panel.open
+    const startHeight = wasOpen ? body.getBoundingClientRect().height : 0
+    const currentText = getComputedStyle(text)
+    const startOpacity = wasOpen ? currentText.opacity : 0
+    const startTransform = wasOpen ? currentText.transform : 'translateY(-5px)'
+    expanded = !expanded
+    panel.dataset.expanded = String(expanded)
+
+    if (reducedUI.matches) {
+      settle()
+      return
+    }
+
+    heightMotion?.cancel()
+    textMotion?.cancel()
+    panel.open = true
+    panel.dataset.moving = ''
+    const fullHeight = text.getBoundingClientRect().height
+    const endHeight = expanded ? fullHeight : 0
+    const fullDuration = expanded ? openingTime : closingTime
+    const fraction = Math.min(1, Math.abs(endHeight - startHeight) / (fullHeight || 1))
+    const duration = Math.max(100, fullDuration * fraction)
+    const timing = { duration, easing, fill: 'both' }
+
+    heightMotion = body.animate([
+      { height: `${startHeight}px` }, { height: `${endHeight}px` }
+    ], timing)
+    textMotion = text.animate([
+      { opacity: startOpacity, transform: startTransform },
+      { opacity: expanded ? 1 : 0, transform: expanded ? 'translateY(0)' : 'translateY(-5px)' }
+    ], timing)
+    heightMotion.onfinish = settle
+  }, { capture: true })
+
+  // Keep the native state in sync if the browser opens an answer itself.
+  panel.addEventListener('toggle', () => {
+    if (heightMotion) return
+    expanded = panel.open
+    panel.dataset.expanded = String(expanded)
+  })
+  window.addEventListener('resize', () => { if (heightMotion) settle() })
+  reducedUI.addEventListener('change', event => { if (event.matches && heightMotion) settle() })
+}
+if (Element.prototype.animate) {
+  document.querySelectorAll('.try details').forEach(setupDisclosure)
+}
 
 </script></html>

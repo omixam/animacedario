@@ -100,6 +100,37 @@ async function test(){
    })
    await page.waitForFunction(()=>!document.querySelector('.example-exit') && !document.querySelector('.example-content').getAnimations().length)
    assert.equal(await page.locator('#example-link').getAttribute('href'),'../#overshoot')
+   const disclosure=page.locator('.try details').last()
+   const summary=disclosure.locator('summary')
+   const closedHeight=await disclosure.evaluate(el=>el.getBoundingClientRect().height)
+   await summary.press('Enter')
+   assert.equal(await disclosure.getAttribute('open'),'')
+   if(!reduce){
+    const continuity=await summary.evaluate(el=>{
+     const panel=el.parentElement
+     const body=panel.querySelector('.disclosure-body')
+     const animation=body.getAnimations()[0]
+     animation.pause()
+     animation.currentTime=animation.effect.getTiming().duration/2
+     const before=body.getBoundingClientRect().height
+     el.click()
+     const after=body.getBoundingClientRect().height
+     return {before,after,full:body.querySelector('.disclosure-text').getBoundingClientRect().height}
+    })
+    assert(continuity.before>0 && continuity.before<continuity.full)
+    assert(Math.abs(continuity.before-continuity.after)<1)
+    await page.waitForFunction(()=>!document.querySelector('.try details[data-moving]'))
+    assert.equal(await disclosure.getAttribute('open'),null)
+    await summary.press('Enter')
+    await page.waitForFunction(()=>!document.querySelector('.try details[data-moving]'))
+   }else{
+    assert.equal(await disclosure.locator('.disclosure-body').evaluate(el=>el.getAnimations().length),0)
+   }
+   assert(await disclosure.evaluate(el=>el.getBoundingClientRect().height)>closedHeight)
+   await summary.press('Space')
+   await page.waitForFunction(()=>!document.querySelector('.try details[data-moving]'))
+   assert.equal(await disclosure.getAttribute('open'),null)
+   assert(Math.abs(await disclosure.evaluate(el=>el.getBoundingClientRect().height)-closedHeight)<1)
    await page.goBack()
    const card=page.locator('.card').first()
    await card.click()
