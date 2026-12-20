@@ -9,6 +9,8 @@ const replay=new Set([1,2,3,4,5,6,7,8,11,12,13,14,15,16,17,18,19,20,21,22,24,25,
  165,176,179,182,187,188,191,192,193])
 const firstFrame=document.createElement('canvas')
 function preview(canvas,i,time,duration,k=1){
+ canvas.frameTime=time
+ canvas.frameDuration=duration
  const t=clamp(time/duration)
  draw(canvas,i,t,k)
  if(replay.has(i)&&time>duration+140){

@@ -76,8 +76,7 @@ function controls(){
 }
 reducedUI.addEventListener('change',event=>{
  if(!event.matches)return
- opening?.cancel()
- returning?.finish()
+ settleCard()
  paused=true
  running=false
  toggleSound(false)
@@ -158,36 +157,106 @@ function defaultDuration(i,thumbnail=false){
  if(i===103||i===104)return 2000
  return thumbnail?2200:i>=96?2000:1600
 }
-let opening,returning,activator
 const cardOpenDuration=800,cardCloseDuration=600
-function cardPose(origin){
- const end=modal.getBoundingClientRect()
- const dx=origin.left+origin.width/2-end.left-end.width/2
- const dy=origin.top+origin.height/2-end.top-end.height/2
- // Fit inside the source without distorting the canvas or typography.
- const scale=Math.min(origin.width/end.width,origin.height/end.height,.85)
- return `translate(${dx}px,${dy}px) scale(${scale})`
+const sheet=$('.sheet')
+const placeholder=document.createElement('div')
+placeholder.className='art'
+let activator,flight
+
+// Transfer the phase, including the short dissolve at the loop boundary.
+function passFrame(from,to,length,k=1){
+ const {frameTime,frameDuration}=from
+ const time=!frameDuration?0:frameTime>frameDuration?
+  length+frameTime-frameDuration:frameTime/frameDuration*length
+ preview(to,current,time,length,k)
+ return time
 }
-function unfoldCard(origin){
- opening=modal.animate([
-  {transform:cardPose(origin)},
-  {transform:'translate(0px,0px) scale(1)'}
- ],{id:'card-open',duration:cardOpenDuration,easing:'cubic-bezier(.2,.8,.2,1)'})
+function cancelFlight(){
+ const {art,paper,content}=flight
+ flight=null
+ for(const motion of [art,paper,...content])motion.cancel()
 }
+function restoreCanvas(){
+ if(!flight)return
+ cancelFlight()
+ placeholder.replaceWith(demo)
+ demo.removeAttribute('style')
+}
+function landCard(){
+ const thumb=activator.querySelector('canvas'),length=defaultDuration(current,true)
+ const time=passFrame(demo,thumb,length)
+ thumb.shift=time-(clock+800+current*137)%(length+(replay.has(current)?380:0))
+ restoreCanvas()
+ activator.classList.remove('origin-card')
+ modal.close()
+}
+function flyCanvas(entering){
+ const thumb=activator.querySelector('canvas')
+ const start=thumb.getBoundingClientRect()
+ const panel=modal.getBoundingClientRect()
+ const end=flight?.end ?? demo.getBoundingClientRect()
+ const dx=start.left-end.left,dy=start.top-end.top
+ const small=`translate(${dx}px,${dy}px) scale(${start.width/end.width})`
+ const full='translate(0px,0px) scale(1)'
+ const crop=`inset(${end.top-panel.top}px ${panel.right-end.right}px ${panel.bottom-end.bottom}px ${end.left-panel.left}px round 12px)`
+ const expanded='inset(0px round 24px)'
+ const progress=flight?.art.effect.getComputedTiming().progress ?? 1
+ const duration=entering?cardOpenDuration:Math.max(150,cardCloseDuration*progress)
+ const pose=flight?getComputedStyle(demo).transform:full
+ const {clipPath,opacity,transform}=getComputedStyle(sheet)
+ const elements=Array.from(sheet.children)
+ const alpha=elements.map(el=>getComputedStyle(el).opacity)
+ if(flight){
+  cancelFlight()
+ }else{
+  // Lift only the player out of the clipping and scrolling context.
+  placeholder.style.width=end.width+'px'
+  demo.replaceWith(placeholder)
+  modal.append(demo)
+  Object.assign(demo.style,{left:(end.left-panel.left)+'px',top:(end.top-panel.top)+'px',width:end.width+'px'})
+ }
+ if(!entering){
+  modal.style.setProperty('--return-time',duration+'ms')
+  modal.classList.add('returning')
+ }
+ const timing={duration,fill:'both',easing:entering?'cubic-bezier(.2,.8,.2,1)':'cubic-bezier(.35,0,.2,1)'}
+ const art=demo.animate([{transform:entering?small:pose},{transform:entering?full:small}],
+  {...timing,id:entering?'card-open':'card-close'})
+ const offset=`translate(${dx+(start.width-end.width)/2}px,${dy+(start.height-end.height)/2}px)`
+ const paper=sheet.animate(entering?[
+  {clipPath:crop,opacity:0,transform:offset},{opacity:1,offset:.74},{clipPath:expanded,opacity:1,transform:'none'}
+ ]:[
+  {clipPath:clipPath==='none'?expanded:clipPath,opacity,transform},{clipPath:crop,opacity:0,transform:offset}
+ ],{...timing,id:'card-sheet'})
+ const content=elements.map((el,i)=>el.animate(entering?
+  [{opacity:0},{opacity:1}]:[{opacity:alpha[i]},{opacity:0}],
+  {id:'card-content',duration:duration*(entering ? .32 : .25),delay:entering?duration*.28:0,fill:'both',easing:'ease-out'}))
+ flight={art,paper,content,entering,end}
+ art.onfinish=()=>{
+  if(flight?.art!==art)return
+  if(entering)restoreCanvas()
+  else landCard()
+ }
+}
+function settleCard(){
+ if(!flight)return
+ if(flight.entering)restoreCanvas()
+ else landCard()
+}
+window.addEventListener('resize',settleCard)
+sheet.addEventListener('scroll',settleCard,true)
 function openHash(source){
  const hash=location.hash.slice(1)
  const slug=hash.replace(/^glosario(?:\/|$)/,'')
  if(hash!==slug)history.replaceState(null,'',location.href.split('#')[0]+(slug?'#'+slug:''))
  const i=data.findIndex(x=>x.slug===slug)
  if(i<0){closeCard();return}
- opening?.cancel()
- opening=null
- returning?.cancel()
- returning=null
+ restoreCanvas()
+ activator?.classList.remove('origin-card')
  modal.classList.remove('returning')
  activator=source || (history.state?.card===slug ? cards.get(i)?.firstChild : null)
- const origin=activator?.getBoundingClientRect()
- const unfold=origin?.width && !reducedUI.matches && !!modal.animate
+ const origin=activator?.querySelector('canvas').getBoundingClientRect()
+ const unfold=origin?.width && origin.bottom>0 && origin.top<innerHeight && !reducedUI.matches && !!modal.animate
  modal.classList.toggle('from-card',!!unfold)
  modal.classList.remove('closing')
  toggleSound(false)
@@ -203,47 +272,43 @@ function openHash(source){
  if(draft){duration.value=draft.duration;amount.value=draft.amount}
  $('#extra').hidden=!settings[i];$('#param').textContent=settings[i]||''
  elapsed=paused ? .4*duration.value : 0;running=!paused;controls();refresh();modal.showModal();modal.scrollTop=0;$('.detail').scrollTop=0
- if(unfold)unfoldCard(origin)
+ sheet.scrollTop=0
+ if(unfold){
+  activator.classList.add('origin-card')
+  elapsed=passFrame(activator.querySelector('canvas'),demo,+duration.value,amount.value/100)
+  flyCanvas(true)
+ }
 }
 window.onhashchange=()=>openHash()
 modal.onclose=()=>{
+ if(modal.open)return
+ restoreCanvas()
+ activator?.classList.remove('origin-card')
+ modal.classList.remove('returning','from-card')
  toggleSound(false)
  const slug=data[current].slug
- if(location.hash!=='#'+slug||modal.open)return
+ if(location.hash!=='#'+slug)return
  if(history.state?.card===slug)history.back()
  else history.replaceState(null,'',location.href.split('#')[0])
 }
 // Without top-layer retention a native close can remove the dialog mid-fade.
 const holdClose = !CSS.supports('overlay:auto') && !!modal.getAnimations
 function closeCard(){
- if(!modal.open || returning || modal.classList.contains('closing'))return
- const origin=activator?.getBoundingClientRect()
- if(origin?.width && !reducedUI.matches && modal.animate){
-  // Capture the live pose before removing the opening transform. Re-measure
-  // both ends because the dialog and grid can change size while reading.
-  const {transform}=getComputedStyle(modal)
-  const progress=opening?.effect.getComputedTiming().progress ?? 1
-  opening?.cancel()
-  opening=null
+ if(!modal.open || flight?.entering===false || modal.classList.contains('closing'))return
+ if(modal.classList.contains('from-card')){
   toggleSound(false)
-  const duration=Math.max(150,cardCloseDuration*progress)
-  modal.style.setProperty('--return-time',duration+'ms')
-  modal.classList.add('returning')
-  const target=cardPose(origin)
-  const motion=returning=modal.animate([
-   {transform,easing:'cubic-bezier(.35,0,.2,1)'},
-   {transform:target}
-  ],{id:'card-close',duration,fill:'forwards'})
-  motion.onfinish=()=>{
-   if(returning!==motion)return
-   modal.close()
-   motion.cancel()
-   returning=null
-   modal.classList.remove('returning')
+  const origin=activator.querySelector('canvas').getBoundingClientRect()
+  const bounds=flight?.end ?? demo.getBoundingClientRect()
+  const panel=modal.getBoundingClientRect()
+  if(!reducedUI.matches && origin.width && origin.bottom>0 && origin.top<innerHeight &&
+     bounds.top>=panel.top && bounds.bottom<=panel.bottom){
+   flyCanvas(false)
+   return
   }
-  return
- }
- if(!holdClose){modal.close();return}
+  // If the player has scrolled out of view, dismiss without scrolling it back.
+  restoreCanvas()
+  activator.classList.remove('origin-card')
+ }else if(!holdClose){modal.close();return}
  toggleSound(false)
  modal.classList.add('closing')
  const fades=modal.getAnimations().filter(a=>a.transitionProperty==='opacity')
@@ -305,7 +370,7 @@ function tick(now){
  if(!paused)clock+=dt
  for(const el of visible){
  const length=defaultDuration(el.i,true)
- const time=paused&&clock===0?length*.4:(clock+800+el.i*137)%(length+(replay.has(el.i)?380:0))
+ const time=paused&&clock===0&&el.shift==null?length*.4:(clock+800+el.i*137+(el.shift||0))%(length+(replay.has(el.i)?380:0))
  if(!el.clientWidth)continue
  if(el.stamp!==clock||el.size!==el.clientWidth){preview(el,el.i,time,length);el.stamp=clock;el.size=el.clientWidth}
  }

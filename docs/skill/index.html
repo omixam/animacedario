@@ -287,14 +287,20 @@ button:not(.chip),#searchbox,.agent-options label,.downloads a,.site-footer a{
  details::details-content,details[open]::details-content{transition:none}
 }
 
-/* Keep the card legible through the travel, then dissolve at its source. */
-dialog[open].returning{
- pointer-events:none;opacity:0;
- transition:opacity calc(var(--return-time) * .45) ease-in calc(var(--return-time) * .55);
+/* Keep the shared canvas live above the sheet, including in WebKit dialogs. */
+dialog.from-card{
+ background:transparent;overflow:visible;transform:none;transition:none;
 }
-dialog[open].returning::backdrop{
- opacity:0;transition:opacity var(--return-time) ease-out;
+dialog.from-card .sheet{
+ background:var(--paper);border-radius:inherit;max-height:calc(100dvh - 36px);overflow:auto;
 }
+dialog.from-card[open]::backdrop{transition:opacity 320ms ease-out}
+dialog.from-card.returning::backdrop{opacity:0;transition:opacity var(--return-time) ease-out}
+dialog.from-card.returning{pointer-events:none}
+dialog.from-card>#demo{
+ position:absolute;z-index:3;pointer-events:none;transform-origin:top left;margin:0;
+}
+.origin-card canvas,.origin-card + .save{visibility:hidden}
 /* Keep the top layer in place until the fade finishes on older engines. */
 dialog[open].closing,dialog[open].closing::backdrop{
  opacity:0;transition:opacity var(--exit) ease-out,transform var(--exit) ease-out;
@@ -311,7 +317,7 @@ dialog[open].closing{
   content:"";position:absolute;inset:-5px;
  }
  dialog{overflow:hidden}
- .detail{max-height:calc(100dvh - 86px);overflow:auto;overscroll-behavior:contain}
+ .detail{max-height:calc(100dvh - 90px);overflow:auto;overscroll-behavior:contain}
  .close-strip{height:54px;background:#f4f2ee}
  dialog .close{top:9px;right:10px;background:var(--paper)}
  .side{padding-top:0}
@@ -779,6 +785,8 @@ const replay=new Set([1,2,3,4,5,6,7,8,11,12,13,14,15,16,17,18,19,20,21,22,24,25,
  165,176,179,182,187,188,191,192,193])
 const firstFrame=document.createElement('canvas')
 function preview(canvas,i,time,duration,k=1){
+ canvas.frameTime=time
+ canvas.frameDuration=duration
  const t=clamp(time/duration)
  draw(canvas,i,t,k)
  if(replay.has(i)&&time>duration+140){

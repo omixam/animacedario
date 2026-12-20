@@ -46,16 +46,17 @@ async function check(browser, url, width, height, reduce) {
   const position = await menu.boundingBox()
   const source = page.locator('.card').first()
   await source.scrollIntoViewIfNeeded()
-  const rect = await source.boundingBox()
+  const rect = await source.locator('canvas').boundingBox()
   await source.press('Enter')
   const poses = await page.evaluate(() => {
-    const dialog = document.querySelector('dialog')
-    const motion = dialog.getAnimations().find(a => a.id === 'card-open')
+    const player = document.querySelector('#demo')
+    if (player.closest('dialog').clientHeight < player.clientHeight) throw Error('Ficha recortada')
+    const motion = player.getAnimations().find(a => a.id === 'card-open')
     if (!motion) return null
     motion.pause()
     const sample = time => {
       motion.currentTime = time
-      const r = dialog.getBoundingClientRect()
+      const r = player.getBoundingClientRect()
       return {x:r.x+r.width/2, y:r.y+r.height/2, width:r.width}
     }
     const duration = motion.effect.getTiming().duration
@@ -63,20 +64,21 @@ async function check(browser, url, width, height, reduce) {
   })
   if (reduce) assert.equal(poses, null)
   else {
-    const [duration, start, end, mid] = poses
+    const [duration, start, end] = poses
     assert.equal(duration, 800)
     assert(Math.abs(start.x-rect.x-rect.width/2)<1 && Math.abs(start.y-rect.y-rect.height/2)<1)
-    assert(start.width < mid.width && mid.width < end.width)
+    assert(Math.abs(start.width-rect.width)<1)
+    assert(Math.abs(start.y-end.y)>1 || Math.abs(start.x-end.x)>1 || Math.abs(start.width-end.width)>1)
   }
   await page.keyboard.press('Escape')
   if (!reduce) {
     const [start, end] = await page.evaluate(() => {
-      const dialog = document.querySelector('dialog')
-      const motion = dialog.getAnimations().find(a => a.id === 'card-close')
+      const player = document.querySelector('#demo')
+      const motion = player.getAnimations().find(a => a.id === 'card-close')
       motion.pause()
       const sample = time => {
         motion.currentTime = time
-        const r = dialog.getBoundingClientRect()
+        const r = player.getBoundingClientRect()
         return {x:r.x+r.width/2, y:r.y+r.height/2, width:r.width}
       }
       const result = [sample(0), sample(motion.effect.getTiming().duration)]
@@ -90,6 +92,31 @@ async function check(browser, url, width, height, reduce) {
     }
   }
   await page.waitForFunction(() => !location.hash && !document.querySelector('dialog[open]'))
+  if (!reduce) {
+    // At rest the live player returns to the layout, with no change in size.
+    const phaseError = await source.evaluate(button => {
+      const thumb = button.querySelector('canvas')
+      button.click()
+      const player = document.querySelector('#demo')
+      // During the loop dissolve, time is absolute rather than proportional.
+      if (thumb.frameTime > thumb.frameDuration) {
+        return Math.abs((thumb.frameTime-thumb.frameDuration) - (player.frameTime-player.frameDuration))
+      }
+      return Math.abs(thumb.frameTime / thumb.frameDuration - player.frameTime / player.frameDuration)
+    })
+    assert(phaseError < .001, 'La ficha ha reiniciado el movimiento')
+    await page.waitForSelector('.side #demo')
+    const landed = await page.locator('#demo').boundingBox()
+    assert(Math.abs(landed.width-poses[2].width)<1)
+    assert(Math.abs(landed.y+landed.height/2-poses[2].y)<1)
+    const fullClose = await page.evaluate(() => {
+      document.querySelector('.close').click()
+      return document.querySelector('#demo').getAnimations().find(a => a.id === 'card-close')?.effect.getTiming().duration
+    })
+    assert.equal(fullClose,600)
+    await page.waitForFunction(() => !location.hash && !document.querySelector('dialog[open]'))
+    assert(await source.locator('canvas').isVisible())
+  }
   await page.evaluate(() => scrollTo({top:0,behavior:'instant'}))
   await settle()
   assert(await page.evaluate(() => matchMedia('(pointer:coarse)').matches))
@@ -154,14 +181,18 @@ async function check(browser, url, width, height, reduce) {
   const close = await page.locator('.close').boundingBox()
   assert(close.y > 0 && close.y + close.height <= height)
   assert(close.y + close.height + 5 <= (await modal.boundingBox()).y)
+  const playerVisible = await page.locator('#demo').evaluate(el => {
+    const player = el.getBoundingClientRect(), panel = el.closest('dialog').getBoundingClientRect()
+    return player.top >= panel.top && player.bottom <= panel.bottom
+  })
   await page.locator('.close').evaluate(button => {
     button.addEventListener('click', () => {
-      const motion = document.querySelector('dialog').getAnimations().find(a => a.id === 'card-close')
+      const motion = document.querySelector('#demo').getAnimations().find(a => a.id === 'card-close')
       window.closeDuration = motion?.effect.getTiming().duration
     }, {once:true})
   })
   await page.touchscreen.tap(close.x + close.width / 2, close.y + close.height / 2)
-  assert.equal(await page.evaluate(() => window.closeDuration), reduce ? undefined : 600)
+  assert.equal(await page.evaluate(() => window.closeDuration), reduce || !playerVisible ? undefined : 600)
   await page.waitForFunction(() => !location.hash && !document.querySelector('dialog[open]'))
   assert.equal(await page.locator('#q').inputValue(), 'clavado al bombo')
   await page.goBack()
