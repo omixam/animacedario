@@ -168,3 +168,17 @@ copyCommand.onclick = async () => {
     window.prompt('Copia el comando', cmd)
   }
 }
+
+// Las dos flechas del trazado están separadas 18 px. Al terminar coinciden.
+const downloadArrow = document.querySelector('.download-icon path')
+let drop
+downloadArrow.closest('a').addEventListener('click', () => {
+  if (reducedUI.matches || !downloadArrow.animate || drop?.playState === 'running') return
+  drop = downloadArrow.animate([
+    {transform:'translateY(0)', easing:'cubic-bezier(.45,0,.8,.5)'},
+    {transform:'translateY(9px)', offset:.4, easing:'cubic-bezier(.16,.8,.32,1)'},
+    {transform:'translateY(19px)', offset:.78, easing:'ease-out'},
+    {transform:'translateY(18px)'}
+  ], 300)
+})
+reducedUI.addEventListener('change', () => drop?.cancel())

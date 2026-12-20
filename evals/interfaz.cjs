@@ -7,6 +7,11 @@ const fs=require('node:fs')
 async function test(){
  const browser=await chromium.launch({channel:'chrome'})
  const server=http.createServer((req,res)=>{
+  if(req.url==='/animacedario.zip'){
+   res.setHeader('content-type','application/zip')
+   res.end(fs.readFileSync('docs/animacedario.zip'))
+   return
+  }
   const path={'/':'docs/index.html','/skill/':'docs/skill/index.html'}[req.url]
   if(!path){res.writeHead(404);res.end();return}
   res.setHeader('content-type','text/html; charset=utf-8')
@@ -42,6 +47,14 @@ async function test(){
    assert.equal(await page.evaluate(()=>window.effects.includes('::view-transition-group(current-line)')),!reduce)
    await page.evaluate(()=>document.fonts.ready)
    assert.deepEqual(await skill.boundingBox(),initial)
+   const download=page.getByRole('link',{name:'Descargar skill',exact:true})
+   await download.evaluate(el=>el.addEventListener('click',()=>{
+    window.arrowMoves=el.querySelector('path').getAnimations().length>0
+   },{once:true}))
+   const [file]=await Promise.all([page.waitForEvent('download'),download.press('Enter')])
+   assert.equal(file.suggestedFilename(),'animacedario.zip')
+   assert.equal(await file.failure(),null)
+   assert.equal(await page.evaluate(()=>window.arrowMoves),!reduce)
    const modes=page.locator('.modes button')
    const pos=()=>modes.first().evaluate(el=>[el.offsetLeft,el.offsetTop,el.getBoundingClientRect().top+scrollY])
    const start=await pos()

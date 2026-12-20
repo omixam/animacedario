@@ -406,6 +406,20 @@ a{color:inherit;text-underline-offset:4px}
 .intro>div,.install>div{min-width:0}
 .intro .lead{font-size:clamp(16px,1.35vw,19px);margin:20px 0 26px!important}
 .downloads{flex-wrap:wrap}
+.download-icon{position:relative;width:16px;height:18px}
+.download-icon svg{display:block;overflow:hidden}
+.download-icon::after{
+ content:"";position:absolute;inset:auto 1px 0;height:1.5px;border-radius:1px;
+ background:currentColor;opacity:var(--tray,0);transition:opacity var(--feedback)
+}
+@media(hover:hover) and (pointer:fine){
+ .downloads a:hover .download-icon{--tray:1;--inset:0%;--rise:-1px}
+}
+.downloads a:focus-visible .download-icon,.downloads a:active .download-icon{--tray:1;--inset:0%;--rise:-1px}
+@media(prefers-reduced-motion:no-preference){
+ .download-icon svg{transform:translateY(var(--rise,0));transition:transform 180ms var(--ease-out)}
+ .download-icon::after{clip-path:inset(0 var(--inset,42%));transition:clip-path 220ms var(--ease-out),opacity var(--feedback)}
+}
 .downloads a{display:inline-flex;align-items:center;gap:9px;padding:12px 18px;font-size:14px;border:1px solid var(--edge);border-radius:30px}
 .downloads a:first-child{background:var(--ink);color:var(--paper)}
 .example{position:relative;background:var(--surface);border-radius:14px;padding:20px 24px}
@@ -545,7 +559,11 @@ header{view-transition-name:masthead}
       <p class="lead">Explica en castellano qué quieres que se mueva y cómo. Animacedario ayuda a Codex, Cursor y Claude Code a identificar el efecto, crearlo o afinarlo.</p>
       <p>Prueba con «que las tarjetas entren una tras otra» o «¿por qué parpadea al final?». Tu agente puede activar la skill automáticamente.</p>
       <div class="downloads">
-        <a href="../animacedario.zip" download>Descargar skill ↓</a>
+        <a href="../animacedario.zip" download>Descargar skill<span class="download-icon" aria-hidden="true">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 2v11m-5-5 5 5 5-5 M8-16v11m-5-5 5 5 5-5"/>
+          </svg>
+        </span></a>
         <a href="#instalar">Cómo instalarla</a>
       </div>
       <p class="hint">El ZIP incluye el <a href="../">diccionario visual</a> con 200 animaciones interactivas y 2.000 expresiones en castellano. Puedes consultarlo sin conexión.</p>
@@ -1049,5 +1067,19 @@ copyCommand.onclick = async () => {
     window.prompt('Copia el comando', cmd)
   }
 }
+
+// Las dos flechas del trazado están separadas 18 px. Al terminar coinciden.
+const downloadArrow = document.querySelector('.download-icon path')
+let drop
+downloadArrow.closest('a').addEventListener('click', () => {
+  if (reducedUI.matches || !downloadArrow.animate || drop?.playState === 'running') return
+  drop = downloadArrow.animate([
+    {transform:'translateY(0)', easing:'cubic-bezier(.45,0,.8,.5)'},
+    {transform:'translateY(9px)', offset:.4, easing:'cubic-bezier(.16,.8,.32,1)'},
+    {transform:'translateY(19px)', offset:.78, easing:'ease-out'},
+    {transform:'translateY(18px)'}
+  ], 300)
+})
+reducedUI.addEventListener('change', () => drop?.cancel())
 
 </script></html>

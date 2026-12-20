@@ -13,6 +13,20 @@ a{color:inherit;text-underline-offset:4px}
 .intro>div,.install>div{min-width:0}
 .intro .lead{font-size:clamp(16px,1.35vw,19px);margin:20px 0 26px!important}
 .downloads{flex-wrap:wrap}
+.download-icon{position:relative;width:16px;height:18px}
+.download-icon svg{display:block;overflow:hidden}
+.download-icon::after{
+ content:"";position:absolute;inset:auto 1px 0;height:1.5px;border-radius:1px;
+ background:currentColor;opacity:var(--tray,0);transition:opacity var(--feedback)
+}
+@media(hover:hover) and (pointer:fine){
+ .downloads a:hover .download-icon{--tray:1;--inset:0%;--rise:-1px}
+}
+.downloads a:focus-visible .download-icon,.downloads a:active .download-icon{--tray:1;--inset:0%;--rise:-1px}
+@media(prefers-reduced-motion:no-preference){
+ .download-icon svg{transform:translateY(var(--rise,0));transition:transform 180ms var(--ease-out)}
+ .download-icon::after{clip-path:inset(0 var(--inset,42%));transition:clip-path 220ms var(--ease-out),opacity var(--feedback)}
+}
 .downloads a{display:inline-flex;align-items:center;gap:9px;padding:12px 18px;font-size:14px;border:1px solid var(--edge);border-radius:30px}
 .downloads a:first-child{background:var(--ink);color:var(--paper)}
 .example{position:relative;background:var(--surface);border-radius:14px;padding:20px 24px}

@@ -4,7 +4,7 @@
 
 [Explorar el diccionario](https://omixam.github.io/animacedario/) · [Conocer la skill](https://omixam.github.io/animacedario/skill/) · [Descargar el diccionario HTML](https://github.com/omixam/animacedario/raw/refs/heads/main/animacedario/assets/diccionario.html) · [Descargar la skill con el diccionario](https://github.com/omixam/animacedario/raw/refs/heads/main/animacedario.zip) · [Instalar la skill](#instalar-la-skill)
 
-![Animacedario con las demostraciones de escalonamiento, sobrepaso, muelle, transformación de forma, texto escalonado y órbita](docs/animacedario.png)
+[![Diccionario visual de Animacedario con el buscador, los filtros y las seis primeras animaciones](docs/animacedario.png)](https://omixam.github.io/animacedario/)
 
 ## Usa tus propias palabras
 
@@ -43,11 +43,13 @@ El [diccionario visual](https://omixam.github.io/animacedario/) reúne **200 con
 1. Abre [Animacedario](https://omixam.github.io/animacedario/) o descarga el [archivo HTML](https://github.com/omixam/animacedario/raw/refs/heads/main/animacedario/assets/diccionario.html) y ábrelo en tu navegador. La descarga funciona sin conexión, sin servidor y sin instalar la skill.
 2. Busca una expresión como «en cascada», un nombre en inglés o una categoría. Hay ejemplos de tiempo y física, interfaz, tipografía, grafismo, cámara y montaje.
 3. Abre una ficha. Puedes pausar, recorrer el movimiento y cambiar su duración. Algunas fichas permiten ajustar propiedades como el desfase o la rigidez.
-4. Adapta el prompt y cópialo. La velocidad de previsualización solo afecta a la reproducción.
+4. Pulsa «Copiar prompt» para llevarte la descripción con los ajustes de la ficha. La velocidad de previsualización solo cambia la reproducción.
+
+Si editas el prompt, puedes alternar entre «Usar ajustes» y «Ver mi texto» sin perder tu versión. Cada ficha conserva su borrador hasta que recargas la página o sales del diccionario.
 
 Las fichas de [sincronía musical](https://omixam.github.io/animacedario/#beat-sync), [montaje en J](https://omixam.github.io/animacedario/#j-cut), [sincronización labial](https://omixam.github.io/animacedario/#lip-sync) y otras técnicas audiovisuales incluyen sonido sintetizado opcional. Pulsa «Activar sonido» dentro de la ficha para escucharlo. La galería siempre es silenciosa.
 
-Los corazones guardan favoritos en el navegador cuando está disponible el almacenamiento local. Si abres el HTML desde tu equipo, los enlaces a fichas apuntan a esa copia local. Para identificar una ficha en otra copia, conserva el fragmento final, por ejemplo `#overshoot`.
+Los corazones guardan favoritos en el navegador cuando está disponible el almacenamiento local. Para compartir una ficha, ábrela en la web y copia la dirección del navegador, por ejemplo [la de Overshoot](https://omixam.github.io/animacedario/#overshoot). Si usas el HTML sin conexión, la dirección apunta a un archivo de tu equipo.
 
 ## Instalar la skill
 
