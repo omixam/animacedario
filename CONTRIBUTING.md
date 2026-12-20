@@ -39,3 +39,13 @@ Para revisar la edición de prompts, los favoritos con teclado y la copia de pro
 La ficha comparte el movimiento de la miniatura con el reproductor. Al revisar esta transición en `web/app.js`, comprueba que la escena conserva su posición en el ciclo, que el texto mantiene su tamaño y que al pulsar Escape a mitad del recorrido el lienzo vuelve sin saltos. En Safari de iPhone confirma que la ficha tiene altura visible y que puedes cerrarla después de desplazarte hasta el prompt. La prueba `evals/movil.cjs` mide el inicio, el destino y la inversión del movimiento.
 
 Si cambia la portada del diccionario, regenera la web y ejecuta `node evals/captura.cjs` con Chrome y `playwright-core`. El script guarda en `docs/animacedario.png` la captura del README con las animaciones en un instante fijo. Comprueba que se leen los títulos y las traducciones de las dos primeras filas.
+
+## Publicar en Cloudflare
+
+El Worker `animacedario` sirve los mismos archivos de `docs/` que GitHub Pages. La publicación en Cloudflare es manual. Desde la raíz del repositorio, con la cuenta de Cloudflare del proyecto autenticada, ejecuta
+
+```sh
+python3 web/build.py && python3 evals/comprobar.py && npx wrangler deploy
+```
+
+Para probar el Worker antes de publicar, usa `npx wrangler dev --local`. Comprueba la portada, `/skill/`, `/animacedario.zip` y la descarga de `/diccionario.html`. Las rutas y redirecciones se definen en `wrangler.jsonc` y `web/worker.mjs`.

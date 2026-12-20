@@ -1,0 +1,12 @@
+{
+  "name": "animacedario",
+  "compatibility_date": "2026-06-01",
+  "main": "web/worker.mjs",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./docs",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "run_worker_first": true
+  }
+}
