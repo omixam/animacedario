@@ -11,10 +11,13 @@ async function render() {
   const browser = await chromium.launch({channel:'chrome'})
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'animacedario-'))
   try {
-    const page = await browser.newPage({viewport:{width:1200,height:630}})
+    // node web/social.cjs --mp4 ruta-de-salida.mp4
+    const video = process.argv[2]==='--mp4'
+    if (video && !process.argv[3]) throw Error('Falta la ruta de salida del MP4')
+    const page = await browser.newPage({viewport:{width:1200,height:video?675:630},deviceScaleFactor:video?1.6:1})
     await page.goto(pathToFileURL('web/index.html').href)
-    const animated = process.argv.includes('--gif')
-    for (const skill of [false,true]) {
+    const animated = video || process.argv.includes('--gif')
+    for (const skill of (video?[false]:[false,true])) {
       await page.setContent(`<!doctype html><meta charset="utf-8"><style>
         @font-face{font-family:OpenMono;src:url(fonts/OpenMono-Regular-latin.woff2)}
         @font-face{font-family:OpenMono;font-weight:600;src:url(fonts/OpenMono-SemiBold-latin.woff2)}
@@ -47,6 +50,7 @@ async function render() {
         row.style.cssText='width:208px;margin:68px auto 27px'
         mark.style.cssText='width:208px;height:208px;overflow:visible'
       })
+      if (video) await page.addStyleTag({content:'body{padding-top:22px}'})
       // Muestreo determinista a 50 fps. Pausas en ambas poses y una sola sobreextensión.
       for(let i=0;i<140;i++){
         const ms=i*20
@@ -70,6 +74,13 @@ async function render() {
         if(i>0 && (ms<=520 || (ms>1080 && ms<=1580) || ms>=2300))
           fs.copyFileSync(path.join(dir,ms>=1080 && ms<=1580?'54.png':'0.png'),file)
         else await page.screenshot({path:file})
+      }
+      if (video) {
+        execFileSync('ffmpeg',['-loglevel','error','-n','-stream_loop','1','-framerate','50',
+          '-i',path.join(dir,'%d.png'),'-frames:v','280','-c:v','libx264','-preset','medium',
+          '-crf','15','-vf','scale=out_color_matrix=bt709,format=yuv420p','-colorspace','bt709',
+          '-color_primaries','bt709','-color_trc','bt709','-movflags','+faststart',process.argv[3]])
+        continue
       }
       execFileSync('ffmpeg',['-loglevel','error','-y','-framerate','50','-i',path.join(dir,'%d.png'),
         '-filter_complex','split[a][b];[a]palettegen[p];[b][p]paletteuse=dither=none:diff_mode=rectangle',
