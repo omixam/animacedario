@@ -340,6 +340,7 @@ window.addEventListener('storage',event=>{
 const settings={0:'Desfase entre inicios',16:'Sobrepaso',19:'Rigidez relativa',20:'Amortiguación relativa',21:'Masa relativa',11:'Exponente de la curva'}
 // Drafts stay in this document only. The generated version tracks the controls.
 const drafts=new Map(),editor=$('#prompt'),swap=$('#swap')
+const promptCopy=createCopyControl($('#copy'),1500,'Copia este texto')
 let generated=''
 function syncEditor(){
  const draft=drafts.get(current)
@@ -347,7 +348,7 @@ function syncEditor(){
  const action=draft?.active?'Usar ajustes':'Ver mi texto'
  if(swap.textContent!==action)swap.textContent=action
  $('#copy').disabled=!editor.value.trim()
- resetCopy($('#copy'))
+ promptCopy.reset()
 }
 editor.oninput=()=>{
  drafts.set(current,{text:editor.value,active:true,duration:duration.value,amount:amount.value})
@@ -475,6 +476,7 @@ function openHash(source){
  const i=data.findIndex(x=>x.slug===slug)
  if(i<0){closeCard();return}
  stopRestartSpin()
+ promptCopy.reset(false)
  restoreCanvas()
  activator?.classList.remove('origin-card')
  modal.classList.remove('returning')
@@ -507,6 +509,7 @@ window.onhashchange=()=>openHash()
 modal.onclose=()=>{
  if(modal.open)return
  stopRestartSpin()
+ promptCopy.reset(false)
  setDisclosure($('#expressions'), false)
  restoreCanvas()
  activator?.classList.remove('origin-card')
@@ -558,23 +561,7 @@ $('#play').onclick=()=>{running=!running;if(running&&elapsed>=+duration.value)el
 seek.oninput=()=>{running=false;elapsed=seek.value*duration.value/1000;controls();stopSound()}
 speed.oninput=()=>{$('#rate').textContent=speed.value+'×';startSound()}
 duration.oninput=amount.oninput=()=>{elapsed=seek.value*duration.value/1000;refresh();startSound()}
-function resetCopy(el){
- clearTimeout(el.timer)
- el.dataset.caption ||= el.textContent
- if(el.textContent!==el.dataset.caption)el.textContent=el.dataset.caption
- el.request=null
-}
-async function copy(el,s){
- resetCopy(el)
- const request=el.request=Symbol()
- try{
-  await navigator.clipboard.writeText(s)
-  if(request!==el.request)return
-  el.textContent='Copiado ✓'
-  el.timer=setTimeout(()=>resetCopy(el),1500)
- }catch{if(request===el.request)window.prompt('Copia este texto',s)}
-}
-$('#copy').onclick=ev=>copy(ev.currentTarget,$('#prompt').value)
+$('#copy').onclick=()=>promptCopy.copy(editor.value)
 // Paint the first viewport before the browser captures a page transition.
 function primeGallery(){
  for(const card of cards.values()){

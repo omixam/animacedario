@@ -49,6 +49,26 @@ async function checkPlayback(control, reduce) {
  await control.press('Enter')
  assert.equal(await control.getAttribute('aria-label'),label)
 }
+async function checkCopyFeedback(page, selector, idle, reduce) {
+ const button=page.locator(selector)
+ const initial=await button.evaluate(el=>[el.offsetWidth,el.offsetHeight])
+ assert.equal(await button.innerText(),idle)
+ await button.press('Enter')
+ await page.waitForFunction(selector=>document.querySelector(selector).dataset.copied==='true',selector)
+ assert.equal(await button.innerText(),'Copiado')
+ assert.deepEqual(await button.evaluate(el=>[el.offsetWidth,el.offsetHeight]),initial)
+ const feedback=await button.evaluate(el=>{
+  const label=el.querySelector('.copy-label:not(.copy-label-exit)')
+  return {
+   text:label.getAnimations().length>0,
+   check:label.querySelector('path').getAnimations().length>0,
+   exit:el.querySelector('.copy-label-exit')?.dataset.caption
+  }
+ })
+ assert.equal(feedback.text,!reduce)
+ assert.equal(feedback.check,!reduce)
+ assert.equal(feedback.exit,reduce?undefined:idle)
+}
 async function test(){
  const browser=await chromium.launch({channel:'chrome'})
  const server=http.createServer((req,res)=>{
@@ -71,6 +91,7 @@ async function test(){
    const errors=[]
    page.on('pageerror',error=>errors.push(error.message))
    await page.addInitScript(()=>{
+    Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copied=text}}})
     window.effects=[]
     addEventListener('pagereveal',event=>{
      event.viewTransition?.ready.then(()=>{
@@ -212,6 +233,11 @@ async function test(){
    assert.equal(await page.evaluate(()=>window.arrowMoves),!reduce)
    await checkIndicator(page,'.agent-options','label',reduce,[2,1,0])
    assert((await page.locator('#command').innerText()).includes('--agent codex'))
+   await checkCopyFeedback(page,'#copy-command','Copiar',reduce)
+   assert.equal(await page.evaluate(()=>window.copied),await page.locator('#command').textContent())
+   await page.locator('.agent-options label').nth(1).evaluate(label=>label.click())
+   assert.equal(await page.locator('#copy-command').innerText(),'Copiar')
+   await page.locator('.agent-options label').first().evaluate(label=>label.click())
    const modes=page.locator('.modes button')
    const pos=()=>modes.first().evaluate(el=>[el.offsetLeft,el.offsetTop,el.getBoundingClientRect().top+scrollY])
    const start=await pos()
@@ -299,6 +325,10 @@ async function test(){
    })
    if(reduce)assert.deepEqual(state,['0px','1'])
    await checkPlayback(page.locator('#play'),reduce)
+   await checkCopyFeedback(page,'#copy','Copiar prompt',reduce)
+   assert.equal(await page.evaluate(()=>window.copied),await page.locator('#prompt').inputValue())
+   await page.locator('#prompt').fill('Prueba de copia')
+   assert.equal(await page.locator('#copy').innerText(),'Copiar prompt')
    await page.locator('#seek').fill('500')
    assert.equal(await page.locator('#play').getAttribute('aria-label'),'Reproducir')
    const restart=page.locator('#again')

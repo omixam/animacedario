@@ -236,6 +236,12 @@ details[open]>summary::before{transform:rotate(45deg)}
 .prompt-head{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:42px;margin-top:12px}
 .prompt-head label{margin:0}
 #swap{font-size:13px;color:var(--muted)}
+/* Keep the copy button fixed while its caption and check mark move. */
+.copy-feedback{position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.copy-label{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.copy-label-exit{position:absolute;inset:0;pointer-events:none}
+.copy-label-exit::before{content:attr(data-caption)}
+.copy-label svg path{stroke-dasharray:1;stroke-dashoffset:0}
 #copy:disabled{opacity:.55;cursor:default}
 :where(a,textarea,summary,button,input):focus-visible{outline:2px solid #807c73;outline-offset:3px}
 #searchbox:has(:focus-visible){box-shadow:0 0 0 1px var(--accent)}

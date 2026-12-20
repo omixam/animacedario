@@ -33,6 +33,111 @@ function createPlaybackControl(button, visibleLabel = false) {
   }
 }
 
+// Clipboard confirmation is shared by the prompt and installation command.
+function createCopyControl(button, holdDuration, fallbackTitle) {
+  const idleCaption = button.textContent.trim()
+  const checkMarkup = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M5 12l4 4 10-10"/></svg>'
+  const label = document.createElement('span')
+  label.className = 'copy-label'
+  label.textContent = idleCaption
+  button.classList.add('copy-feedback')
+  button.replaceChildren(label)
+  button.dataset.copied = 'false'
+  let copied = false
+  let outgoing
+  let motions = []
+  let request
+  let timer
+
+  function clearMotion() {
+    motions.forEach(animation => animation.cancel())
+    motions = []
+    outgoing?.remove()
+    outgoing = null
+  }
+
+  function pose(element) {
+    const style = getComputedStyle(element)
+    return { opacity: style.opacity, transform: style.transform }
+  }
+
+  function show(next, animate = true) {
+    if (copied === next) {
+      if (!animate) clearMotion()
+      return
+    }
+
+    const caption = next ? 'Copiado' : idleCaption
+    const direction = next ? 1 : -1
+    const enabled = animate && !reducedUI.matches && label.animate && button.getClientRects().length
+    const previousStyle = enabled ? pose(label) : null
+    const nextStyle = enabled && outgoing?.dataset.caption === caption
+      ? pose(outgoing) : { opacity: 0, transform: `translateY(${direction * 6}px)` }
+
+    clearMotion()
+    if (enabled) {
+      outgoing = document.createElement('span')
+      outgoing.className = 'copy-label copy-label-exit'
+      outgoing.setAttribute('aria-hidden', 'true')
+      outgoing.dataset.caption = copied ? 'Copiado' : idleCaption
+      if (copied) outgoing.innerHTML = checkMarkup
+      button.append(outgoing)
+    }
+
+    copied = next
+    button.dataset.copied = String(copied)
+    button.setAttribute('aria-label', caption)
+    label.textContent = caption
+    if (copied) label.insertAdjacentHTML('beforeend', checkMarkup)
+    if (!enabled) return
+
+    const exitLabel = outgoing
+    const exit = exitLabel.animate([
+      previousStyle, { opacity: 0, transform: `translateY(${direction * -6}px)` }
+    ], { duration: 140, easing: 'ease-out', fill: 'both' })
+    exit.onfinish = () => {
+      if (outgoing === exitLabel) {
+        outgoing.remove()
+        outgoing = null
+      }
+    }
+    const enter = label.animate([
+      nextStyle, { opacity: 1, transform: 'translateY(0)' }
+    ], { duration: 210, delay: 45, easing: uiEase, fill: 'backwards' })
+    motions = [exit, enter]
+    if (copied) {
+      const check = label.querySelector('path')
+      motions.push(check.animate([
+        { strokeDashoffset: 1 }, { strokeDashoffset: 0 }
+      ], { duration: 160, delay: 100, easing: uiEase, fill: 'backwards' }))
+    }
+  }
+
+  function reset(animate = true) {
+    clearTimeout(timer)
+    request = null
+    show(false, animate)
+  }
+
+  async function copy(value) {
+    clearTimeout(timer)
+    const pending = request = Symbol()
+    try {
+      await navigator.clipboard.writeText(value)
+      if (request !== pending) return
+      show(true)
+      timer = setTimeout(reset, holdDuration)
+    } catch {
+      if (request !== pending) return
+      reset()
+      window.prompt(fallbackTitle, value)
+    }
+  }
+
+  reducedUI.addEventListener('change', event => { if (event.matches) clearMotion() })
+  return { copy, reset }
+}
+
 function setupNavigation() {
  const marker = document.querySelector('.current-line')
  if (!marker || !marker.animate) return

@@ -442,6 +442,12 @@ details[open]>summary::before{transform:rotate(45deg)}
 .prompt-head{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:42px;margin-top:12px}
 .prompt-head label{margin:0}
 #swap{font-size:13px;color:var(--muted)}
+/* Keep the copy button fixed while its caption and check mark move. */
+.copy-feedback{position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.copy-label{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.copy-label-exit{position:absolute;inset:0;pointer-events:none}
+.copy-label-exit::before{content:attr(data-caption)}
+.copy-label svg path{stroke-dasharray:1;stroke-dashoffset:0}
 #copy:disabled{opacity:.55;cursor:default}
 :where(a,textarea,summary,button,input):focus-visible{outline:2px solid #807c73;outline-offset:3px}
 #searchbox:has(:focus-visible){box-shadow:0 0 0 1px var(--accent)}
@@ -1564,6 +1570,111 @@ function createPlaybackControl(button, visibleLabel = false) {
   }
 }
 
+// Clipboard confirmation is shared by the prompt and installation command.
+function createCopyControl(button, holdDuration, fallbackTitle) {
+  const idleCaption = button.textContent.trim()
+  const checkMarkup = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M5 12l4 4 10-10"/></svg>'
+  const label = document.createElement('span')
+  label.className = 'copy-label'
+  label.textContent = idleCaption
+  button.classList.add('copy-feedback')
+  button.replaceChildren(label)
+  button.dataset.copied = 'false'
+  let copied = false
+  let outgoing
+  let motions = []
+  let request
+  let timer
+
+  function clearMotion() {
+    motions.forEach(animation => animation.cancel())
+    motions = []
+    outgoing?.remove()
+    outgoing = null
+  }
+
+  function pose(element) {
+    const style = getComputedStyle(element)
+    return { opacity: style.opacity, transform: style.transform }
+  }
+
+  function show(next, animate = true) {
+    if (copied === next) {
+      if (!animate) clearMotion()
+      return
+    }
+
+    const caption = next ? 'Copiado' : idleCaption
+    const direction = next ? 1 : -1
+    const enabled = animate && !reducedUI.matches && label.animate && button.getClientRects().length
+    const previousStyle = enabled ? pose(label) : null
+    const nextStyle = enabled && outgoing?.dataset.caption === caption
+      ? pose(outgoing) : { opacity: 0, transform: `translateY(${direction * 6}px)` }
+
+    clearMotion()
+    if (enabled) {
+      outgoing = document.createElement('span')
+      outgoing.className = 'copy-label copy-label-exit'
+      outgoing.setAttribute('aria-hidden', 'true')
+      outgoing.dataset.caption = copied ? 'Copiado' : idleCaption
+      if (copied) outgoing.innerHTML = checkMarkup
+      button.append(outgoing)
+    }
+
+    copied = next
+    button.dataset.copied = String(copied)
+    button.setAttribute('aria-label', caption)
+    label.textContent = caption
+    if (copied) label.insertAdjacentHTML('beforeend', checkMarkup)
+    if (!enabled) return
+
+    const exitLabel = outgoing
+    const exit = exitLabel.animate([
+      previousStyle, { opacity: 0, transform: `translateY(${direction * -6}px)` }
+    ], { duration: 140, easing: 'ease-out', fill: 'both' })
+    exit.onfinish = () => {
+      if (outgoing === exitLabel) {
+        outgoing.remove()
+        outgoing = null
+      }
+    }
+    const enter = label.animate([
+      nextStyle, { opacity: 1, transform: 'translateY(0)' }
+    ], { duration: 210, delay: 45, easing: uiEase, fill: 'backwards' })
+    motions = [exit, enter]
+    if (copied) {
+      const check = label.querySelector('path')
+      motions.push(check.animate([
+        { strokeDashoffset: 1 }, { strokeDashoffset: 0 }
+      ], { duration: 160, delay: 100, easing: uiEase, fill: 'backwards' }))
+    }
+  }
+
+  function reset(animate = true) {
+    clearTimeout(timer)
+    request = null
+    show(false, animate)
+  }
+
+  async function copy(value) {
+    clearTimeout(timer)
+    const pending = request = Symbol()
+    try {
+      await navigator.clipboard.writeText(value)
+      if (request !== pending) return
+      show(true)
+      timer = setTimeout(reset, holdDuration)
+    } catch {
+      if (request !== pending) return
+      reset()
+      window.prompt(fallbackTitle, value)
+    }
+  }
+
+  reducedUI.addEventListener('change', event => { if (event.matches) clearMotion() })
+  return { copy, reset }
+}
+
 function setupNavigation() {
  const marker = document.querySelector('.current-line')
  if (!marker || !marker.animate) return
@@ -2116,6 +2227,7 @@ window.addEventListener('storage',event=>{
 const settings={0:'Desfase entre inicios',16:'Sobrepaso',19:'Rigidez relativa',20:'Amortiguación relativa',21:'Masa relativa',11:'Exponente de la curva'}
 // Drafts stay in this document only. The generated version tracks the controls.
 const drafts=new Map(),editor=$('#prompt'),swap=$('#swap')
+const promptCopy=createCopyControl($('#copy'),1500,'Copia este texto')
 let generated=''
 function syncEditor(){
  const draft=drafts.get(current)
@@ -2123,7 +2235,7 @@ function syncEditor(){
  const action=draft?.active?'Usar ajustes':'Ver mi texto'
  if(swap.textContent!==action)swap.textContent=action
  $('#copy').disabled=!editor.value.trim()
- resetCopy($('#copy'))
+ promptCopy.reset()
 }
 editor.oninput=()=>{
  drafts.set(current,{text:editor.value,active:true,duration:duration.value,amount:amount.value})
@@ -2251,6 +2363,7 @@ function openHash(source){
  const i=data.findIndex(x=>x.slug===slug)
  if(i<0){closeCard();return}
  stopRestartSpin()
+ promptCopy.reset(false)
  restoreCanvas()
  activator?.classList.remove('origin-card')
  modal.classList.remove('returning')
@@ -2283,6 +2396,7 @@ window.onhashchange=()=>openHash()
 modal.onclose=()=>{
  if(modal.open)return
  stopRestartSpin()
+ promptCopy.reset(false)
  setDisclosure($('#expressions'), false)
  restoreCanvas()
  activator?.classList.remove('origin-card')
@@ -2334,23 +2448,7 @@ $('#play').onclick=()=>{running=!running;if(running&&elapsed>=+duration.value)el
 seek.oninput=()=>{running=false;elapsed=seek.value*duration.value/1000;controls();stopSound()}
 speed.oninput=()=>{$('#rate').textContent=speed.value+'×';startSound()}
 duration.oninput=amount.oninput=()=>{elapsed=seek.value*duration.value/1000;refresh();startSound()}
-function resetCopy(el){
- clearTimeout(el.timer)
- el.dataset.caption ||= el.textContent
- if(el.textContent!==el.dataset.caption)el.textContent=el.dataset.caption
- el.request=null
-}
-async function copy(el,s){
- resetCopy(el)
- const request=el.request=Symbol()
- try{
-  await navigator.clipboard.writeText(s)
-  if(request!==el.request)return
-  el.textContent='Copiado ✓'
-  el.timer=setTimeout(()=>resetCopy(el),1500)
- }catch{if(request===el.request)window.prompt('Copia este texto',s)}
-}
-$('#copy').onclick=ev=>copy(ev.currentTarget,$('#prompt').value)
+$('#copy').onclick=()=>promptCopy.copy(editor.value)
 // Paint the first viewport before the browser captures a page transition.
 function primeGallery(){
  for(const card of cards.values()){
