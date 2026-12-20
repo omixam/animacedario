@@ -301,7 +301,34 @@ async function test(){
    await checkPlayback(page.locator('#play'),reduce)
    await page.locator('#seek').fill('500')
    assert.equal(await page.locator('#play').getAttribute('aria-label'),'Reproducir')
-   await page.locator('#again').press('Enter')
+   const restart=page.locator('#again')
+   const rotation=await restart.evaluate(button=>{
+    const icon=button.querySelector('svg')
+    button.click()
+    const animation=icon.getAnimations()[0]
+    return {elapsed,running,frames:animation?.effect.getKeyframes().map(frame=>frame.transform),
+     duration:animation?.effect.getTiming().duration,same:button.querySelector('svg')===icon}
+   })
+   assert(rotation.same && rotation.running)
+   assert.equal(rotation.elapsed,0)
+   if(reduce)assert.equal(rotation.duration,undefined)
+   else{
+    assert.equal(rotation.duration,400)
+    assert.deepEqual(rotation.frames,['rotate(0deg)','rotate(-360deg)'])
+    const continuous=await restart.evaluate(button=>{
+     const icon=button.querySelector('svg')
+     const animation=icon.getAnimations()[0]
+     animation.pause();animation.currentTime=165
+     const before=new DOMMatrixReadOnly(getComputedStyle(icon).transform)
+     button.click()
+     const next=icon.getAnimations()[0]
+     next.pause();next.currentTime=0
+     const after=new DOMMatrixReadOnly(getComputedStyle(icon).transform)
+     next.play()
+     return Math.abs(before.a-after.a)+Math.abs(before.b-after.b)<.001
+    })
+    assert(continuous)
+   }
    assert.equal(await page.locator('#play').getAttribute('aria-label'),'Pausar')
    const more=page.locator('#more')
    const expressions=page.locator('#expressions')

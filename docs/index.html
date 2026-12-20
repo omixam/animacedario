@@ -390,6 +390,7 @@ details[open]>summary::before{transform:rotate(45deg)}
 
 /* Shared playback icon, with the text transition reserved for the toolbar. */
 .playback-toggle{position:relative}
+#again svg{transform-origin:center;transform-box:view-box}
 .playback-label{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
 .playback-toggle .pause-left{d:path("M8 5 L8 12 L8 19")}
 .playback-toggle .pause-right{d:path("M16 5 L16 12 L16 19")}
@@ -1983,7 +1984,29 @@ function pulseHeart(icon,active,departing=false){
 }
 const clearSearch=$('#clear-search')
 clearSearch.innerHTML=$('.close').innerHTML=icon('M5 5L19 19M19 5L5 19')
-$('#again').innerHTML=icon('M4 5V11H10M4 11A8 8 0 1 1 5 16')
+const restartButton=$('#again')
+restartButton.innerHTML=icon('M4 5V11H10M4 11A8 8 0 1 1 5 16')
+const restartIcon=restartButton.querySelector('svg')
+let restartSpin
+function stopRestartSpin(){
+ restartSpin?.cancel()
+ restartSpin=null
+}
+function animateRestart(){
+ if(reducedUI.matches || !restartIcon.animate)return
+ const transform=getComputedStyle(restartIcon).transform
+ const matrix=transform==='none'?null:new DOMMatrixReadOnly(transform)
+ const angle=matrix?Math.atan2(matrix.b,matrix.a)*180/Math.PI:0
+ // Continue from the visible orientation when the user presses again.
+ const start=Math.abs(angle)<.001?0:angle>0?angle-360:angle
+ const end=start<-270?-720:-360
+ stopRestartSpin()
+ const animation=restartIcon.animate([
+  {transform:`rotate(${start}deg)`},{transform:`rotate(${end}deg)`}
+ ],{duration:Math.max(180,400*(start-end)/360),easing:'cubic-bezier(.3,.1,.2,1)'})
+ restartSpin=animation
+ animation.onfinish=()=>{if(restartSpin===animation)restartSpin=null}
+}
 let saved=new Set()
 try{saved=new Set(JSON.parse(localStorage.vaSaved||'[]'))}catch{}
 let paused=reducedUI.matches,only=false,category=0,current=0,running=false,elapsed=0,last=0,clock=0
@@ -2218,6 +2241,7 @@ function controls(){
 reducedUI.addEventListener('change',event=>{
  if(!event.matches)return
  for(const icon of heartPulses.keys())cancelHeartPulse(icon)
+ stopRestartSpin()
  settleCard()
  paused=true
  running=false
@@ -2395,6 +2419,7 @@ function openHash(source){
  if(hash!==slug)history.replaceState(null,'',location.href.split('#')[0]+(slug?'#'+slug:''))
  const i=data.findIndex(x=>x.slug===slug)
  if(i<0){closeCard();return}
+ stopRestartSpin()
  restoreCanvas()
  activator?.classList.remove('origin-card')
  modal.classList.remove('returning')
@@ -2426,6 +2451,7 @@ function openHash(source){
 window.onhashchange=()=>openHash()
 modal.onclose=()=>{
  if(modal.open)return
+ stopRestartSpin()
  setDisclosure($('#expressions'), false)
  restoreCanvas()
  activator?.classList.remove('origin-card')
@@ -2466,7 +2492,13 @@ function closeCard(){
 modal.oncancel=ev=>{ev.preventDefault();closeCard()}
 $('.close').onclick=closeCard
 modal.onclick=ev=>{if(ev.target===modal)closeCard()}
-$('#again').onclick=()=>{elapsed=0;running=true;controls();startSound()}
+restartButton.onclick=()=>{
+ elapsed=0
+ running=true
+ controls()
+ startSound()
+ animateRestart()
+}
 $('#play').onclick=()=>{running=!running;if(running&&elapsed>=+duration.value)elapsed=0;controls();startSound()}
 seek.oninput=()=>{running=false;elapsed=seek.value*duration.value/1000;controls();stopSound()}
 speed.oninput=()=>{$('#rate').textContent=speed.value+'×';startSound()}
