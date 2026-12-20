@@ -300,13 +300,7 @@ dialog.from-card.returning{pointer-events:none}
 dialog.from-card>#demo{
  position:absolute;z-index:3;pointer-events:none;transform-origin:top left;margin:0;
 }
-.card small,#spanish{display:block;overflow-wrap:anywhere}
-.origin-card :is(canvas,strong,small),.origin-card + .save{visibility:hidden}
-.moving-labels :is(#term,#spanish){opacity:0}
-.moving-label{
- position:absolute;top:0;left:0;z-index:4;transform-origin:top left;
- pointer-events:none;user-select:none;overflow-wrap:anywhere;
-}
+.origin-card canvas,.origin-card + .save{visibility:hidden}
 /* Keep the top layer in place until the fade finishes on older engines. */
 dialog[open].closing,dialog[open].closing::backdrop{
  opacity:0;transition:opacity var(--exit) ease-out,transform var(--exit) ease-out;
