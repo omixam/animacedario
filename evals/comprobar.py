@@ -8,6 +8,9 @@ from pathlib import Path
 root = Path(__file__).resolve().parents[1]
 skill = root/'animacedario'
 docs = root/'docs'
+assert (docs/'CNAME').read_text().strip() == 'animacedario.com'
+for path in ('', 'skill/'):
+    assert f'<link rel="canonical" href="https://animacedario.com/{path}">' in (docs/path/'index.html').read_text()
 html = (skill/'assets/diccionario.html').read_text()
 assert html == (docs/'diccionario.html').read_text()
 pages = [html, (docs/'index.html').read_text()]
