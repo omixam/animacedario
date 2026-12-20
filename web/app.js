@@ -1,6 +1,13 @@
 const $=s=>document.querySelector(s),grid=$('#grid'),modal=$('#modal'),q=$('#q'),demo=$('#demo'),seek=$('#seek'),duration=$('#duration'),amount=$('#amount'),speed=$('#speed')
 const icon=path=>'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="'+path+'"/></svg>'
 const heart=icon('M12 21 3.5 12 A5.6 5.6 0 0 1 12 4.7 A5.6 5.6 0 0 1 20.5 12Z'),pause=icon('M8 5V19M16 5V19'),play=icon('M6 4L20 12 6 20Z')
+const pauseButton=$('#pause'),favoritesButton=$('#favs')
+pauseButton.innerHTML='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path class="pause-left" d="M8 5 L8 12 L8 19"/><path class="pause-right" d="M16 5 L16 12 L16 19"/></svg><span class="toolbar-label" aria-hidden="true"><span class="pause-label">Pausar</span><span class="play-label">Reproducir</span></span>'
+favoritesButton.innerHTML=heart+'<span>Favoritos</span>'
+const favoriteIcon=favoritesButton.querySelector('svg')
+const favoriteLabel=favoritesButton.querySelector('span')
+const pausePaths=pauseButton.querySelectorAll('path')
+let favoritePulse
 const clearSearch=$('#clear-search')
 clearSearch.innerHTML=$('.close').innerHTML=icon('M5 5L19 19M19 5L5 19')
 $('#again').innerHTML=icon('M4 5V11H10M4 11A8 8 0 1 1 5 16')
@@ -47,7 +54,7 @@ for(const i of order){
   const at=nearby.indexOf(el.lastChild)
   saved.has(d.slug)?saved.delete(d.slug):saved.add(d.slug)
   try{localStorage.vaSaved=JSON.stringify([...saved])}catch{}
-  render()
+  render(true)
   if(moveFocus)(nearby[at+1]||nearby[at-1]||$('#reset')).focus()
  }
 }
@@ -60,6 +67,8 @@ galleryExitLayer.setAttribute('aria-hidden', 'true')
 galleryExitLayer.inert = true
 document.body.append(galleryExitLayer)
 const galleryEase = 'cubic-bezier(.25,.8,.25,1)'
+const emptyState=$('#empty')
+let emptyMotion
 
 function onScreen(rect) {
  return rect.width && rect.height && rect.bottom>0 && rect.top<innerHeight
@@ -88,6 +97,8 @@ function cancelGalleryMoves() {
   card.classList.remove('gallery-moving')
  }
  galleryMoves.clear()
+ emptyMotion?.cancel()
+ emptyMotion=null
 }
 
 function removeGalleryExit(card) {
@@ -170,23 +181,34 @@ window.addEventListener('resize',settleGallery)
 window.addEventListener('scroll',clearGalleryExits,{passive:true})
 reducedUI.addEventListener('change',event=>{if(event.matches)settleGallery()})
 
-function render(animateCategory=false){
- const previous=animateCategory===true && !reducedUI.matches && Element.prototype.animate
+function render(animateChanges=false){
+ const words=norm(q.value).split(/ +/).filter(w=>w&&!['que','se','un','una','de','la','el','los','como','quiero','las','en','y','al','con'].includes(w))
+ const next=new Map()
+ let layoutChanged=false
+ for(const [i,el] of cards){
+  const on=saved.has(data[i].slug)
+  const hidden=!!(!words.every(w=>index[i].includes(w))||(category&&group(i)!==category)||only&&!on)
+  next.set(i,{hidden,on})
+  if(el.hidden!==hidden)layoutChanged=true
+ }
+ const previous=animateChanges===true && layoutChanged && !reducedUI.matches && Element.prototype.animate
   ?captureGallery():null
+ const wasEmpty=!emptyState.hidden
  if(previous)cancelGalleryMoves()
- else settleGallery()
+ else if(layoutChanged || animateChanges!==true)settleGallery()
  clearSearch.hidden=!q.value
  filterButtons.forEach((el,j)=>{
   el.classList.toggle('on',category===j)
   el.setAttribute('aria-pressed',category===j)
  })
- const fav=$('#favs');fav.innerHTML=heart+'<span>Favoritos'+(saved.size?' ('+saved.size+')':'')+'</span>';fav.className=only?'on':'';fav.setAttribute('aria-pressed',only)
- const words=norm(q.value).split(/ +/).filter(w=>w&&!['que','se','un','una','de','la','el','los','como','quiero','las','en','y','al','con'].includes(w))
- const hits=data.map((d,i)=>words.every(w=>index[i].includes(w)))
+ favoritesButton.classList.toggle('on',only)
+ favoritesButton.setAttribute('aria-pressed',String(only))
+ const favoriteText='Favoritos'+(saved.size?' ('+saved.size+')':'')
+ if(favoriteLabel.textContent!==favoriteText)favoriteLabel.textContent=favoriteText
+ favoritesButton.setAttribute('aria-label',favoriteText)
  let count=0
  for(const [i,el] of cards){
-   const on=saved.has(data[i].slug)
-   const hidden=!!(!hits[i]||(category&&group(i)!==category)||only&&!on)
+   const {hidden,on}=next.get(i)
    if(el.hidden!==hidden)el.hidden=hidden
    if(el.lastChild.classList.contains('saved')!==on){
     el.lastChild.classList.toggle('saved',on)
@@ -196,40 +218,62 @@ function render(animateCategory=false){
   }
  const results=count===1?'1 término':count+' términos'
  if($('#results-status').textContent!==results)$('#results-status').textContent=results
- $('#empty').hidden=!!count
+ emptyState.hidden=!!count
  $('#empty p').textContent=only&&!saved.size?'Aún no tienes favoritos. Pulsa el corazón de una ficha para guardarla aquí.':
   only?'Ningún favorito coincide con estos filtros.':category?'No hay coincidencias en «'+groups[category]+'».':'No hay coincidencias. Prueba con menos palabras.'
  $('#reset').textContent=only&&saved.size?'Ver todos mis favoritos':category&&q.value.trim()?'Buscar en todas las categorías':'Ver los 200 términos'
  categoryIndicator.select(category)
- if(previous)animateGallery(previous)
+ if(previous){
+  animateGallery(previous)
+  if(!count && !wasEmpty){
+   emptyMotion=emptyState.animate([
+    {opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}
+   ],{duration:230,delay:110,easing:galleryEase,fill:'backwards'})
+  }
+ }
 }
 function controls(){
  let title=paused?'Reproducir':'Pausar'
- $('#pause').innerHTML=(paused?play:pause)+'<span>'+title+'</span>';$('#pause').setAttribute('aria-label',title)
+ pauseButton.dataset.paused=String(paused)
+ pauseButton.setAttribute('aria-label',title)
+ pauseButton.title=title
+ pausePaths[0].setAttribute('d',paused?'M7 5 L7 12 L7 19':'M8 5 L8 12 L8 19')
+ pausePaths[1].setAttribute('d',paused?'M7 5 L19 12 L7 19':'M16 5 L16 12 L16 19')
  $('#play').innerHTML=running?pause:play;$('#play').setAttribute('aria-label',running?'Pausar':'Reproducir')
 }
 reducedUI.addEventListener('change',event=>{
  if(!event.matches)return
+ favoritePulse?.cancel()
  settleCard()
  paused=true
  running=false
  toggleSound(false)
  controls()
 })
-$('#pause').onclick=()=>{paused=!paused;controls()}
-$('#favs').onclick=()=>{only=!only;render()}
+pauseButton.onclick=()=>{paused=!paused;controls()}
+favoritesButton.onclick=()=>{
+ only=!only
+ render(true)
+ const currentScale=getComputedStyle(favoriteIcon).scale
+ favoritePulse?.cancel()
+ if(!reducedUI.matches && favoriteIcon.animate){
+  favoritePulse=favoriteIcon.animate([
+   {scale:currentScale==='none'?1:currentScale},{scale:.88,offset:.24},{scale:only?1.12:1,offset:.65},{scale:1}
+  ],{duration:300,easing:'cubic-bezier(.25,.8,.25,1)'})
+ }
+}
 $('#reset').onclick=()=>{
  const keepQuery=category&&!only&&q.value.trim()
  only=only&&saved.size>0
  category=0
  if(!keepQuery)q.value=''
- render()
+ render(true)
  q.focus()
 }
-q.oninput=render
+q.oninput=()=>render(true)
 clearSearch.onclick=()=>{
  q.value=''
- render()
+ render(true)
  q.focus({preventScroll:true})
 }
 q.onkeydown=event=>{

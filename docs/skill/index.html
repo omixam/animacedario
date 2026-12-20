@@ -233,7 +233,7 @@ button:not(.chip),#searchbox,.agent-options label,.downloads a,.site-footer a{
 .has-indicator button:active,.has-indicator label:active{scale:1}
 .has-indicator .chip.on{background:var(--paper);border-color:var(--edge);color:var(--ink)}
 .mode-indicator{
- position:absolute;inset:0;pointer-events:none;background:var(--ink);color:var(--paper);
+ position:absolute;inset:0;overflow:hidden;pointer-events:none;user-select:none;background:var(--ink);color:var(--paper);
  clip-path:inset(0 100% 0 0 round 20px)
 }
 .mode-indicator span{position:absolute;display:grid;place-items:center;white-space:nowrap}
@@ -388,9 +388,40 @@ details[open]>summary::before{transform:rotate(45deg)}
  .chip{min-height:38px}
 }
 
-/* Keep controls still when text or state changes. */
+/* Keep the toolbar labels and icon geometry stable throughout their gestures. */
+#pause .pause-left{d:path("M8 5 L8 12 L8 19")}
+#pause .pause-right{d:path("M16 5 L16 12 L16 19")}
+#pause[data-paused=true] .pause-left{d:path("M7 5 L7 12 L7 19")}
+#pause[data-paused=true] .pause-right{d:path("M7 5 L19 12 L7 19")}
+#pause .toolbar-label>span{grid-area:1/1;opacity:0}
+#pause[data-paused=false] .pause-label,#pause[data-paused=true] .play-label{opacity:1}
+#favs svg{fill:transparent}
+#favs.on svg{fill:currentColor}
 @media(min-width:981px){
  #pause{min-width:calc(10ch + 60px)}
+ #pause .toolbar-label{display:grid;width:10ch;overflow:hidden;text-align:left}
+ #pause:not([data-paused=true]){--pause-shift:2ch}
+ #pause>svg,#pause .toolbar-label{translate:var(--pause-shift,0) 0}
+}
+@media (hover:hover) and (pointer:fine){
+ .tools #pause:hover,.tools #favs:not(.on):hover{
+  background:var(--surface);border-color:var(--edge);color:var(--ink);box-shadow:none
+ }
+ .tools #favs.on:hover{background:var(--accent);border-color:var(--accent);color:var(--paper);box-shadow:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ #pause path{transition:d 260ms var(--ease-out),transform 180ms var(--ease-out)}
+ #pause>svg,#pause .toolbar-label{transition:translate 230ms var(--ease-out),transform 180ms var(--ease-out)}
+ #pause .toolbar-label>span{transition:opacity 180ms ease-out,transform 230ms var(--ease-out)}
+ #pause .pause-label{transform:translateY(-5px)}
+ #pause .play-label{transform:translateY(5px)}
+ #pause[data-paused=false] .pause-label,#pause[data-paused=true] .play-label{transform:none}
+ #favs svg{transition:fill 220ms var(--ease-out),transform 180ms var(--ease-out)}
+ @media (hover:hover) and (pointer:fine){
+  #pause[data-paused=false]:hover .pause-left{transform:translateX(-1px)}
+  #pause[data-paused=false]:hover .pause-right{transform:translateX(1px)}
+  #pause[data-paused=true]:hover>svg,#favs:hover svg{transform:scale(1.08)}
+ }
 }
 @media(min-width:761px) and (max-width:900px){
  #searchbox{width:45%}

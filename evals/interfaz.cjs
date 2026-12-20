@@ -92,6 +92,63 @@ async function test(){
    await page.waitForFunction(()=>galleryMoves.size===0 && galleryExits.size===0)
    assert.equal(await page.locator('#grid article:not([hidden])').count(),200)
    assert.equal(await page.locator('.gallery-exit').count(),0)
+   const pause=page.locator('#pause')
+   const pauseLabel=await pause.getAttribute('aria-label')
+   const pauseMotion=await pause.evaluate(button=>{
+    const icon=button.querySelector('svg')
+    const bounds=button.getBoundingClientRect()
+    button.click()
+    const after=button.getBoundingClientRect()
+    return {same:icon===button.querySelector('svg') && bounds.width===after.width && bounds.height===after.height,
+     animating:icon.querySelector('.pause-right').getAnimations().some(animation=>animation.transitionProperty==='d')}
+   })
+   assert(pauseMotion.same)
+   assert.equal(pauseMotion.animating,!reduce)
+   assert.notEqual(await pause.getAttribute('aria-label'),pauseLabel)
+   await pause.press('Enter')
+   assert.equal(await pause.getAttribute('aria-label'),pauseLabel)
+   const q=page.locator('#q')
+   const searchMotion=await q.evaluate(input=>{
+    input.value='texto';input.dispatchEvent(new Event('input',{bubbles:true}))
+    const active=[...galleryMoves.values()]
+    const exits=galleryExits.size
+    input.value='texto ';input.dispatchEvent(new Event('input',{bubbles:true}))
+    return {moves:active.length,exits,same:active.every(animation=>[...galleryMoves.values()].includes(animation))}
+   })
+   assert(searchMotion.same)
+   if(reduce)assert.equal(searchMotion.moves+searchMotion.exits,0)
+   else assert(searchMotion.moves>0 && searchMotion.exits>0)
+   await q.fill('zzzzzzzz')
+   assert.equal(await page.locator('#grid article:not([hidden])').count(),0)
+   assert(await page.locator('#empty').isVisible())
+   await page.locator('#clear-search').click()
+   await page.waitForFunction(()=>galleryMoves.size===0 && galleryExits.size===0)
+   assert.equal(await q.inputValue(),'')
+   assert.equal(await page.locator('#grid article:not([hidden])').count(),200)
+   await page.evaluate(()=>{
+    const hearts=document.querySelectorAll('#grid .save')
+    hearts[0].click();hearts[4].click()
+   })
+   const favorites=page.locator('#favs')
+   const favMotion=await favorites.evaluate(button=>{
+    const icon=button.querySelector('svg')
+    button.click()
+    return {same:icon===button.querySelector('svg'),
+     pulse:icon.getAnimations().some(animation=>animation.effect.getKeyframes().some(frame=>frame.scale)),
+     moves:galleryMoves.size+galleryExits.size}
+   })
+   assert(favMotion.same)
+   assert.equal(favMotion.pulse,!reduce)
+   assert.equal(favMotion.moves>0,!reduce)
+   assert.equal(await favorites.getAttribute('aria-pressed'),'true')
+   assert.equal(await page.locator('#grid article:not([hidden])').count(),2)
+   await favorites.press('Enter')
+   await page.waitForFunction(()=>galleryMoves.size===0 && galleryExits.size===0)
+   assert.equal(await page.locator('#grid article:not([hidden])').count(),200)
+   await page.evaluate(()=>{
+    const hearts=document.querySelectorAll('#grid .save')
+    hearts[0].click();hearts[4].click()
+   })
    const skill=page.locator('.sections a').nth(1)
    const initial=await skill.boundingBox()
    await page.locator('.sections a').first().focus()
@@ -243,12 +300,15 @@ async function test(){
    })
    for(const w of [320,375,761,931,940,981,1280]){
     await page.setViewportSize({width:w,height:820})
-    assert(await page.evaluate(()=>{
+    const header=await page.evaluate(()=>{
      const fav=document.querySelector('#favs')
      const title=document.querySelector('h1')
-     return fav.offsetHeight<=44 && fav.textContent.includes('200') &&
-      title.innerText==='Diccionario visual' && !document.querySelector('#count') && document.documentElement.scrollWidth<=innerWidth
-    }), 'Cabecera con 200 favoritos a '+w+' px')
+     return {height:fav.offsetHeight,text:fav.textContent,title:title.innerText,
+       hasCount:!!document.querySelector('#count'),scrollWidth:document.documentElement.scrollWidth,innerWidth}
+    })
+    assert(header.height<=44 && header.text.includes('200') &&
+      header.title==='Diccionario visual' && !header.hasCount && header.scrollWidth<=header.innerWidth,
+      'Cabecera con 200 favoritos a '+w+' px: '+JSON.stringify(header))
    }
    assert.deepEqual(errors,[])
    await page.close()
