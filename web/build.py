@@ -82,10 +82,19 @@ for is_skill in (False, True):
     alt = ('Animacedario. Un círculo se convierte en el asterisco de la skill.' if is_skill
            else 'Animacedario. El asterisco del diccionario se convierte en un círculo.')
     tags = dict(title=title, description=description, image=image)
-    for prop, value in {**tags, 'site_name':'Animacedario', 'type':'website', 'locale':'es_ES',
-                        'url':canonical, 'image:type':'image/png', 'image:width':1200,
-                        'image:height':630, 'image:alt':alt}.items():
+    gif = cover.replace('.png', '.gif')
+    (site / gif).write_bytes((base / gif).read_bytes())
+    for prop, value in dict(title=title, description=description, site_name='Animacedario',
+                            type='website', locale='es_ES', url=canonical).items():
         meta += f'<meta property="og:{prop}" content="{value}">'
+    # Cada imagen lleva sus propias propiedades. La animada tiene prioridad.
+    for filename, mime, label in [
+        (gif, 'image/gif', 'Animacedario. El asterisco se convierte en un círculo y vuelve a abrirse.'),
+        (cover, 'image/png', alt),
+    ]:
+        meta += f'<meta property="og:image" content="https://animacedario.com/{filename}">'
+        for key, value in dict(type=mime, width=1200, height=630, alt=label).items():
+            meta += f'<meta property="og:image:{key}" content="{value}">'
     for name, value in {**tags, 'card':'summary_large_image', 'image:alt':alt}.items():
         meta += f'<meta name="twitter:{name}" content="{value}">'
     top = head.replace('<style>',meta+'<style>').replace('</style>',(base/'site.css').read_text()+'</style>')
