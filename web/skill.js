@@ -4,6 +4,8 @@ const modes = document.querySelectorAll('.modes button')
 const request = document.querySelector('#request')
 const answer = document.querySelector('#answer')
 const link = document.querySelector('#example-link')
+const exampleContent = document.querySelector('.example-content')
+const exampleStage = exampleContent.parentElement
 const examples = [
   { question: request.textContent, description: answer.textContent,
     title: link.textContent, href: link.getAttribute('href'), alt: motion.getAttribute('aria-label') },
@@ -92,9 +94,49 @@ function step(now) {
   renderExample()
   frame = requestAnimationFrame(step)
 }
+// Preserve the visible content and the current frame during the exit.
+let entrance
+function slideExample(direction) {
+  if (reducedUI.matches || !exampleContent.animate) return
+
+  const outgoing = exampleContent.cloneNode(true)
+  outgoing.classList.add('example-exit')
+  outgoing.inert = true
+  outgoing.setAttribute('aria-hidden', 'true')
+  outgoing.querySelectorAll('[id]').forEach(element => element.removeAttribute('id'))
+  outgoing.querySelector('canvas').getContext('2d').drawImage(motion, 0, 0)
+
+  // A second selection starts from the position currently on screen.
+  const style = getComputedStyle(exampleContent)
+  const start = style.transform
+  const offset = start === 'none' ? 0 : new DOMMatrixReadOnly(start).m41
+  entrance?.cancel()
+  exampleStage.prepend(outgoing)
+
+  const distance = (exampleContent.clientWidth + 24) * direction
+  const timing = { duration: 340, easing: 'cubic-bezier(.25,.8,.25,1)' }
+  const exit = outgoing.animate([
+    { transform: start },
+    { transform: `translateX(${-distance}px)` }
+  ], { ...timing, fill: 'both' })
+  exit.onfinish = () => outgoing.remove()
+
+  entrance = exampleContent.animate([
+    { transform: `translateX(${offset + distance}px)` },
+    { transform: 'translateX(0)' }
+  ], timing)
+}
+function clearExampleSlide() {
+  entrance?.cancel()
+  exampleStage.querySelectorAll('.example-exit').forEach(element => {
+    element.getAnimations().forEach(animation => animation.cancel())
+    element.remove()
+  })
+}
 modes.forEach((button, index) => {
   button.onclick = () => {
     if (index === example) return
+    slideExample(Math.sign(index - example))
     example = index
     modes.forEach((item, j) => item.setAttribute('aria-pressed', String(index === j)))
     const item = examples[index]
@@ -103,10 +145,6 @@ modes.forEach((button, index) => {
     showTitle(index)
     link.href = item.href
     motion.setAttribute('aria-label', item.alt)
-    if (motion.animate) {
-      motion.getAnimations().forEach(animation => animation.cancel())
-      motion.animate([{ opacity: .45 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' })
-    }
     position = playing ? 0 : 1100
     renderExample()
   }
@@ -120,9 +158,15 @@ toggle.onclick = () => {
   if (playing) frame = requestAnimationFrame(step)
 }
 reducedUI.addEventListener('change', event => {
-  if (event.matches && playing) toggle.click()
+  if (event.matches) {
+    clearExampleSlide()
+    if (playing) toggle.click()
+  }
 })
-window.addEventListener('resize', renderExample)
+window.addEventListener('resize', () => {
+  clearExampleSlide()
+  renderExample()
+})
 document.fonts.ready.then(renderExample)
 if (playing) frame = requestAnimationFrame(step)
 

@@ -435,7 +435,7 @@ a{color:inherit;text-underline-offset:4px}
  .modes{gap:3px}
 }
 #skill blockquote{margin:12px 0 0;font-size:clamp(16px,1.45vw,21px);line-height:1.35;letter-spacing:-.03em}
-#motion{display:block;width:min(100%,320px);aspect-ratio:1.75;margin:8px auto}
+.example-preview{display:block;width:min(100%,320px);aspect-ratio:1.75;margin:8px auto}
 #skill .example p{font-size:14px;margin:6px 0}
 .example a{font-size:17px;font-weight:600;letter-spacing:-.03em}
 .install{border-top:1px solid var(--edge);align-items:start}
@@ -513,13 +513,16 @@ header{view-transition-name:masthead}
 }
 
 /* The player and mode buttons stay put when the text wraps differently. */
+.example-stage{position:relative;overflow:hidden;padding:5px;margin:-5px}
+.example-content{display:flow-root;background:var(--surface)}
+.example-exit{position:absolute;inset:5px;pointer-events:none}
 .variants{display:grid}
-.variants>span{grid-area:1/1;transition:opacity var(--feedback) ease-out}
+.variants>span{grid-area:1/1}
 .variants>span[aria-hidden=true]{visibility:hidden;opacity:0}
 
 @media(max-width:640px){.brand{min-height:40px}}
 @media(max-width:460px){.brand{min-height:34px}}
-#example-link{width:fit-content;max-width:100%}
+.example-link{width:fit-content;max-width:100%}
 @media (pointer:coarse){
  /* Extend the touch target without changing the underline geometry. */
  .sections a::before{content:"";position:absolute;inset:-13px -7px}

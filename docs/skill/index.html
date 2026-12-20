@@ -435,7 +435,7 @@ a{color:inherit;text-underline-offset:4px}
  .modes{gap:3px}
 }
 #skill blockquote{margin:12px 0 0;font-size:clamp(16px,1.45vw,21px);line-height:1.35;letter-spacing:-.03em}
-#motion{display:block;width:min(100%,320px);aspect-ratio:1.75;margin:8px auto}
+.example-preview{display:block;width:min(100%,320px);aspect-ratio:1.75;margin:8px auto}
 #skill .example p{font-size:14px;margin:6px 0}
 .example a{font-size:17px;font-weight:600;letter-spacing:-.03em}
 .install{border-top:1px solid var(--edge);align-items:start}
@@ -513,13 +513,16 @@ header{view-transition-name:masthead}
 }
 
 /* The player and mode buttons stay put when the text wraps differently. */
+.example-stage{position:relative;overflow:hidden;padding:5px;margin:-5px}
+.example-content{display:flow-root;background:var(--surface)}
+.example-exit{position:absolute;inset:5px;pointer-events:none}
 .variants{display:grid}
-.variants>span{grid-area:1/1;transition:opacity var(--feedback) ease-out}
+.variants>span{grid-area:1/1}
 .variants>span[aria-hidden=true]{visibility:hidden;opacity:0}
 
 @media(max-width:640px){.brand{min-height:40px}}
 @media(max-width:460px){.brand{min-height:34px}}
-#example-link{width:fit-content;max-width:100%}
+.example-link{width:fit-content;max-width:100%}
 @media (pointer:coarse){
  /* Extend the touch target without changing the underline geometry. */
  .sections a::before{content:"";position:absolute;inset:-13px -7px}
@@ -578,11 +581,15 @@ header{view-transition-name:masthead}
         </div>
         <button id="toggle"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5V19M16 5V19"/></svg><span>Pausar</span></button>
       </div>
-      <blockquote id="request">«¿Cómo se llama cuando algo se pasa un pelín de su sitio y vuelve una sola vez?»</blockquote>
-      <canvas id="motion" role="img" aria-label="Una bola sobrepasa la línea de destino y vuelve a ella."></canvas>
-      <div aria-live="polite">
-        <a id="example-link" href="../#overshoot">Overshoot · Sobrepaso ↗</a>
-        <p id="answer">El objeto cruza su destino y vuelve a él. El sobrepaso puede ocurrir una sola vez.</p>
+      <div class="example-stage">
+        <div class="example-content">
+          <blockquote id="request">«¿Cómo se llama cuando algo se pasa un pelín de su sitio y vuelve una sola vez?»</blockquote>
+          <canvas id="motion" class="example-preview" role="img" aria-label="Una bola sobrepasa la línea de destino y vuelve a ella."></canvas>
+          <div aria-live="polite">
+            <a id="example-link" class="example-link" href="../#overshoot">Overshoot · Sobrepaso ↗</a>
+            <p id="answer">El objeto cruza su destino y vuelve a él. El sobrepaso puede ocurrir una sola vez.</p>
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -903,6 +910,8 @@ const modes = document.querySelectorAll('.modes button')
 const request = document.querySelector('#request')
 const answer = document.querySelector('#answer')
 const link = document.querySelector('#example-link')
+const exampleContent = document.querySelector('.example-content')
+const exampleStage = exampleContent.parentElement
 const examples = [
   { question: request.textContent, description: answer.textContent,
     title: link.textContent, href: link.getAttribute('href'), alt: motion.getAttribute('aria-label') },
@@ -991,9 +1000,49 @@ function step(now) {
   renderExample()
   frame = requestAnimationFrame(step)
 }
+// Preserve the visible content and the current frame during the exit.
+let entrance
+function slideExample(direction) {
+  if (reducedUI.matches || !exampleContent.animate) return
+
+  const outgoing = exampleContent.cloneNode(true)
+  outgoing.classList.add('example-exit')
+  outgoing.inert = true
+  outgoing.setAttribute('aria-hidden', 'true')
+  outgoing.querySelectorAll('[id]').forEach(element => element.removeAttribute('id'))
+  outgoing.querySelector('canvas').getContext('2d').drawImage(motion, 0, 0)
+
+  // A second selection starts from the position currently on screen.
+  const style = getComputedStyle(exampleContent)
+  const start = style.transform
+  const offset = start === 'none' ? 0 : new DOMMatrixReadOnly(start).m41
+  entrance?.cancel()
+  exampleStage.prepend(outgoing)
+
+  const distance = (exampleContent.clientWidth + 24) * direction
+  const timing = { duration: 340, easing: 'cubic-bezier(.25,.8,.25,1)' }
+  const exit = outgoing.animate([
+    { transform: start },
+    { transform: `translateX(${-distance}px)` }
+  ], { ...timing, fill: 'both' })
+  exit.onfinish = () => outgoing.remove()
+
+  entrance = exampleContent.animate([
+    { transform: `translateX(${offset + distance}px)` },
+    { transform: 'translateX(0)' }
+  ], timing)
+}
+function clearExampleSlide() {
+  entrance?.cancel()
+  exampleStage.querySelectorAll('.example-exit').forEach(element => {
+    element.getAnimations().forEach(animation => animation.cancel())
+    element.remove()
+  })
+}
 modes.forEach((button, index) => {
   button.onclick = () => {
     if (index === example) return
+    slideExample(Math.sign(index - example))
     example = index
     modes.forEach((item, j) => item.setAttribute('aria-pressed', String(index === j)))
     const item = examples[index]
@@ -1002,10 +1051,6 @@ modes.forEach((button, index) => {
     showTitle(index)
     link.href = item.href
     motion.setAttribute('aria-label', item.alt)
-    if (motion.animate) {
-      motion.getAnimations().forEach(animation => animation.cancel())
-      motion.animate([{ opacity: .45 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' })
-    }
     position = playing ? 0 : 1100
     renderExample()
   }
@@ -1019,9 +1064,15 @@ toggle.onclick = () => {
   if (playing) frame = requestAnimationFrame(step)
 }
 reducedUI.addEventListener('change', event => {
-  if (event.matches && playing) toggle.click()
+  if (event.matches) {
+    clearExampleSlide()
+    if (playing) toggle.click()
+  }
 })
-window.addEventListener('resize', renderExample)
+window.addEventListener('resize', () => {
+  clearExampleSlide()
+  renderExample()
+})
 document.fonts.ready.then(renderExample)
 if (playing) frame = requestAnimationFrame(step)
 

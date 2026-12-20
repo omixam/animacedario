@@ -59,9 +59,35 @@ async function test(){
    const pos=()=>modes.first().evaluate(el=>[el.offsetLeft,el.offsetTop,el.getBoundingClientRect().top+scrollY])
    const start=await pos()
    for(const i of [1,3,2,0]){
-    await modes.nth(i).click()
+    // Inspect the start of the actual slide before advancing the next tab.
+    const transition=await modes.nth(i).evaluate(button=>{
+     const buttons=[...document.querySelectorAll('.modes button')]
+     const direction=Math.sign(buttons.indexOf(button)-buttons.findIndex(b=>b.getAttribute('aria-pressed')==='true'))
+     button.click()
+     const content=document.querySelector('.example-content:not(.example-exit)')
+     const animation=content.getAnimations()[0]
+     const clones=document.querySelectorAll('.example-exit')
+     return {
+      direction, start:animation?.effect.getKeyframes()[0].transform,
+      outgoing:clones.length, hidden:[...clones].every(el=>el.inert && el.getAttribute('aria-hidden')==='true')
+     }
+    })
+    if(reduce){
+     assert.equal(transition.outgoing,0)
+     assert.equal(transition.start,undefined)
+    }else{
+     assert(transition.outgoing>0 && transition.hidden)
+     assert.equal(Math.sign(parseFloat(transition.start.slice(11))),transition.direction)
+    }
     assert.deepEqual(await pos(),start)
+    await page.waitForFunction(()=>!document.querySelector('.example-exit') && !document.querySelector('.example-content').getAnimations().length)
    }
+   await modes.nth(1).evaluate(button=>{
+    const buttons=document.querySelectorAll('.modes button')
+    button.click();buttons[3].click();buttons[0].click()
+   })
+   await page.waitForFunction(()=>!document.querySelector('.example-exit') && !document.querySelector('.example-content').getAnimations().length)
+   assert.equal(await page.locator('#example-link').getAttribute('href'),'../#overshoot')
    await page.goBack()
    const card=page.locator('.card').first()
    await card.click()
