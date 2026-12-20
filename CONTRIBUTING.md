@@ -34,6 +34,6 @@ Para comprobar los cambios entre documentos en Safari, Firefox o Chrome, ejecuta
 
 Para comprobar gestos táctiles con emulación, ejecuta `node evals/movil.cjs` con WebKit de Playwright instalado y `node evals/movil.cjs chrome` con Chrome. Prueba también en Safari del simulador de iPhone el deslizamiento desde ambos bordes, la apertura de una ficha, el desplazamiento hasta el prompt, el cierre y el regreso a Skill con un solo gesto. Comprueba que se conserva la posición de lectura.
 
-Para revisar la edición de prompts, los favoritos con teclado y la copia de enlaces sin conexión, ejecuta `node evals/edicion.cjs` en Chrome y `node evals/edicion.cjs webkit` en WebKit. La prueba simula el portapapeles y trabaja con una sesión temporal.
+Para revisar la edición de prompts, los favoritos con teclado y la copia de prompts sin conexión, ejecuta `node evals/edicion.cjs` en Chrome y `node evals/edicion.cjs webkit` en WebKit. La prueba simula el portapapeles y trabaja con una sesión temporal.
 
 La ficha comparte el movimiento de la miniatura con el reproductor. Al revisar esta transición en `web/app.js`, comprueba que la escena conserva su posición en el ciclo, que el texto mantiene su tamaño y que al pulsar Escape a mitad del recorrido el lienzo vuelve sin saltos. En Safari de iPhone confirma que la ficha tiene altura visible y que puedes cerrarla después de desplazarte hasta el prompt. La prueba `evals/movil.cjs` mide el inicio, el destino y la inversión del movimiento.

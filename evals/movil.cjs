@@ -173,6 +173,13 @@ async function check(browser, url, width, height, reduce) {
   await page.waitForSelector('dialog[open]')
   await settle()
   assert.equal(await page.locator('#term').innerText(), 'Beat sync')
+  assert(await page.locator('.close').evaluate(button => {
+    const style = getComputedStyle(button)
+    return getComputedStyle(button.closest('dialog')).outlineStyle === 'none' &&
+      button.offsetWidth >= 44 && button.offsetHeight >= 44 &&
+      style.borderTopWidth === '0px' && style.boxShadow === 'none' &&
+      style.outlineStyle === 'none' && style.backgroundColor === 'rgba(0, 0, 0, 0)'
+  }), 'La X táctil debe aparecer sin círculo ni foco automático')
   await tap('#more')
   await settle()
   const modal = page.locator('dialog .detail')

@@ -25,7 +25,7 @@ nav{height:78px;font-size:22px;font-weight:600;letter-spacing:-.7px}
 .tools button.on,.chip.on{color:white;background:var(--ink);border-color:var(--ink)}
 .title{margin:40px 0 26px}
 h1{font-size:clamp(30px,3.55vw,52px);letter-spacing:-.05em;margin:0;font-weight:600}
-#count{font-size:15px;font-weight:600;color:var(--ink);background:var(--surface);padding:5px 10px;border-radius:24px}
+#results-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #searchbox{display:flex;align-items:center;gap:12px;width:min(40%,414px);font-size:14px;border:1px solid var(--edge);background:var(--paper);border-radius:13px;padding:14px 18px;color:var(--muted)}
 #searchbox:focus-within{border-color:var(--accent)}
 #q{background:transparent;padding:0;border:0;outline:none;width:100%;color:var(--ink)}
@@ -89,7 +89,6 @@ nav>svg{width:29px}
 .chip{padding:8px 10px}
 .art{border-radius:12px}
 .side label{font-size:13px}
-#count{font-size:13px;padding:4px 8px}
 #q{min-width:0}
 }
 
@@ -113,7 +112,7 @@ nav>svg{width:29px}
 /*MOTION*/
 </style>
 <header><nav><svg width="36" height="36" viewBox="0 0 36 36" id="logo" aria-hidden="true"></svg>Animacedario<div class="tools push"><button id="pause"></button><button id="favs" title="Favoritos" aria-label="Favoritos"></button></div></nav></header>
-<main><div class="title"><h1>Diccionario visual</h1><span id="count" aria-live="polite"></span><div id="searchbox" class="push"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L21 21"/></svg><input id="q" type="text" role="searchbox" inputmode="search" enterkeyhint="search" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Buscar en el diccionario" placeholder="Busca un término o una frase"><button id="clear-search" type="button" aria-label="Borrar búsqueda" hidden></button></div></div>
+<main><div class="title"><h1>Diccionario visual</h1><span id="results-status" role="status"></span><div id="searchbox" class="push"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="M15 15L21 21"/></svg><input id="q" type="text" role="searchbox" inputmode="search" enterkeyhint="search" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Buscar en el diccionario" placeholder="Busca un término o una frase"><button id="clear-search" type="button" aria-label="Borrar búsqueda" hidden></button></div></div>
 <div class="row" id="filters"></div>
 <div class="grid" id="grid"></div><div id="empty" hidden><p role="status"></p><button id="reset">Ver los 200 términos</button></div></main>
 <dialog id="modal" aria-labelledby="term"><div class="sheet"><div class="close-strip"><button class="close" aria-label="Cerrar"></button></div><div class="detail"><div class="side"><canvas class="art" id="demo"></canvas>
@@ -122,7 +121,7 @@ nav>svg{width:29px}
 <label for="duration">Duración <output id="ms"></output></label><input id="duration" type="range" min="300" max="4000" step="50">
 <div id="extra"><label for="amount"><span id="param"></span><output id="value"></output></label><input id="amount" type="range"></div>
 <label for="speed">Velocidad de previsualización <output id="rate"></output></label><input id="speed" type="range" min=".25" max="2" step=".25">
-</div><div class="copyarea"><h2 id="term"></h2><small id="spanish"></small><p id="desc"></p><p id="phrases"></p><details id="expressions"><summary id="more">Ver 7 expresiones más</summary><p id="all-phrases"></p></details><div class="prompt-head"><label for="prompt">Prompt editable</label><button id="swap" hidden>Usar ajustes</button></div><textarea id="prompt" aria-describedby="draft-note"></textarea><button class="primary" id="copy" aria-live="polite">Copiar prompt</button><p id="draft-note">El prompt se actualiza con los ajustes.</p><button id="link" aria-live="polite" style="width:100%;margin-top:16px">Copiar enlace a esta ficha</button></div></div></div></dialog>
+</div><div class="copyarea"><h2 id="term"></h2><small id="spanish"></small><p id="desc"></p><p id="phrases"></p><details id="expressions"><summary id="more">Ver 7 expresiones más</summary><p id="all-phrases"></p></details><div class="prompt-head"><label for="prompt">Prompt editable</label><button id="swap" hidden>Usar ajustes</button></div><textarea id="prompt"></textarea><button class="primary" id="copy" aria-live="polite">Copiar prompt</button></div></div></div></dialog>
 <script>
 const data=/*DATA*/;
 /*SCENES*/

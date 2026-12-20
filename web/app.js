@@ -62,8 +62,8 @@ function render(){
    el.lastChild.setAttribute('aria-pressed',on)
    if(!el.hidden)count++
   }
- if($('#count').textContent!==String(count))$('#count').textContent=count
- $('#count').setAttribute('aria-label',count===1?'1 término':count+' términos')
+ const results=count===1?'1 término':count+' términos'
+ if($('#results-status').textContent!==results)$('#results-status').textContent=results
  $('#empty').hidden=!!count
  $('#empty p').textContent=only&&!saved.size?'Aún no tienes favoritos. Pulsa el corazón de una ficha para guardarla aquí.':
   only?'Ningún favorito coincide con estos filtros.':category?'No hay coincidencias en «'+groups[category]+'».':'No hay coincidencias. Prueba con menos palabras.'
@@ -121,8 +121,6 @@ function syncEditor(){
  swap.hidden=!draft
  const action=draft?.active?'Usar ajustes':'Ver mi texto'
  if(swap.textContent!==action)swap.textContent=action
- const note=draft?.active?'Los ajustes no modifican tu texto.':'El prompt se actualiza con los ajustes.'
- if($('#draft-note').textContent!==note)$('#draft-note').textContent=note
  $('#copy').disabled=!editor.value.trim()
  resetCopy($('#copy'))
 }
@@ -262,7 +260,6 @@ function openHash(source){
  toggleSound(false)
  soundButton.hidden=!(i===189||i===190||i>=194)||!window.AudioContext
  current=i;const d=data[i]
- resetCopy($('#link'))
  $('#term').textContent=d.en;$('#spanish').textContent=d.es;$('#desc').textContent=d.desc;$('#phrases').textContent='«'+d.cues.split(', ').slice(0,3).join('», «')+'».'
  $('#expressions').open=false
  $('#all-phrases').textContent='«'+d.cues.split(', ').slice(3).join('», «')+'».'
@@ -271,6 +268,8 @@ function openHash(source){
  const draft=drafts.get(current)
  if(draft){duration.value=draft.duration;amount.value=draft.amount}
  $('#extra').hidden=!settings[i];$('#param').textContent=settings[i]||''
+ // Focus the dialog on touch so the close icon is not preselected.
+ modal.autofocus=matchMedia('(pointer:coarse)').matches
  elapsed=paused ? .4*duration.value : 0;running=!paused;controls();refresh();modal.showModal();modal.scrollTop=0;$('.detail').scrollTop=0
  sheet.scrollTop=0
  if(unfold){
@@ -343,7 +342,6 @@ async function copy(el,s){
  }catch{if(request===el.request)window.prompt('Copia este texto',s)}
 }
 $('#copy').onclick=ev=>copy(ev.currentTarget,$('#prompt').value)
-$('#link').onclick=ev=>copy(ev.currentTarget,'https://omixam.github.io/animacedario/#'+data[current].slug)
 // Paint the first viewport before the browser captures a page transition.
 function primeGallery(){
  for(const card of cards.values()){

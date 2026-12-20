@@ -75,10 +75,9 @@ async function test(){
     await page.setViewportSize({width:w,height:820})
     assert(await page.evaluate(()=>{
      const fav=document.querySelector('#favs')
-     const title=document.querySelector('h1').getBoundingClientRect()
-     const count=document.querySelector('#count').getBoundingClientRect()
+     const title=document.querySelector('h1')
      return fav.offsetHeight<=44 && fav.textContent.includes('200') &&
-      count.top<title.bottom && document.documentElement.scrollWidth<=innerWidth
+      title.innerText==='Diccionario visual' && !document.querySelector('#count') && document.documentElement.scrollWidth<=innerWidth
     }), 'Cabecera con 200 favoritos a '+w+' px')
    }
    assert.deepEqual(errors,[])

@@ -35,8 +35,7 @@ async function test(){
   assert.equal(await editor.inputValue(),'Mi propuesta')
   await page.click('#copy')
   assert.equal(await page.evaluate(()=>window.copied),'Mi propuesta')
-  await page.click('#link')
-  assert.equal(await page.evaluate(()=>window.copied),'https://omixam.github.io/animacedario/#stagger')
+  assert.equal(await page.locator('#draft-note, #link').count(),0)
   const close=async()=>{
    await page.keyboard.press('Escape')
    await page.waitForFunction(()=>!location.hash&&!document.querySelector('dialog[open]'))
@@ -44,7 +43,7 @@ async function test(){
   await close()
   await page.locator('.card').nth(1).press('Enter')
   assert.notEqual(await editor.inputValue(),'Mi propuesta')
-  assert.equal(await page.innerText('#link'),'Copiar enlace a esta ficha')
+  assert.equal(await page.innerText('#copy'),'Copiar prompt')
   await close()
   await first.press('Enter')
   assert.equal(await editor.inputValue(),'Mi propuesta')

@@ -106,13 +106,18 @@ dialog[open].closing{
  #q::placeholder{font-size:13px}
  .tools button,.playback button{position:relative}
  .close,.save,.tools button,.playback button{touch-action:manipulation}
- :is(.close,.save,.tools button,.playback button)::before{
+ :is(.save,.tools button,.playback button)::before{
   content:"";position:absolute;inset:-5px;
  }
  dialog{overflow:hidden}
+ dialog[autofocus]:focus{outline:none}
  .detail{max-height:calc(100dvh - 90px);overflow:auto;overscroll-behavior:contain}
  .close-strip{height:54px;background:#f4f2ee}
- dialog .close{top:9px;right:10px;background:var(--paper)}
+ dialog .close{
+  top:5px;right:6px;width:44px;height:44px;
+  background:transparent;border:0;border-radius:0;box-shadow:none;
+ }
+ dialog .close:focus-visible{outline-offset:-8px}
  .side{padding-top:0}
 }
 
@@ -139,7 +144,7 @@ details[open]>summary::before{transform:rotate(45deg)}
 @media (pointer:coarse){
  .tools{gap:10px}
  .playback button{min-width:34px;min-height:34px}
- #more,#sound,#link{min-height:38px;line-height:38px}
+ #more,#sound{min-height:38px;line-height:38px}
  #more::before{top:calc(50% - 5px)}
  .side input[type=range]{min-height:30px}
  .chip{min-height:38px}
@@ -160,14 +165,12 @@ details[open]>summary::before{transform:rotate(45deg)}
 #reset,#swap{text-decoration:underline;text-underline-offset:4px;min-height:40px}
 .prompt-head{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:42px;margin-top:12px}
 .prompt-head label{margin:0}
-#swap,#draft-note{font-size:13px;color:var(--muted)}
-#draft-note{margin:8px 0 0}
-@media(max-width:370px){#draft-note{min-height:3em}}
+#swap{font-size:13px;color:var(--muted)}
 #copy:disabled{opacity:.55;cursor:default}
 :where(a,textarea,summary,button,input):focus-visible{outline:2px solid #807c73;outline-offset:3px}
 #searchbox:has(:focus-visible){box-shadow:0 0 0 1px var(--accent)}
 @media (hover:hover) and (pointer:fine){
- #swap:hover,#reset:hover,#link:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+ #swap:hover,#reset:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
 }
 
 .side label{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
