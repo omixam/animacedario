@@ -151,3 +151,66 @@ for (const panel of document.querySelectorAll('details')) {
     }
   }
 }
+
+// A clipped layer carries the light labels wherever the active pill travels.
+function createSelectionIndicator(group, items, initialIndex, radius) {
+  if (!CSS.supports('clip-path', 'inset(0 round 20px)')) return { select() {} }
+
+  const indicator = document.createElement('div')
+  indicator.className = 'mode-indicator'
+  indicator.setAttribute('aria-hidden', 'true')
+  const labels = Array.from(items, item => {
+    const label = document.createElement('span')
+    label.textContent = item.textContent.trim()
+    indicator.append(label)
+    return label
+  })
+  let selected = initialIndex
+  let animation
+  group.append(indicator)
+  group.classList.add('has-indicator')
+
+  function update(animate = false) {
+    const bounds = group.getBoundingClientRect()
+    const areas = Array.from(items, (item, index) => {
+      const rect = item.getBoundingClientRect()
+      const area = {
+        left: rect.left - bounds.left, top: rect.top - bounds.top,
+        width: rect.width, height: rect.height
+      }
+      const label = labels[index]
+      const style = getComputedStyle(item)
+      for (const [property, value] of Object.entries(area)) label.style[property] = value + 'px'
+      for (const property of ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'lineHeight', 'letterSpacing']) {
+        label.style[property] = style[property]
+      }
+      return area
+    })
+    const { left, top, width, height } = areas[selected]
+    const target = `inset(${top}px ${bounds.width - left - width}px ${bounds.height - top - height}px ${left}px round ${radius}px)`
+    const start = getComputedStyle(indicator).clipPath
+    animation?.cancel()
+    indicator.style.clipPath = target
+
+    if (animate && !reducedUI.matches && indicator.animate && start !== target) {
+      animation = indicator.animate([
+        { clipPath: start }, { clipPath: target }
+      ], { duration: 340, easing: 'cubic-bezier(.25,.8,.25,1)' })
+    }
+  }
+
+  update()
+  const observer = new ResizeObserver(() => update())
+  observer.observe(group)
+  Array.from(items).forEach(item => observer.observe(item))
+  document.fonts.ready.then(() => update())
+  reducedUI.addEventListener('change', event => { if (event.matches) update() })
+
+  return {
+    select(index) {
+      if (index < 0 || index === selected) return
+      selected = index
+      update(true)
+    }
+  }
+}

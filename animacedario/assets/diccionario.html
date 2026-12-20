@@ -228,6 +228,15 @@ button:not(.chip),#searchbox,.agent-options label,.downloads a,.site-footer a{
  scale:var(--press);
  transition-duration:80ms;
 }
+/* Keep the active background and contrasting labels together while sliding. */
+.has-indicator{position:relative}
+.has-indicator button:active,.has-indicator label:active{scale:1}
+.has-indicator .chip.on{background:var(--paper);border-color:var(--edge);color:var(--ink)}
+.mode-indicator{
+ position:absolute;inset:0;pointer-events:none;background:var(--ink);color:var(--paper);
+ clip-path:inset(0 100% 0 0 round 20px)
+}
+.mode-indicator span{position:absolute;display:grid;place-items:center;white-space:nowrap}
 .card strong{width:fit-content;max-width:100%}
 .card strong,.sections a:not([aria-current]){position:relative}
 .card strong::after,.sections a:not([aria-current])::after{
@@ -1637,6 +1646,69 @@ for (const panel of document.querySelectorAll('details')) {
   }
 }
 
+// A clipped layer carries the light labels wherever the active pill travels.
+function createSelectionIndicator(group, items, initialIndex, radius) {
+  if (!CSS.supports('clip-path', 'inset(0 round 20px)')) return { select() {} }
+
+  const indicator = document.createElement('div')
+  indicator.className = 'mode-indicator'
+  indicator.setAttribute('aria-hidden', 'true')
+  const labels = Array.from(items, item => {
+    const label = document.createElement('span')
+    label.textContent = item.textContent.trim()
+    indicator.append(label)
+    return label
+  })
+  let selected = initialIndex
+  let animation
+  group.append(indicator)
+  group.classList.add('has-indicator')
+
+  function update(animate = false) {
+    const bounds = group.getBoundingClientRect()
+    const areas = Array.from(items, (item, index) => {
+      const rect = item.getBoundingClientRect()
+      const area = {
+        left: rect.left - bounds.left, top: rect.top - bounds.top,
+        width: rect.width, height: rect.height
+      }
+      const label = labels[index]
+      const style = getComputedStyle(item)
+      for (const [property, value] of Object.entries(area)) label.style[property] = value + 'px'
+      for (const property of ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'lineHeight', 'letterSpacing']) {
+        label.style[property] = style[property]
+      }
+      return area
+    })
+    const { left, top, width, height } = areas[selected]
+    const target = `inset(${top}px ${bounds.width - left - width}px ${bounds.height - top - height}px ${left}px round ${radius}px)`
+    const start = getComputedStyle(indicator).clipPath
+    animation?.cancel()
+    indicator.style.clipPath = target
+
+    if (animate && !reducedUI.matches && indicator.animate && start !== target) {
+      animation = indicator.animate([
+        { clipPath: start }, { clipPath: target }
+      ], { duration: 340, easing: 'cubic-bezier(.25,.8,.25,1)' })
+    }
+  }
+
+  update()
+  const observer = new ResizeObserver(() => update())
+  observer.observe(group)
+  Array.from(items).forEach(item => observer.observe(item))
+  document.fonts.ready.then(() => update())
+  reducedUI.addEventListener('change', event => { if (event.matches) update() })
+
+  return {
+    select(index) {
+      if (index < 0 || index === selected) return
+      selected = index
+      update(true)
+    }
+  }
+}
+
 const $=s=>document.querySelector(s),grid=$('#grid'),modal=$('#modal'),q=$('#q'),demo=$('#demo'),seek=$('#seek'),duration=$('#duration'),amount=$('#amount'),speed=$('#speed')
 const icon=path=>'<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="'+path+'"/></svg>'
 const heart=icon('M12 21 3.5 12 A5.6 5.6 0 0 1 12 4.7 A5.6 5.6 0 0 1 20.5 12Z'),pause=icon('M8 5V19M16 5V19'),play=icon('M6 4L20 12 6 20Z')
@@ -1663,7 +1735,9 @@ const observer=new IntersectionObserver(entries=>{
 },{rootMargin:'160px 0px'})
 const cards=new Map()
  $('#filters').innerHTML=groups.map((n,j)=>'<button class="chip '+(category===j?'on':'')+'" aria-pressed="'+(category===j)+'">'+n+'</button>').join('')
- $('#filters').querySelectorAll('button').forEach((el,j)=>el.onclick=()=>{category=j;render()})
+const filterButtons = Array.from($('#filters').querySelectorAll('button'))
+const categoryIndicator = createSelectionIndicator($('#filters'), filterButtons, category, 30)
+filterButtons.forEach((el,j)=>el.onclick=()=>{category=j;render()})
 for(const i of order){
  const d=data[i],el=document.createElement('article'),on=saved.has(d.slug)
  el.innerHTML='<button class="card"><canvas class="art" aria-hidden="true"></canvas><strong>'+d.en+'</strong><small>'+d.es[0].toUpperCase()+d.es.slice(1)+'</small></button><button aria-pressed="'+on+'" aria-label="Favorito · '+d.en+'" class="save '+(on?'saved':'')+'">'+heart+'</button>'
@@ -1686,10 +1760,11 @@ for(const i of order){
 }
 function render(){
  clearSearch.hidden=!q.value
- $('#filters').querySelectorAll('button').forEach((el,j)=>{
+ filterButtons.forEach((el,j)=>{
   el.classList.toggle('on',category===j)
   el.setAttribute('aria-pressed',category===j)
  })
+ categoryIndicator.select(category)
  const fav=$('#favs');fav.innerHTML=heart+'<span>Favoritos'+(saved.size?' ('+saved.size+')':'')+'</span>';fav.className=only?'on':'';fav.setAttribute('aria-pressed',only)
  const words=norm(q.value).split(/ +/).filter(w=>w&&!['que','se','un','una','de','la','el','los','como','quiero','las','en','y','al','con'].includes(w))
  const hits=data.map((d,i)=>words.every(w=>index[i].includes(w)))

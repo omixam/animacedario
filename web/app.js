@@ -24,7 +24,9 @@ const observer=new IntersectionObserver(entries=>{
 },{rootMargin:'160px 0px'})
 const cards=new Map()
  $('#filters').innerHTML=groups.map((n,j)=>'<button class="chip '+(category===j?'on':'')+'" aria-pressed="'+(category===j)+'">'+n+'</button>').join('')
- $('#filters').querySelectorAll('button').forEach((el,j)=>el.onclick=()=>{category=j;render()})
+const filterButtons = Array.from($('#filters').querySelectorAll('button'))
+const categoryIndicator = createSelectionIndicator($('#filters'), filterButtons, category, 30)
+filterButtons.forEach((el,j)=>el.onclick=()=>{category=j;render()})
 for(const i of order){
  const d=data[i],el=document.createElement('article'),on=saved.has(d.slug)
  el.innerHTML='<button class="card"><canvas class="art" aria-hidden="true"></canvas><strong>'+d.en+'</strong><small>'+d.es[0].toUpperCase()+d.es.slice(1)+'</small></button><button aria-pressed="'+on+'" aria-label="Favorito · '+d.en+'" class="save '+(on?'saved':'')+'">'+heart+'</button>'
@@ -47,10 +49,11 @@ for(const i of order){
 }
 function render(){
  clearSearch.hidden=!q.value
- $('#filters').querySelectorAll('button').forEach((el,j)=>{
+ filterButtons.forEach((el,j)=>{
   el.classList.toggle('on',category===j)
   el.setAttribute('aria-pressed',category===j)
  })
+ categoryIndicator.select(category)
  const fav=$('#favs');fav.innerHTML=heart+'<span>Favoritos'+(saved.size?' ('+saved.size+')':'')+'</span>';fav.className=only?'on':'';fav.setAttribute('aria-pressed',only)
  const words=norm(q.value).split(/ +/).filter(w=>w&&!['que','se','un','una','de','la','el','los','como','quiero','las','en','y','al','con'].includes(w))
  const hits=data.map((d,i)=>words.every(w=>index[i].includes(w)))

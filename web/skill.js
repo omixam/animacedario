@@ -94,53 +94,7 @@ function step(now) {
   renderExample()
   frame = requestAnimationFrame(step)
 }
-// A single clipped layer keeps the labels readable wherever the pill passes.
-const modeGroup = modes[0].parentElement
-const modeIndicator = document.createElement('div')
-modeIndicator.className = 'mode-indicator'
-modeIndicator.setAttribute('aria-hidden', 'true')
-const indicatorLabels = Array.from(modes, button => {
-  const label = document.createElement('span')
-  label.textContent = button.textContent
-  modeIndicator.append(label)
-  return label
-})
-let indicatorMotion
-function updateIndicator(animate = false) {
-  if (!modeGroup.classList.contains('has-indicator')) return
-
-  const bounds = modeGroup.getBoundingClientRect()
-  const areas = Array.from(modes, (button, index) => {
-    const rect = button.getBoundingClientRect()
-    const area = {
-      left: rect.left - bounds.left, top: rect.top - bounds.top,
-      width: rect.width, height: rect.height
-    }
-    const label = indicatorLabels[index]
-    for (const [property, value] of Object.entries(area)) label.style[property] = value + 'px'
-    return area
-  })
-  const { left, top, width, height } = areas[example]
-  const target = `inset(${top}px ${bounds.width - left - width}px ${bounds.height - top - height}px ${left}px round 20px)`
-  const start = getComputedStyle(modeIndicator).clipPath
-  indicatorMotion?.cancel()
-  modeIndicator.style.clipPath = target
-
-  if (animate && !reducedUI.matches && modeIndicator.animate && start !== target) {
-    indicatorMotion = modeIndicator.animate([
-      { clipPath: start }, { clipPath: target }
-    ], { duration: 340, easing: 'cubic-bezier(.25,.8,.25,1)' })
-  }
-}
-if (CSS.supports('clip-path', 'inset(0 round 20px)')) {
-  modeGroup.append(modeIndicator)
-  modeGroup.classList.add('has-indicator')
-  updateIndicator()
-  const observer = new ResizeObserver(() => updateIndicator())
-  observer.observe(modeGroup)
-  modes.forEach(button => observer.observe(button))
-  document.fonts.ready.then(() => updateIndicator())
-}
+const modeIndicator = createSelectionIndicator(modes[0].parentElement, modes, example, 20)
 
 // Preserve the visible content and the current frame during the exit.
 let entrance
@@ -187,7 +141,7 @@ modes.forEach((button, index) => {
     slideExample(Math.sign(index - example))
     example = index
     modes.forEach((item, j) => item.setAttribute('aria-pressed', String(index === j)))
-    updateIndicator(true)
+    modeIndicator.select(example)
     const item = examples[index]
     showQuestion(index)
     showAnswer(index)
@@ -209,7 +163,6 @@ toggle.onclick = () => {
 reducedUI.addEventListener('change', event => {
   if (event.matches) {
     clearExampleSlide()
-    updateIndicator()
     if (playing) toggle.click()
   }
 })
@@ -223,8 +176,14 @@ if (playing) frame = requestAnimationFrame(step)
 const copyCommand = document.querySelector('#copy-command')
 const command = document.querySelector('#command')
 const globalScope = document.querySelector('#global')
+const agentLabels = Array.from(document.querySelectorAll('.agent-options label'))
+const agentIndex = () => agentLabels.findIndex(label => label.querySelector('input').checked)
+const agentIndicator = createSelectionIndicator(
+  document.querySelector('.agent-options'), agentLabels, agentIndex(), 24
+)
 let copyTimer
 function updateCommand() {
+  agentIndicator.select(agentIndex())
   const agent = document.querySelector('input[name="agent"]:checked').value
   const global = globalScope.checked
   const shared = agent !== 'claude-code'

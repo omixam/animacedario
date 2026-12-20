@@ -22,6 +22,15 @@ button:not(.chip),#searchbox,.agent-options label,.downloads a,.site-footer a{
  scale:var(--press);
  transition-duration:80ms;
 }
+/* Keep the active background and contrasting labels together while sliding. */
+.has-indicator{position:relative}
+.has-indicator button:active,.has-indicator label:active{scale:1}
+.has-indicator .chip.on{background:var(--paper);border-color:var(--edge);color:var(--ink)}
+.mode-indicator{
+ position:absolute;inset:0;pointer-events:none;background:var(--ink);color:var(--paper);
+ clip-path:inset(0 100% 0 0 round 20px)
+}
+.mode-indicator span{position:absolute;display:grid;place-items:center;white-space:nowrap}
 .card strong{width:fit-content;max-width:100%}
 .card strong,.sections a:not([aria-current]){position:relative}
 .card strong::after,.sections a:not([aria-current])::after{

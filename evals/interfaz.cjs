@@ -4,6 +4,30 @@ const assert=require('node:assert/strict')
 const http=require('node:http')
 const fs=require('node:fs')
 
+async function checkIndicator(page, groupSelector, itemSelector, reduce, indices) {
+ const items=page.locator(groupSelector).locator(itemSelector)
+ const group=page.locator(groupSelector)
+ const pill=group.locator('.mode-indicator')
+ for(const index of indices){
+  const moves=await items.nth(index).evaluate(element=>{
+   const indicator=element.parentElement.querySelector('.mode-indicator')
+   element.click()
+   const frames=indicator.getAnimations()[0]?.effect.getKeyframes()
+   return !!frames && frames[0].clipPath!==frames[1].clipPath
+  })
+  assert.equal(moves,!reduce)
+  await page.waitForFunction(selector=>!document.querySelector(selector+' .mode-indicator').getAnimations().length,groupSelector)
+  assert(await items.nth(index).evaluate((element,index)=>{
+   const indicator=element.parentElement.querySelector('.mode-indicator')
+   const actual=indicator.children[index].getBoundingClientRect()
+   const expected=element.getBoundingClientRect()
+   return indicator.getAttribute('aria-hidden')==='true' &&
+    ['left','top','width','height'].every(key=>Math.abs(actual[key]-expected[key])<.2) &&
+    getComputedStyle(indicator).clipPath===indicator.style.clipPath
+  },index))
+ }
+ assert.equal(await pill.count(),1)
+}
 async function test(){
  const browser=await chromium.launch({channel:'chrome'})
  const server=http.createServer((req,res)=>{
@@ -35,6 +59,8 @@ async function test(){
    })
    await page.goto(url)
    await page.evaluate(()=>document.fonts.ready)
+   await checkIndicator(page,'#filters','.chip',reduce,[8,2,0])
+   assert.equal(await page.locator('#grid article:not([hidden])').count(),200)
    const skill=page.locator('.sections a').nth(1)
    const initial=await skill.boundingBox()
    await page.locator('.sections a').first().focus()
@@ -55,6 +81,8 @@ async function test(){
    assert.equal(file.suggestedFilename(),'animacedario.zip')
    assert.equal(await file.failure(),null)
    assert.equal(await page.evaluate(()=>window.arrowMoves),!reduce)
+   await checkIndicator(page,'.agent-options','label',reduce,[2,1,0])
+   assert((await page.locator('#command').innerText()).includes('--agent codex'))
    const modes=page.locator('.modes button')
    const pos=()=>modes.first().evaluate(el=>[el.offsetLeft,el.offsetTop,el.getBoundingClientRect().top+scrollY])
    const start=await pos()
@@ -67,7 +95,7 @@ async function test(){
      const content=document.querySelector('.example-content:not(.example-exit)')
      const animation=content.getAnimations()[0]
      const clones=document.querySelectorAll('.example-exit')
-     const pill=document.querySelector('.mode-indicator')
+     const pill=document.querySelector('.modes .mode-indicator')
      const keyframes=pill.getAnimations()[0]?.effect.getKeyframes()
      return {
       pillMoves:!!keyframes && keyframes[0].clipPath!==keyframes[1].clipPath,
@@ -84,7 +112,7 @@ async function test(){
      assert.equal(Math.sign(parseFloat(transition.start.slice(11))),transition.direction)
     }
     assert.deepEqual(await pos(),start)
-    await page.waitForFunction(()=>!document.querySelector('.example-exit') && !document.querySelector('.example-content').getAnimations().length && !document.querySelector('.mode-indicator').getAnimations().length)
+    await page.waitForFunction(()=>!document.querySelector('.example-exit') && !document.querySelector('.example-content').getAnimations().length && !document.querySelector('.modes .mode-indicator').getAnimations().length)
     assert(await modes.nth(i).evaluate(button=>{
      const indicator=button.parentElement.querySelector('.mode-indicator')
      const label=indicator.children[[...button.parentElement.querySelectorAll('button')].indexOf(button)]
