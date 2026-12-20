@@ -40,12 +40,10 @@ La ficha comparte el movimiento de la miniatura con el reproductor. Al revisar e
 
 Si cambia la portada del diccionario, regenera la web y ejecuta `node evals/captura.cjs` con Chrome y `playwright-core`. El script guarda en `docs/animacedario.png` la captura del README con las animaciones en un instante fijo. Comprueba que se leen los títulos y las traducciones de las dos primeras filas.
 
-## Publicar en Cloudflare
+## Publicar en GitHub Pages
 
-El Worker `animacedario` sirve los mismos archivos de `docs/` que GitHub Pages. La publicación en Cloudflare es manual. Desde la raíz del repositorio, con la cuenta de Cloudflare del proyecto autenticada, ejecuta
+GitHub Pages publica automáticamente [animacedario.com](https://animacedario.com/) desde `main` y `/docs`. Antes de subir los cambios, ejecuta `python3 web/build.py && python3 evals/comprobar.py` e incluye los archivos generados en el commit. El generador conserva el dominio en `docs/CNAME`.
 
-```sh
-python3 web/build.py && python3 evals/comprobar.py && npx wrangler deploy
-```
+Hover mantiene el registro y Cloudflare solo gestiona los DNS. El dominio raíz usa los registros A y AAAA de [GitHub Pages](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site). El CNAME de `www` apunta a `omixam.github.io`. Mantén todos los registros en modo «Solo DNS» y HTTPS activado en Pages.
 
-Para probar el Worker antes de publicar, usa `npx wrangler dev --local`. Comprueba la portada, `/skill/`, `/animacedario.zip` y la descarga de `/diccionario.html`. Las rutas y redirecciones se definen en `wrangler.jsonc` y `web/worker.mjs`.
+Tras el despliegue, comprueba la redirección de `www`, la portada, `/skill/`, `/animacedario.zip` y `/diccionario.html`.

@@ -50,10 +50,11 @@ with zipfile.ZipFile(base.parent/'animacedario.zip','w') as z:
         entry.external_attr = 0o100644 << 16
         z.writestr(entry, (skill/name).read_bytes(), compress_type=zipfile.ZIP_DEFLATED)
 
-# Cloudflare Workers and GitHub Pages serve docs/. The standalone edition keeps working from file://.
+# GitHub Pages serves docs/. The standalone edition keeps working from file://.
 site = base.parent / 'docs'
 (site / 'skill').mkdir(parents=True, exist_ok=True)
 (site / '.nojekyll').touch()
+(site / 'CNAME').write_text('animacedario.com\n')
 (site / 'animacedario.zip').write_bytes((base.parent / 'animacedario.zip').read_bytes())
 (site / 'diccionario.html').write_text(html)
 
