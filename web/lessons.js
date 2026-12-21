@@ -42,19 +42,20 @@ function lesson(i,t,{ctx,w,c,bg,ink,rect,ball,line,points,label,clip,move,cursor
  }
  case 97:
  case 98:{
-  // Same nine poses, two authoring orders. Play the finished motion last.
-  const order=i===97?[0,8,4,2,6,1,3,5,7]:[0,1,2,3,4,5,6,7,8]
-  const n=min(9,1+floor(13*t)),playback=t>=.71
-  const u=playback?clamp((t-.71)/.27):order[n-1]/8
-  for(const j of order.slice(0,n)){
-   if(j!==u*8)fade(playback?.1:.26,()=>pose(j/8,.66))
+  // En las poses clave se conserva el esqueleto del salto.
+  const key=i===97,order=key?[0,8,4,2,6,1,3,5,7]:[0,1,2,3,4,5,6,7,8]
+  const play=ease(.63,.73),u=clamp((t-.71)/.27)
+  const n=min(8,floor(t*14))
+  for(let j=0;j<9;j++){
+   const k=order[j],anchor=key&&j<3
+   const alpha=anchor?1:key?.38:j===n?1:j===n-1?.42:.12
+   const visible=j===0?1:ease(j/14,j/14+.042)
+   fade(visible*alpha*(1-.94*play),()=>pose(k/8,anchor?.78:.62))
+   const x=62+226*k/8
+   if(anchor)ring(x,175,6,mid,1.5)
+   ball(x,175,anchor?4:3,j<=n?c:soft)
   }
-  pose(u,.72)
-  many(9,j=>{
-   const x=62+226*j/8
-   rect(x-10,174,20,5,2,order.indexOf(j)<n?mid:soft)
-  })
-  ball(62+226*u,176,5)
+  fade(play,()=>{pose(u,.85);ball(62+226*u,175,5)})
   break
  }
  case 99:{
@@ -217,12 +218,6 @@ function lesson(i,t,{ctx,w,c,bg,ink,rect,ball,line,points,label,clip,move,cursor
  case 117:{
   const xy=path(175,32,118,PI/2+.92*cos(a))
   line([[175,32],xy],c,3);ball(175,32,6);ball(...xy,20)
-  break
- }
- case 118:{
-  const y=103+47*(cos(2*a)+sin(2*a)/PI)*exp(-4*t)
-  rect(0,103,350,97,0,soft);ball(175,y,32)
-  fade(.35,()=>rect(0,103,350,97,0,mid));rule(103)
   break
  }
  case 119:
@@ -424,16 +419,6 @@ function lesson(i,t,{ctx,w,c,bg,ink,rect,ball,line,points,label,clip,move,cursor
    const x=54+j*22
    move(x,route(x),Math.atan(.828*cos(x*.023+a)),1,()=>text(ch,0,-13,23))
   })
-  break
- }
- case 142:{
-  // Custom fi with a common crossbar and terminal.
-  const u=ease(.1,.53),join=ease(.53,.73)
-  const x=215-22*u
-  line([[x,90],[x,137]],c,11)
-  ball(x,66,7)
-  line([[143,137],[143,81],...points(30,q=>[143+(32+18*join)*(1-cos(q*PI/2)),81-24*sin(q*PI/2)]),[175+18*join,58+8*join]],c,11)
-  line([[125,89],[169+24*join,89]],c,10)
   break
  }
  case 143:{
@@ -665,16 +650,34 @@ function lesson(i,t,{ctx,w,c,bg,ink,rect,ball,line,points,label,clip,move,cursor
   })
   break
  }
- case 174:case 175:case 176:case 178:{
-  const twins=i===178,rate=i===176
+ case 174:case 176:{
+  const dual=i===176
+  function fountain(x,count){
+   many(count,j=>{
+    const f=fract(t-j/count)
+    const vx=(rand(71+j)-.5)*(dual?127:254)
+    const speed=dual?480:390+135*rand(j+18)
+    const y=155-speed*f+500*f*f
+    if(y>159&&f>.5)return
+    const alpha=clamp(f*30)*clamp((speed/500-f)*12)
+    fade(alpha,()=>ball(x+vx*f,y,dual?3.5:2.7+2*rand(j+32),j%4?c:mid))
+   })
+   rect(x-9,154,18,11,2);rect(x-16,164,32,5,2)
+  }
+  if(dual){fountain(92,12);fountain(258,36)}
+  else fountain(175,52)
+  break
+ }
+ case 175:case 178:{
+  const twins=i===178
   const origin=u=>i===175?175+87*sin(u*tau):175
   many(twins?2:1,copy=>{
    move(twins?85+175*copy:175,twins?137:160,0,twins?.65:1,()=>{
     if(twins)text('Semilla 42',0,39,19)
     many(90,j=>{
-     const time=rate?sqrt(j/90):j/90
+     const time=j/90
      const life=.57
-     const age=rate?t-time:fract(t-time)
+     const age=fract(t-time)
      if(age<0||age>life)return
      const f=age/life,dx=(rand(j+42)-.5)*(i===175?60:230)
      const x=origin(time)-175+dx*f
@@ -726,19 +729,15 @@ function lesson(i,t,{ctx,w,c,bg,ink,rect,ball,line,points,label,clip,move,cursor
   break
  }
  // Editing and sound
- case 187:case 188:case 189:case 190:case 191:case 192:case 193:{
+ case 187:case 188:case 189:case 190:case 191:case 193:{
   const cut=i===189||i===190,second=(i===187||cut)&&t>=.5
   const u=i===188?.6*t+(t>=.5?.4:0):i===191?t<.34?t:t<.72?.34:t-.38:
-   i===192?floor(18*t)/18:i===193?t<.2?2*t:t<.8?.4+(t-.2)/3:.6+2*(t-.8):t
+   i===193?t<.2?2*t:t<.8?.4+(t-.2)/3:.6+2*(t-.8):t
   ctx.save()
   const y=cut?12:22
   clip(53,y,244,132)
   rect(53,y,244,132,0,second?c:soft)
-  if(i===192){
-   ball(76+198*u,143-90*sin(PI*u),18,paper)
-   poly([[53,137],[95,96],[146,141],[215,104],[297,146],[297,165],[53,165]],mid)
-   poly([[53,157],[118,122],[174,149],[260,125],[297,148],[297,165],[53,165]])
-  }else if(second){
+  if(second){
    // Cut from a wide shot to a moving close-up of the same wheel.
    move(175,y+66,174*u/24,1,()=>{
     ball(0,0,53,paper)

@@ -6,7 +6,7 @@ Desplaza el objeto de izquierda a derecha a velocidad constante durante todo el 
 Avanza hasta el centro, mantén la posición del 30 % al 70 % del tiempo y completa el recorrido.
 Fija tres posiciones clave en el inicio, el centro y el final. Suaviza el arranque y la llegada.
 Interpola la posición entre los dos extremos con incrementos uniformes.
-Divide el desplazamiento horizontal en ocho pasos iguales y mantén cada posición hasta el salto siguiente.
+Haz que la bola suba ocho escalones en saltos instantáneos. Mantén cada posición el mismo tiempo entre saltos.
 Repite el recorrido de izquierda a derecha desde el origen al terminar cada ciclo.
 Avanza hasta el extremo opuesto y recorre el mismo camino al revés sin pausa.
 Acelera progresivamente de izquierda a derecha elevando el progreso normalizado al exponente indicado.
@@ -25,7 +25,7 @@ Oscila tres ciclos completos a ambos lados del centro con amplitud constante.
 Retrocede durante el primer cuarto del tiempo para tomar impulso y sal después hacia la derecha.
 Detén primero la cabeza y deja que la cola complete el desplazamiento por segmentos.
 Eleva las partes de izquierda a derecha con un retraso corto entre ellas para que los movimientos se solapen.
-Comprime la pelota al tocar el suelo y ensánchala para conservar el volumen aparente. Recupera la forma al despegar.
+Comprime la pelota y su anillo interior al tocar el suelo. Ensánchalos sin perder área y estíralos al despegar.
 Dibuja un arco ascendente y luego descendente entre dos puntos a la misma altura.
 Haz que un punto rodee el centro siguiendo una elipse inclinada durante una vuelta completa.
 Gira la pieza 360 grados sobre su propio centro.
@@ -34,31 +34,31 @@ Desplaza la pieza suavemente arriba y abajo manteniendo el tamaño y la orientac
 Aumenta la opacidad desde cero y vuélvela a reducir sin cambiar la posición.
 Haz entrar la tarjeta desde fuera del borde izquierdo con una frenada suave.
 Amplía la tarjeta desde el 20 % de su tamaño hasta el 100 % desde el centro.
-Haz aparecer la tarjeta rápidamente desde un tamaño menor con un pequeño sobrepaso de escala.
-Despliega el panel desde el centro superior del botón que lo activa. Mantén su base junto al botón.
+Amplía el aviso desde el 32 % hasta el 113 % y deja que se asiente en su tamaño final.
+Despliega el bocadillo desde el centro superior del botón. Mantén su punta en contacto con el botón durante toda la apertura.
 Fija la esquina superior izquierda de la tarjeta y hazla pivotar desde ese punto.
-Voltea la tarjeta sobre el eje vertical y revela el reverso al cruzar el canto.
-Inclina ligeramente la tarjeta en profundidad y vuelve al plano frontal.
+Voltea la carta sobre el eje vertical. Cambia el círculo por el rombo del reverso al cruzar el canto y vuelve al anverso.
+Inclina la carta en perspectiva sobre dos ejes sin mostrar el reverso. Mantén las marcas en el plano de la carta.
 Retira la segunda tarjeta y recoloca las demás para cerrar el hueco manteniendo el grupo centrado.
 Expande la miniatura hasta ocupar la cabecera manteniendo la identidad visual de la imagen.
 Despliega el bloque superior y empuja hacia abajo el contenido siguiente sin superponerlo.
 Desliza la vista siguiente desde la derecha e invierte la dirección al volver.
 Al entrar el cursor, aumenta ligeramente la escala del botón. Restáurala al salir.
-Reduce ligeramente el botón mientras se pulsa y restáuralo al soltar o cancelar.
-Llena el botón mientras se mantiene la pulsación. Confirma solo al completarse y cancela si se suelta antes.
-Expande una onda circular desde el contacto y desvanece su borde al crecer.
+Hunde el botón al pulsarlo y reduce su escala un 10 %. Devuélvelo a su posición y tamaño al soltar.
+Llena el botón mientras se mantiene la pulsación. Al completarse, sustituye la etiqueta por una marca de confirmación. Cancela si se suelta antes.
+Al tocar el botón, expande una onda desde el contacto y desvanece su borde. Recórtala dentro del botón.
 Ante un error, sacude el elemento horizontalmente reduciendo el recorrido hasta detenerlo.
 Balancea la pieza unos grados a ambos lados alrededor de su centro.
 Haz que el objeto siga el puntero mientras dura el arrastre y conserva el punto de agarre.
 Retira la tarjeta hacia la izquierda cuando el gesto de descarte supere el umbral.
 Al tirar más allá del borde, aumenta la resistencia y recupera la posición de reposo al soltar.
-Al soltar, ajusta el objeto a la posición válida más cercana.
+Suelta la pieza entre las dos últimas posiciones. Haz que vuelva por sí sola a la central, que es la más cercana.
 Permite cambiar de dirección durante la transición retomando la posición actual sin saltos.
-Dispara la entrada del elemento cuando cruce el umbral visible. Deja que termine aunque se detenga el scroll.
-Vincula el progreso al desplazamiento. Al detener la lectura, congela la animación y al subir inviértela.
+Al cruzar el umbral, gira la flecha media vuelta. Detén la lectura a mitad del giro y deja que la flecha termine. Restablécela al volver.
+Vincula media vuelta de la flecha al desplazamiento. Para a mitad del recorrido, reanuda y vuelve hacia arriba invirtiendo el giro.
 Mueve el primer plano más deprisa que el fondo para sugerir profundidad.
-Fija la cabecera mientras se desplaza el contenido de su sección y libérala al final.
-Desplaza una banda luminosa suave sobre el marcador de carga hasta que aparezca el contenido.
+Ancla la cabecera al llegar al borde superior y deja que la siguiente sección la empuje fuera de la vista.
+Desplaza una banda luminosa sobre el avatar y las líneas de carga. Revela el contenido sin mover la tarjeta.
 Localiza las pausas involuntarias del desplazamiento y corrige su causa conservando el ritmo previsto.
 Estabiliza la zona interactiva para que el elemento animado no active y desactive el hover bajo un cursor quieto.
 Respeta la preferencia de movimiento reducido y comunica el cambio de estado sin desplazar el elemento.
@@ -68,7 +68,7 @@ Haz subir el texto desde detrás de una máscara fija hasta su línea de base.
 Revela el trazo siguiendo el orden y la dirección de la escritura manual.
 Dibuja progresivamente el contorno desde su primer punto hasta cerrarlo.
 Transforma el círculo en una flor de ocho pétalos interpolando su contorno y vuelve al círculo.
-Transforma las letras «oo» en «dd» prolongando sus trazos verticales sin fundir dos imágenes.
+Transforma «oo» en «da». Prolonga el arco superior derecho de la primera o para formar la ascendente de la d y modela la segunda o como una a de un piso. Vuelve al inicio sin fundidos.
 Aumenta y reduce el grosor de los trazos de la palabra manteniendo estable la línea de base.
 Abre y cierra el espacio entre las letras manteniendo la palabra centrada.
 Sustituye símbolos provisionales por las letras definitivas de izquierda a derecha.
@@ -81,7 +81,7 @@ Sustituye el primer plano por el segundo con una frontera vertical que avance ha
 Abre diez franjas horizontales a la vez para revelar el nuevo plano.
 Abre un círculo desde el centro para mostrar el nuevo plano y vuelve a cerrarlo.
 Desvanece la primera figura mientras aparece la segunda en el mismo sitio.
-Añade desenfoque horizontal durante el desplazamiento y recupera la nitidez al detenerse.
+Aplica un desenfoque horizontal proporcional a la velocidad del disco. Recupera la nitidez al detenerse.
 Deja copias cada vez más transparentes en las posiciones anteriores del objeto.
 Desplaza las franjas de la imagen con una onda horizontal que recorra la superficie.
 Gira la cámara horizontalmente desde una posición fija para revelar el lateral de la escena.
@@ -92,11 +92,11 @@ Aumenta la distancia focal desde una posición fija conservando la perspectiva.
 Avanza hacia el sujeto mientras reduces la distancia focal para mantener su tamaño y cambiar el fondo.
 Pasa el enfoque del fondo al primer plano sin cambiar el encuadre.
 Gira la cámara bruscamente en horizontal concentrando el barrido en el centro del intervalo.
-Corta directamente entre dos planos alineando una forma circular en la misma posición y tamaño.
+Corta del sol a un disco de vinilo. Conserva el centro y el diámetro del círculo en el corte.
 Aumenta gradualmente la velocidad de reproducción tras una primera mitad lenta.
 Destaca la figura central elevándola y abriendo sus brazos. Reduce el contraste de las figuras que la rodean.
-Anima un salto dibujando primero la salida, la llegada y la cima del arco. Completa después los intervalos entre esas poses.
-Construye un salto dibujo a dibujo, de izquierda a derecha. Parte de la pose anterior en cada paso y reproduce después el salto completo.
+Dibuja la salida, la llegada y la cima del salto en tono oscuro. Completa los intervalos en un tono más claro y reproduce el salto.
+Dibuja el salto pose a pose de izquierda a derecha. Atenúa los dibujos anteriores y reproduce después el salto completo.
 Desplaza el bloque de izquierda a derecha. Deja que su antena oscile mientras avanza y se estabilice al parar, sin alterar el recorrido.
 Compara dos saltos con el mismo ritmo. Exagera en el segundo la compresión, la altura y el estiramiento sin cambiar el momento del aterrizaje.
 Une dos poses a la misma altura con una pose de paso elevada que incline el cuerpo durante el salto.
@@ -116,7 +116,7 @@ Haz chocar una masa de 3m con otra de m en reposo. En el choque elástico la pri
 Aplica una fuerza perpendicular al extremo de una barra con eje central fijo y acelera progresivamente su giro.
 Acerca dos masas al eje y vuelve a separarlas. Ajusta la velocidad angular en proporción inversa al cuadrado del radio.
 Suspende una bola de un punto fijo y hazla oscilar en arco. Acelera al bajar y detente en cada extremo.
-Libera una bola bajo el agua, deja que emerja y amortigua su oscilación hasta que quede medio sumergida.
+Suelta una boya sumergida. Deja que emerja, genere una pequeña onda y se estabilice medio sumergida.
 Atrae ocho partículas hacia un núcleo. Curva las trayectorias y acelera al acercarse.
 Expulsa las partículas en todas direcciones desde un núcleo fijo y reduce la aceleración con la distancia.
 Haz que el extremo de un brazo de dos segmentos siga una elipse. Resuelve la posición del codo conservando ambas longitudes.
@@ -172,9 +172,9 @@ Completa una vuelta alrededor del volumen central manteniéndolo en cuadro y mos
 Aumenta la rugosidad de la esfera para ensanchar el reflejo y reducir su intensidad sin mover la fuente de luz.
 Desplaza una luz tras la esfera. Ilumina el borde correspondiente y mantén el interior en sombra.
 Eleva la esfera sobre el suelo. Aleja y suaviza la sombra proyectada siguiendo una dirección de luz fija.
-Emite partículas desde una base común con velocidades distintas y describe arcos bajo gravedad.
+Emite partículas desde una boquilla con distintas velocidades iniciales. Haz que describan arcos bajo la misma gravedad.
 Desplaza la boquilla horizontalmente. Cada partícula debe conservar el punto de origen que tenía al nacer.
-Aumenta el número de partículas emitidas por segundo manteniendo constantes la velocidad y la vida individual.
+Compara dos boquillas iguales. La derecha emite el triple de partículas que la izquierda. Conserva la velocidad vertical, la gravedad y la vida individual.
 Emite tres columnas de partículas a igual velocidad y ritmo. Limita la vida a un tercio, dos tercios y un ciclo respectivamente, con un fundido final.
 Ejecuta dos emisores independientes con la misma semilla y el mismo reloj. Reproduce los patrones en paralelo.
 Genera una muestra independiente para cada posición e instante, sin suavizar la señal entre valores consecutivos.
@@ -190,7 +190,7 @@ Suprime un tramo del recorrido de una rueda. Conserva el encuadre y haz que la r
 Introduce el sonido del segundo plano antes de cambiar la imagen. Señala ambos cortes en la línea de tiempo.
 Mantén el sonido del primer plano después del cambio de imagen y señala el desfase entre ambos cortes.
 Congela la posición y el giro de la rueda mientras avanza el reloj y reanuda el recorrido desde ese punto.
-Condensa el recorrido del sol en muestras tomadas a intervalos regulares y conserva el encuadre.
+Condensa el recorrido del sol en 24 intervalos iguales. Mantén fijo el paisaje y varía la luz con la altura del sol.
 Reduce la velocidad de la rueda a una sexta parte en el tramo central, sin interrumpir el giro. Recupera la velocidad original al final.
 Sincroniza cuatro golpes regulares con cuatro acentos de escala y giro. Mantén el pulso estable.
 Modula el tamaño y los pétalos de la figura con la envolvente de amplitud del sonido.
