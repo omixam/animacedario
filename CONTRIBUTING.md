@@ -40,6 +40,12 @@ La ficha comparte el movimiento de la miniatura con el reproductor. Al revisar e
 
 Si cambia la portada del diccionario, regenera la web y ejecuta `node evals/captura.cjs` con Chrome y `playwright-core`. El script guarda en `docs/animacedario.png` la captura del README con las animaciones en un instante fijo. Comprueba que se leen los títulos y las traducciones de las dos primeras filas.
 
+## Portadas para redes
+
+Para cambiar la composición, edita `web/social.py`. Instala Pillow y `fonttools[woff]` en tu entorno de Python. Ejecuta `python3 web/social.py` para crear los dos PNG de 1200 × 630. Con FFmpeg, añade `--gif` para regenerar los dos GIF o `--mp4 salida.mp4` para exportar la portada animada del diccionario en Full HD a 50 fps. El comando anterior `node web/social.cjs` admite las mismas opciones.
+
+Regenera la web con `python3 web/build.py`. Comprueba en ambas páginas que Open Graph y Twitter Card indican el PNG correcto y que el texto alternativo describe la portada. La imagen para compartir el repositorio se configura por separado en GitHub.
+
 ## Publicar en GitHub Pages
 
 GitHub Pages publica automáticamente [animacedario.com](https://animacedario.com/) desde `main` y `/docs`. Antes de subir los cambios, ejecuta `python3 web/build.py && python3 evals/comprobar.py` e incluye los archivos generados en el commit. El generador conserva el dominio en `docs/CNAME`.

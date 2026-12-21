@@ -15,6 +15,10 @@ for path in ('', 'skill/'):
     cover = 'social-skill.png' if path else 'social.png'
     assert re.findall(r'<meta property="og:image" content="([^"]+)"', head) == [f'https://animacedario.com/{cover}']
     assert '<meta property="og:image:type" content="image/png">' in head
+    alt = 'Animacedario. ' + ('Una skill para animar en castellano.' if path else 'Diccionario visual de animación.')
+    assert f'<meta property="og:image:alt" content="{alt}">' in head
+    assert f'<meta name="twitter:image:alt" content="{alt}">' in head
+    assert f'<meta name="twitter:image" content="https://animacedario.com/{cover}">' in head
     assert (docs/cover).read_bytes() == (root/'web'/cover).read_bytes()
 html = (skill/'assets/diccionario.html').read_text()
 assert html == (docs/'diccionario.html').read_text()

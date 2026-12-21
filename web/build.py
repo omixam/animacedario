@@ -79,8 +79,8 @@ for is_skill in (False, True):
     cover = 'social-skill.png' if is_skill else 'social.png'
     (site / cover).write_bytes((base / cover).read_bytes())
     image = 'https://animacedario.com/' + cover
-    alt = ('Animacedario. Un círculo se convierte en el asterisco de la skill.' if is_skill
-           else 'Animacedario. El asterisco del diccionario se convierte en un círculo.')
+    alt = ('Animacedario. Una skill para animar en castellano.' if is_skill
+           else 'Animacedario. Diccionario visual de animación.')
     tags = dict(title=title, description=description, image=image)
     gif = cover.replace('.png', '.gif')
     (site / gif).write_bytes((base / gif).read_bytes())

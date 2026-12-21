@@ -1,6 +1,6 @@
 interface:
   display_name: "Animacedario"
-  short_description: "Aprende, crea, refina y revisa animaciones en castellano"
+  short_description: "Crea, aprende, refina y revisa animaciones en castellano"
   default_prompt: "Usa $animacedario para que las tarjetas entren en cascada y se detengan sin rebote."
 policy:
   allow_implicit_invocation: true

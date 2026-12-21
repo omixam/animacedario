@@ -1,6 +1,6 @@
 # Animacedario
 
-**Aprende, crea, refina y revisa animaciones en castellano.** Explora 200 animaciones en el diccionario visual o describe a tu agente cómo quieres que se mueva algo. La skill le ayuda a traducir tus palabras a cambios concretos en tu proyecto.
+**Crea, aprende, refina y revisa animaciones en castellano.** Explora 200 animaciones en el diccionario visual o describe a tu agente cómo quieres que se mueva algo. La skill le ayuda a traducir tus palabras a cambios concretos en tu proyecto.
 
 [Explorar el diccionario](https://animacedario.com/) · [Conocer la skill](https://animacedario.com/skill/) · [Descargar el diccionario HTML](https://github.com/omixam/animacedario/raw/refs/heads/main/animacedario/assets/diccionario.html) · [Descargar la skill con el diccionario](https://github.com/omixam/animacedario/raw/refs/heads/main/animacedario.zip) · [Instalar la skill](#instalar-la-skill)
 
@@ -10,21 +10,21 @@
 
 Con la skill instalada, abre una sesión en tu proyecto y describe el movimiento. El agente puede seleccionar Animacedario automáticamente a partir de tu petición y de la conversación, incluso cuando no escribes la palabra «animación». La selección depende del agente y de su configuración.
 
-### Aprender
-
-> ¿Cómo se llama cuando el panel se pasa un poquito y vuelve a su sitio?
-
-**[Overshoot · Sobrepaso](https://animacedario.com/#overshoot)**. El panel cruza su destino y vuelve a él. Si lo que ves es una pelota que toca el suelo y vuelve a subir, busca [bounce](https://animacedario.com/#bounce).
-
 ### Crear
 
 > Haz que las seis tarjetas entren desde abajo, una detrás de otra. Quiero que en medio segundo estén todas en su sitio.
 
 Con acceso de edición, el agente localiza el componente e implementa la entrada con las herramientas del proyecto. Una solución posible emplea 300 ms por tarjeta y 40 ms entre arranques. La última termina a los 500 ms. Si solo quieres un prompt, añade «dame un prompt sin tocar los archivos».
 
+### Aprender
+
+> ¿Cómo se llama cuando el panel se pasa un poquito y vuelve a su sitio?
+
+**[Overshoot · Sobrepaso](https://animacedario.com/#overshoot)**. El panel cruza su destino y vuelve a él. Si lo que ves es una pelota que toca el suelo y vuelve a subir, busca [bounce](https://animacedario.com/#bounce).
+
 ### Refinar
 
-> La cascada está bien. Que suban la mitad, pero que sigan llegando a la vez que antes.
+> Volvamos a las seis tarjetas. La cascada está bien. Que suban la mitad, pero que sigan llegando a la vez que antes.
 
 El agente parte de la animación actual y ajusta solo el recorrido. Si las tarjetas subían 24 px, ahora subirán 12 px. El orden, el desfase y la duración total se mantienen.
 
@@ -34,7 +34,7 @@ El agente parte de la animación actual y ajusta solo el recorrido. Si las tarje
 
 El agente comprueba qué ocurre entre el último fotograma y el primero. Si solo tiene una captura, explica qué puede observar y qué necesita para confirmar la causa. Si pides un diagnóstico, deja los archivos intactos.
 
-[Prueba los cuatro ejemplos interactivos](https://animacedario.com/skill/) o consulta la [guía de dirección por sensaciones](animacedario/references/direccion.md).
+[Prueba los cuatro modos en la web](https://animacedario.com/skill/). Verás cómo crear un sobrepaso, ponerle nombre, reducirlo y detectar tirones en otra animación. Para elegir el movimiento según lo que quieras transmitir, consulta la [guía de dirección por sensaciones](animacedario/references/direccion.md).
 
 ## Explorar el diccionario
 
