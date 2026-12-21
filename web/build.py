@@ -70,7 +70,7 @@ favicon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36">' + ''.jo
 for is_skill in (False, True):
     prefix = '../' if is_skill else './'
     active = ' aria-current="page"'
-    description = ('Aprende, crea, refina y revisa animaciones con tus palabras. Instala Animacedario en Codex, Cursor o Claude Code.'
+    description = ('Crea, aprende, refina y revisa animaciones con tus palabras. Instala Animacedario en Codex, Cursor o Claude Code.'
                    if is_skill else 'Explora 200 animaciones interactivas en castellano. Aprende sus nombres técnicos, ajusta el movimiento y copia el prompt.')
     meta = f'<meta name="description" content="{description}"><link rel="icon" href="{prefix}favicon.svg">'
     canonical = 'https://animacedario.com/' + ('skill/' if is_skill else '')

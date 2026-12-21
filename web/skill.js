@@ -9,18 +9,17 @@ const exampleStage = exampleContent.parentElement
 const examples = [
   { question: request.textContent, description: answer.textContent,
     title: link.textContent, href: link.getAttribute('href'), alt: motion.getAttribute('aria-label') },
-  { question: '«Haz que las cinco barras suban y bajen en cascada, de izquierda a derecha».',
-    description: 'Cada barra empieza un poco después de la anterior. Las cinco vuelven a su altura inicial en el mismo orden.',
-    title: 'Stagger · Escalonamiento ↗', href: '../#stagger',
-    alt: 'Cinco barras suben y bajan en orden de izquierda a derecha.' },
+  { question: '«¿Cómo se llama eso de pasarse un poco y volver?»',
+    description: 'Se llama sobrepaso. La bola cruza su destino y vuelve a él una sola vez, sin oscilar.',
+    title: link.textContent, href: link.getAttribute('href'), alt: motion.getAttribute('aria-label') },
   { question: '«Se pasa demasiado. Que apenas cruce la línea y tarde lo mismo en volver».',
     description: 'El sobrepaso se reduce del 29 % al 7 % del recorrido. La salida, el destino y la duración se mantienen.',
-    title: 'Ver sobrepaso ↗', href: '../#overshoot',
+    title: link.textContent, href: '../#overshoot',
     alt: 'Arriba, el movimiento original. Abajo, un sobrepaso cuatro veces menor en el mismo tiempo.' },
   { question: '«¿Por qué parece que va a tirones? Solo revísalo».',
-    description: 'Las dos pausas están programadas. Para detectar tirones reales, mide el tiempo entre fotogramas.',
+    description: 'La bola de abajo se detiene dos veces y luego da un salto. Aquí las pausas están programadas.',
     title: 'Jank · Falta de fluidez ↗', href: '../#jank',
-    alt: 'El punto se queda detenido dos veces y recupera de golpe el recorrido perdido.' }
+    alt: 'Arriba, una bola avanza a velocidad constante. Abajo, otra se detiene dos veces y recupera de golpe el recorrido perdido.' }
 ]
 // Let each row take the height of its longest variant at the current width.
 function exampleRow(element, field) {
@@ -83,10 +82,10 @@ function updateToggle() {
 updateToggle()
 function renderExample() {
   if (example === 2) compare()
-  else preview(motion, example === 3 ? 61 : example === 0 ? 16 : 0, position, 2000)
+  else preview(motion, example === 3 ? 61 : 16, position, 2000)
 }
 function step(now) {
-  position = (position + Math.min(now - previous, 60)) % (example === 1 ? 2000 : 2380)
+  position = (position + Math.min(now - previous, 60)) % 2380
   previous = now
   renderExample()
   frame = requestAnimationFrame(step)
@@ -145,7 +144,7 @@ modes.forEach((button, index) => {
     showTitle(index)
     link.href = item.href
     motion.setAttribute('aria-label', item.alt)
-    position = playing ? 0 : 1100
+    position = playing ? 0 : index === 3 ? 900 : 1100
     renderExample()
   }
 })

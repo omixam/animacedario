@@ -239,6 +239,10 @@ async function test(){
    assert.equal(await page.locator('#copy-command').innerText(),'Copiar')
    await page.locator('.agent-options label').first().evaluate(label=>label.click())
    const modes=page.locator('.modes button')
+   const names=['Crear','Aprender','Refinar','Revisar']
+   assert.deepEqual(await modes.allTextContents(),names)
+   assert.equal(await modes.first().getAttribute('aria-pressed'),'true')
+   assert.deepEqual((await page.locator('.try summary').allTextContents()).slice(0,4).map(s=>s.split(' · ')[0]),names)
    const pos=()=>modes.first().evaluate(el=>[el.offsetLeft,el.offsetTop,el.getBoundingClientRect().top+scrollY])
    const start=await pos()
    for(const i of [1,3,2,0]){
@@ -258,6 +262,7 @@ async function test(){
       outgoing:clones.length, hidden:[...clones].every(el=>el.inert && el.getAttribute('aria-hidden')==='true')
      }
     })
+    assert.equal(await page.locator('#example-link').getAttribute('href'),i===3?'../#jank':'../#overshoot')
     assert.equal(transition.pillMoves,!reduce)
     if(reduce){
      assert.equal(transition.outgoing,0)

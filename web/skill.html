@@ -2,8 +2,8 @@
   <section class="intro">
     <div>
       <h1>La skill de Animacedario</h1>
-      <p class="lead">Explica en castellano qué quieres que se mueva y cómo. Animacedario ayuda a Codex, Cursor y Claude Code a identificar el efecto, crearlo o afinarlo.</p>
-      <p>Prueba con «que las tarjetas entren una tras otra» o «¿por qué parpadea al final?». Tu agente puede activar la skill automáticamente.</p>
+      <p class="lead">Explica en castellano y con lenguaje natural qué quieres que se mueva y cómo. Animacedario ayuda a tu herramienta de IA a identificar el efecto, crearlo o afinarlo.</p>
+      <p>Prueba con «que se pase un pelín y vuelva» o «¿por qué va a tirones?». Tu agente puede activar la skill automáticamente.</p>
       <div class="downloads">
         <a href="../animacedario.zip" download>Descargar skill<span class="download-icon" aria-hidden="true">
           <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
@@ -17,8 +17,8 @@
     <div class="example">
       <div class="example-top">
         <div class="modes" role="group" aria-label="Ejemplos de uso">
-          <button aria-pressed="true">Aprender</button>
-          <button aria-pressed="false">Crear</button>
+          <button aria-pressed="true">Crear</button>
+          <button aria-pressed="false">Aprender</button>
           <button aria-pressed="false">Refinar</button>
           <button aria-pressed="false">Revisar</button>
         </div>
@@ -26,11 +26,11 @@
       </div>
       <div class="example-stage">
         <div class="example-content">
-          <blockquote id="request">«¿Cómo se llama cuando algo se pasa un pelín de su sitio y vuelve una sola vez?»</blockquote>
+          <blockquote id="request">«Haz que la bola cruce la línea y vuelva a quedarse justo encima».</blockquote>
           <canvas id="motion" class="example-preview" role="img" aria-label="Una bola sobrepasa la línea de destino y vuelve a ella."></canvas>
           <div aria-live="polite">
             <a id="example-link" class="example-link" href="../#overshoot">Overshoot · Sobrepaso ↗</a>
-            <p id="answer">El objeto cruza su destino y vuelve a él. El sobrepaso puede ocurrir una sola vez.</p>
+            <p id="answer">La bola avanza hacia la derecha, se pasa de la línea y retrocede hasta detenerse en ella.</p>
           </div>
         </div>
       </div>
@@ -65,17 +65,17 @@
   <section class="try">
     <h2>Cómo usarla después de instalarla</h2>
     <p>Abre una sesión nueva en tu proyecto y describe lo que quieres. El agente decide cuándo usar la skill según tu petición, el contexto y su configuración. Si quieres elegirla tú, escribe <code>$animacedario</code> en Codex o <code>/animacedario</code> en Claude Code. También puedes pedir «Usa Animacedario».</p>
-    <details><summary>Aprender · «¿Qué diferencia hay entre un zoom y un dolly?»</summary>
-      <div class="disclosure-body">
-        <div class="disclosure-text">
-          <p>En un retrato, un <a href="../#zoom">zoom</a> amplía la cara y el fondo en la misma proporción. Con un <a href="../#dolly-in-out">dolly de acercamiento</a>, la cámara avanza y la cara gana tamaño respecto al fondo.</p>
-        </div>
-      </div>
-    </details>
     <details><summary>Crear · «Al pulsarlo, que el botón se hunda un poco y vuelva al soltar»</summary>
       <div class="disclosure-body">
         <div class="disclosure-text">
           <p>Si el agente puede editar tu proyecto, buscará el botón y aplicará el movimiento al pulsar, soltar y cancelar. Si solo quieres instrucciones, añade «dame un prompt sin modificar el código».</p>
+        </div>
+      </div>
+    </details>
+    <details><summary>Aprender · «¿Qué diferencia hay entre un zoom y un dolly?»</summary>
+      <div class="disclosure-body">
+        <div class="disclosure-text">
+          <p>En un retrato, un <a href="../#zoom">zoom</a> amplía la cara y el fondo en la misma proporción. Con un <a href="../#dolly-in-out">dolly de acercamiento</a>, la cámara avanza y la cara gana tamaño respecto al fondo.</p>
         </div>
       </div>
     </details>
