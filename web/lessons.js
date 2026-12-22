@@ -1,6 +1,6 @@
 // All samples are functions of normalized time, including procedural scenes.
 // Seeking and rendering a still never depend on earlier frames.
-function lesson(i,t,{ctx,w,c,bg,ink,rect,ball,line,points,label,clip,move,cursor,flower}){
+function lesson(i,t,{ctx,w,focus,c,bg,ink,rect,ball,line,points,label,clip,move,cursor,flower}){
  const {sin,cos,abs,exp,sqrt,PI,floor,min,max}=Math
  const a=t*tau,b=sin(a),v=(1-cos(a))/2,mid='#938f86',soft='#cecac1',paper='#faf9f6'
  const ease=(start,end,x=t)=>smooth(clamp((x-start)/(end-start)))
@@ -609,7 +609,7 @@ function lesson(i,t,{ctx,w,c,bg,ink,rect,ball,line,points,label,clip,move,cursor
   ;[0,2,1].forEach(j=>{
    ctx.save()
    const blur=abs(j-2*v)*3*w/350
-   if(blur>.1)ctx.filter='blur('+blur+'px)'
+   focus(blur)
    move(80+90*j,74+27*j,0,.7+.32*j,()=>{
     flower(0,0,46,8,.52);ball(0,0,10,bg)
    })

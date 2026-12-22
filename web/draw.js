@@ -27,21 +27,38 @@ function draw(canvas,i,t,k=1,pixelWidth){
  if(canvas.width!==w){canvas.width=w;canvas.height=w*4/7}
  const {sin,cos,exp,pow,abs}=Math
  ctx.setTransform(w/350,0,0,w/350,0,0)
- function rect(x,y,a,b,r=0,col=c){ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(x,y,a,b,r);ctx.fill()}
- function ball(x,y,r,col=c){ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fillStyle=col;ctx.fill()}
+ // En los planos sin filtro, solo la sombra de la figura entra en el encuadre.
+ let shadowFocus=false
+ function focus(radius){
+  if('filter' in ctx){
+   ctx.filter=radius>.1?'blur('+radius+'px)':'none'
+   return
+  }
+  shadowFocus=radius>.1
+  ctx.setTransform(w/350,0,0,w/350,shadowFocus?-2*w:0,0)
+  ctx.shadowOffsetX=shadowFocus?2*w:0
+  ctx.shadowBlur=shadowFocus?2*radius:0
+  if(!shadowFocus)ctx.shadowColor='transparent'
+ }
+ function fill(){
+  if(shadowFocus)ctx.shadowColor=ctx.fillStyle
+  ctx.fill()
+ }
+ function rect(x,y,a,b,r=0,col=c){ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(x,y,a,b,r);fill()}
+ function ball(x,y,r,col=c){ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fillStyle=col;fill()}
  function line(points,col=c,width=2,dash=[]){ctx.beginPath();points.forEach(([x,y],j)=>j?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.strokeStyle=col;ctx.lineWidth=width;ctx.lineCap='round';ctx.lineJoin='round';ctx.setLineDash(dash);ctx.stroke();ctx.setLineDash([])}
  function points(n,f){return Array.from({length:n+1},(_,j)=>f(j/n,j))}
  function label(str,x=175,y=101,size=42,col=c){ctx.font='600 '+size+'px OpenMono, monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=col;ctx.fillText(str,x,y)}
  function clip(x,y,w,h){ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip()}
  function move(x,y,r,s,fn){ctx.save();ctx.translate(x,y);ctx.rotate(r);ctx.scale(s,s);fn();ctx.restore()}
- function flower(x,y,r,n,a=0){ctx.beginPath();points(240,u=>{const b=tau*u,R=r*(1-a*(.5+.5*cos(n*b)));ctx.lineTo(x+R*cos(b),y+R*sin(b))});ctx.fillStyle=c;ctx.fill()}
+ function flower(x,y,r,n,a=0){ctx.beginPath();points(240,u=>{const b=tau*u,R=r*(1-a*(.5+.5*cos(n*b)));ctx.lineTo(x+R*cos(b),y+R*sin(b))});ctx.fillStyle=c;fill()}
  function cursor(x,y){line([[x,y],[x+5,y+21],[x+10,y+12],[x+20,y+10],[x,y]],ink,2);ctx.fillStyle=ink;ctx.fill()}
  ctx.save();rect(0,0,350,200,0,bg)
  const a=t*tau,b=sin(a),p=smooth(t),v=(1-cos(a))/2,m=clamp(t*1.6),e=1-pow(1-m,3),X=65+220*p
  const track=()=>line([[55,100],[295,100]],c+'70',1.5,[3,5])
  if([47, 59, 83, 27, 39, 40, 37, 36, 45, 46, 60].includes(i))drawInteraction(i,t,{ctx,rect,ball,line,clip,move,label,c,ink,bg})
  else if([94, 192, 118, 42, 41, 52, 53, 54, 55, 48, 78, 142, 3, 4, 5, 8, 61, 95].includes(i))drawComparison(i,t,{ctx,rect,ball,line,points,clip,move,label,flower,c,bg,ink})
- else if(i>=96){lesson(i,t,{ctx,w,c,bg,ink,rect,ball,line,points,label,clip,move,cursor,flower})}
+ else if(i>=96){lesson(i,t,{ctx,w,focus,c,bg,ink,rect,ball,line,points,label,clip,move,cursor,flower})}
  else if(i===0){
  for(let j=0;j<5;j++){let l=clamp((t-j*.095*k)/(1-.38*k)),z=(1-cos(l*tau))/2;rect(81+j*40,116-84*z,28,52,15,c);ball(95+j*40,130-84*z,4,bg)}
  }else if(i===16){
@@ -142,7 +159,7 @@ function draw(canvas,i,t,k=1,pixelWidth){
  function silhouette(vertices,color){
   ctx.fillStyle=color;ctx.beginPath()
   for(const pt of vertices)ctx.lineTo(...pt)
-  ctx.closePath();ctx.fill()
+  ctx.closePath();fill()
  }
  function pine(x,y,h,color){
   move(x,y,0,h/100,()=>{
@@ -153,7 +170,7 @@ function draw(canvas,i,t,k=1,pixelWidth){
  }
  clip(30,18,290,164)
  const layer=(depth,scale,fn)=>move(175+yaw+travel*depth,100+pitch,0,scale,fn)
- if(i===92)ctx.filter='blur('+v*3*w/350+'px)'
+ if(i===92)focus(v*3*w/350)
  layer(.14,far,()=>{
   ball(58,-46,16,rock)
   for(let n=-1;n<=1;n++)move(n*294,0,0,1,()=>{
@@ -167,7 +184,7 @@ function draw(canvas,i,t,k=1,pixelWidth){
    [128,-4],[218,26],[300,4],[400,14],[400,140]],ridge)
   for(const [x,y,h] of [[-126,5,21],[-111,9,15],[104,9,14],[115,5,25],[130,1,18],[210,27,19]])pine(x,y,h,ridge)
  })
- if(i===92)ctx.filter='blur('+(1-v)*3*w/350+'px)'
+ if(i===92)focus((1-v)*3*w/350)
  layer(1,near,()=>{
   silhouette([[-400,160],[-400,44],[-157,31],[-70,54],[18,62],[76,43],[150,36],[263,65],[400,42],[400,160]],c)
   for(const [x,y,h] of [[-197,46,92],[-136,40,52],[4,64,114],[79,45,57],[168,47,105],[208,60,55]])pine(x,y,h,c)
