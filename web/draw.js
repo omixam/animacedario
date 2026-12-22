@@ -107,8 +107,15 @@ function draw(canvas,i,t,k=1,pixelWidth){
  if(i===18)mechanism(100,1)
  else{mechanism(57,.4);mechanism(143,k)}
  }else if(i===17){
- const y=148-114*Math.abs(cos(t*3.5*Math.PI))*(1-t)**1.4
- line([[46,169],[304,169]],c+'80');ball(60+t*230,y,21)
+ const r=.61, flight=.91/(1+2*(r+r*r+r**3+r**4+r**5))
+ let u=t/flight-1,h=u<0?-u*(2+u):0
+ for(let j=1;u>=0&&j<=5;j++){
+  const speed=r**j
+  if(u<2*speed){h=u*(2*speed-u);break}
+  u-=2*speed
+ }
+ const y=148-114*h
+ line([[46,169],[304,169]],c+'80');ball(60+230*(t<.82?t:.82+.18*(1-(1-t)**2/.18**2)/2)/.91,y,21)
  }else if(i===1||i===2||i===26){
  for(let j=0;j<4;j++){let h=i===1?clamp(4*t-j):i===2?t:clamp(t*1.6-j*.2);ball(100+50*j,145-(i===2?40+j*18:90)*smooth(h),18)}
  }else if(i>=11&&i<=15){
@@ -137,7 +144,7 @@ function draw(canvas,i,t,k=1,pixelWidth){
  }else if(i<=55||i===62){
  let x=175,y=100,r=0
 
- if(i===49)x+=sin(5*a)*13*(1-t)
+ if(i===49)x+=sin(5*a)*13*(1-t)**2*smooth(clamp(t/.035))
  if(i===50)r=.22*sin(3*a)
  if(i===51){x+=70*b;y-=42*v}
 
@@ -247,7 +254,7 @@ function draw(canvas,i,t,k=1,pixelWidth){
  for(let j=10;j>=0;j--){
  ctx.globalAlpha=j?(.5-j*.045)*motion:1
 
- ball(X-j*12*motion,100,29)
+ ball(65+220*smooth(clamp(t-j*.034)),100,29)
  }
  }else if(i===85){for(let j=0;j<17;j++)rect(93+20*sin(j*.45+a),36+j*8,164,5,3)}
 
@@ -334,7 +341,7 @@ function drawComparison(i,t,{ctx,rect,ball,line,points,clip,move,label,flower,c,
  const bar=(x,y,w,h,col)=>rect(x,y,w,h,h/2,col)
  if([3,4,5,8,61,95].includes(i)){
   const z=({3:ease(.35,1),4:t,5:t<.3?t/.6:t<.7?.5:.5+(t-.7)/.6,8:Math.floor(8*t)/8,
-   61:t>.3&&t<.53?.3:t>.72&&t<.86?.72:t,95:t<.5?t*.28:.14+.86*((t-.5)*2)**2})[i]
+   61:t>.3&&t<.53?.3:t>.72&&t<.86?.72:t,95:t<.5?t*.28:.28*t+2.88*(t-.5)**2})[i]
   const rail=(y,u,col)=>{bar(55,y-2,240,4,soft);ball(55+240*u,y,13,col)}
   if(i===61){rail(65,t,mid);rail(135,z,c);dash(55+240*t,83,55+240*t,117);return}
   if(i===8){
@@ -345,7 +352,7 @@ function drawComparison(i,t,{ctx,rect,ball,line,points,clip,move,label,flower,c,
    ball(55+240*z,130-80*z,12);return
   }
   if(i===95){
-   for(let j=0;j<=12;j++){const h=j/12;ball(55+240*(h<.5?h*.28:.14+.86*((h-.5)*2)**2),114,2.4,mid)}
+   for(let j=0;j<=12;j++){const h=j/12;ball(55+240*(h<.5?h*.28:.28*h+2.88*(h-.5)**2),114,2.4,mid)}
   }
   rail(80,z,c)
   if(i===5){for(let x of [171,179])bar(x-2,36,4,12,t>=.3&&t<=.7?c:mid)}
@@ -388,7 +395,7 @@ function drawComparison(i,t,{ctx,rect,ball,line,points,clip,move,label,flower,c,
   touch(142,104,1-ease(.18,.42));return
  }
  if(i===52){
-  const drag=clamp(t/.52),x=175-62*drag*drag-185*ease(.52,.9)
+  const drag=clamp(t/.52),x=175-62*drag*drag-185*(ease(.52,.9)+(124/.52)*.38/185*clamp((t-.52)/.38)*(1-clamp((t-.52)/.38))**2)
   clip(48,26,254,148)
   for(let j=0;j<3;j++){
    const y=30+j*50
@@ -413,10 +420,14 @@ function drawComparison(i,t,{ctx,rect,ball,line,points,clip,move,label,flower,c,
   ball(x,100,23);touch(x,100,1-ease(.62,.7));return
  }
  if(i===55){
-  const x=72+148*ease(0,.32)-103*ease(.32,.54)+157*ease(.54,.87)-202*ease(.87,1)
+  // Dos cambios de objetivo antes de alcanzar el extremo. Vuelta a ritmo comparable.
+  const x=72+148*ease(0,.27)-103*ease(.27,.47)+157*ease(.47,.73)-202*ease(.73,1)
   bar(72,97,202,6,soft)
   for(const X of [72,274])ring(X,100,26,mid)
-  ball(x,100,20);touch(t<.32||t>=.54&&t<.87?274:72,147,Math.max(ease(0,.04)-ease(.04,.13),ease(.27,.32)-ease(.32,.44),ease(.49,.54)-ease(.54,.66),ease(.82,.87)-ease(.87,.96)));return
+  ball(x,100,20);// Cada toque aparece y desaparece en su propio destino.
+  touch(274,147,ease(0,.04)-ease(.04,.13)+ease(.42,.47)-ease(.47,.59))
+  touch(72,147,ease(.22,.27)-ease(.27,.39)+ease(.68,.73)-ease(.73,.85))
+  return
  }
  if(i===78){
   const edge=78+194*t
@@ -490,12 +501,25 @@ function drawInteraction(i,t,{ctx,rect,ball,line,clip,move,label,c,ink,bg}){
  const check=(x,y,u)=>{const a=clamp(3*u),b=clamp((3*u-1)/2);if(u>0)line([[x-12,y],[x-12+8*a,y+8*a],[x-12+8*a+17*b,y+8*a-17*b]],paper,4)}
  if(i===27){
   // La superficie de la elipse es constante y la base toca el suelo durante la compresión.
-  const drop=clamp(t/.34),jump=clamp((t-.46)/.37)
-  const lift=87*(1-drop*drop)+54*4*jump*(1-jump)
-  const hit=ease(.34,.4)-ease(.4,.46)+.45*(ease(.83,.88)-ease(.88,.96))
-  const sy=1-.39*hit+.21*(ease(.16,.3)-ease(.3,.34))+.1*sin(tau*jump)**2
+  // La altura del centro sigue una parábola en vuelo. En contacto se fija la base.
+  const g=2*(166-29*1.2-50)/.29**2
+  // Hermite con la velocidad de entrada y salida del centro, en unidades de escala.
+  const blend=(u,A,B,V,W)=>A+(B-A)*smooth(u)+u*(1-u)*((1-u)*V-u*W)
+  let sy,Y
+  if(t<.29){
+   sy=1+.2*(t/.29)**2;Y=50+g*t*t/2
+  }else if(t<.36){
+   sy=t<.325?blend((t-.29)/.035,1.2,.61,-g*.29*.035/29,0):
+    blend((t-.325)/.035,.61,1.16,0,g*.235*.035/29)
+   Y=166-29*sy
+  }else if(t<.83){
+   sy=1+.16*((t-.595)/.235)**2;Y=166-29*1.16-g*(t-.36)*(.83-t)/2
+  }else{
+   sy=t<.865?blend((t-.83)/.035,1.16,.83,-g*.235*.035/29,0):.83+.17*ease(.865,.95)
+   Y=166-29*sy
+  }
   line([[62,166],[288,166]],mid,1.6)
-  move(175,166-lift-29*sy,0,1,()=>{ctx.scale(1/sy,sy);ball(0,0,29);ring(0,0,17,bg,3)})
+  move(175,Y,0,1,()=>{ctx.scale(1/sy,sy);ball(0,0,29);ring(0,0,17,bg,3)})
   return
  }
  if(i===36||i===37){
@@ -567,7 +591,7 @@ function drawInteraction(i,t,{ctx,rect,ball,line,clip,move,label,c,ink,bg}){
   const g=ctx.createLinearGradient(x-58,0,x+58,0)
   g.addColorStop(0,paper+'00');g.addColorStop(.5,paper);g.addColorStop(1,paper+'00')
   rect(60,42,230,116,0,g)
-  alpha(ease(.66,.91),()=>{ball(103,83,23);ball(103,78,7,bg);ball(103,104,13,bg);rect(139,65,112,13,5);rect(139,88,83,10,5,mid);rect(83,122,177,12,6,mid)})
+  alpha(ease(.60,.78)-ease(.88,1),()=>{ball(103,83,23);ball(103,78,7,bg);ball(103,104,13,bg);rect(139,65,112,13,5);rect(139,88,83,10,5,mid);rect(83,122,177,12,6,mid)})
   return
  }
  if(i===83){

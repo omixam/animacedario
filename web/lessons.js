@@ -68,21 +68,21 @@ function lesson(i,t,{ctx,w,focus,c,bg,ink,rect,ball,line,points,label,clip,move,
   break
  }
  case 100:{
-  const lift=sin(PI*clamp((t-.15)/.7))
+  const u=clamp((t-.15)/.7),lift=4*u*(1-u)
   const squash=sin(PI*clamp(t/.15))+sin(PI*clamp((t-.85)/.15))
   rule(155)
   many(2,j=>{
-   const x=99+j*152,h=lift*(j?85:32),stretch=1+(j?.45:.06)*(lift-squash)
+   const x=99+j*152,h=lift*(j?85:32),stretch=1+(j?.45:.06)*((1-lift)*ease(.09,.15)*(1-ease(.85,.91))-squash)
    move(x,155-h,0,1,()=>ellipse(0,-21*stretch,21/stretch,21*stretch))
   })
   break
  }
  case 101:{
-  const u=.5*(ease(.05,.4)+ease(.6,.95))
+  const u=clamp((t-.05)/.9)
   dashed([62,142],[288,142])
   line(points(52,leap),soft,1.5)
-  for(const key of [0,.5,1])fade(.18,()=>pose(key,1.05))
-  pose(u,1.05)
+  for(const key of [0,.5,1])fade(.18,()=>hinge(...leap(key),(key-.5)*1.5+.43*sin(PI*key),.23+.98*sin(PI*key),1.05))
+  hinge(...leap(u),(u-.5)*1.5+.43*sin(PI*u),.23+.98*sin(PI*u),1.05)
   break
  }
  case 102:{
@@ -193,7 +193,7 @@ function lesson(i,t,{ctx,w,focus,c,bg,ink,rect,ball,line,points,label,clip,move,
    const x=91+84*j,u=3*t-1
    let z=u,speed=r
    while(z>2*speed&&speed>.01){z-=2*speed;speed*=r}
-   const height=u<0?1-u*u:max(0,z*(2*speed-z))
+   const height=u<0?1-(3*t)**2:max(0,z*(2*speed-z))
    ball(x,152-114*height,16)
    text('e '+String(r).replace('.',','),x,183,12)
   })
